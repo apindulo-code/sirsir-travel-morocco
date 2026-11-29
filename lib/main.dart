@@ -37,6 +37,7 @@ const Map<String, List<String>> appTranslations = {
   'خريطة المغرب': ['Map of Morocco', 'Carte du Maroc', 'Mapa de Marruecos'],
   'اللغة': ['Language', 'Langue', 'Idioma'],
   'حساب SirSir': ['SirSir account', 'Compte SirSir', 'Cuenta de SirSir'],
+  'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.': ['Account services are temporarily unavailable. You can still use travel information and maps as a guest. Please check Firebase settings and your internet connection.', 'Les services de compte sont temporairement indisponibles. Vous pouvez toujours consulter les informations de voyage et les cartes en tant qu’invité. Vérifiez les paramètres Firebase et votre connexion Internet.', 'Los servicios de cuenta no están disponibles temporalmente. Aún puedes consultar la información de viaje y los mapas como invitado. Comprueba la configuración de Firebase y tu conexión a Internet.']
   'مخطط الطريق بين المدن': ['Intercity route planner', 'Planificateur d’itinéraires entre villes', 'Planificador de rutas entre ciudades'],
   'المفضلة': ['Favorites', 'Favoris', 'Favoritos'],
   'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a place to open its map.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez un lieu pour ouvrir sa carte.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige un lugar para abrir su mapa.'],
@@ -2000,14 +2001,14 @@ class FirebaseUnavailableScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('حساب SirSir')),
-      body: const Padding(
-        padding: EdgeInsets.all(24),
+      appBar: AppBar(title: Text(tr('حساب SirSir'))),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
         child: Center(
           child: Text(
-            'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.',
+            tr('خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, height: 1.6),
+            style: const TextStyle(fontSize: 16, height: 1.6),
           ),
         ),
       ),
