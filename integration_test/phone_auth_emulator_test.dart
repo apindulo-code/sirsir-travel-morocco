@@ -70,10 +70,15 @@ void main() {
       final codes = payload['verificationCodes'] as List<dynamic>? ?? [];
       for (final item in codes) {
         if (item is Map<String, dynamic> &&
-            item['phoneNumber'] == _phoneNumber &&
-            item['sessionCode'] is String) {
-          smsCode = item['sessionCode'] as String;
-          break;
+            item['phoneNumber'] == _phoneNumber) {
+          // Auth Emulator versions have exposed this field as either
+          // "code" (current REST payload) or "sessionCode" (documented
+          // payload). Accept both without hard-coding a verification code.
+          final candidate = item['code'] ?? item['sessionCode'];
+          if (candidate is String && candidate.isNotEmpty) {
+            smsCode = candidate;
+            break;
+          }
         }
       }
       if (smsCode == null) {
