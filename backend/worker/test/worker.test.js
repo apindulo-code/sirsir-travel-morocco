@@ -259,3 +259,34 @@ test("recognized Firebase token rejection remains an authentication error", asyn
     (error) => error instanceof FirebaseAuthError,
   );
 });
+
+test("JOSE JWKS retrieval errors remain service failures while token errors remain auth failures", async () => {
+  const config = {
+    FIREBASE_PROJECT_ID: "sirsir-travel-morocco",
+    FIREBASE_WEB_API_KEY: "test-key",
+  };
+  for (const code of ["ERR_JWKS_TIMEOUT", "ERR_JWKS_INVALID", "ERR_JOSE_GENERIC"]) {
+    await assert.rejects(
+      verifyFirebaseToken("token", config, fetch, async () => {
+        const error = new Error("JWKS dependency failure");
+        error.code = code;
+        throw error;
+      }),
+      (error) => error instanceof FirebaseServiceError &&
+        error.cause?.code === code,
+      `Expected ${code} to remain a service failure`,
+    );
+  }
+
+  for (const code of ["ERR_JWT_EXPIRED", "ERR_JWT_CLAIM_VALIDATION_FAILED", "ERR_JWS_SIGNATURE_VERIFICATION_FAILED"]) {
+    await assert.rejects(
+      verifyFirebaseToken("token", config, fetch, async () => {
+        const error = new Error("Invalid Firebase token");
+        error.code = code;
+        throw error;
+      }),
+      (error) => error instanceof FirebaseAuthError,
+      `Expected ${code} to remain an authentication failure`,
+    );
+  }
+});
