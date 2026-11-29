@@ -504,6 +504,7 @@ jobs:
           retention-days: 7
 
 
+  # Publish only a new semantic-version tag; existing releases are immutable.
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
