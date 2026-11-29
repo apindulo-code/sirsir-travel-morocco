@@ -437,6 +437,27 @@ jobs:
           .venv/bin/python e2e/web_smoke.py
 
 
+      - name: Start Firebase Authentication Emulator (no real SMS)
+        shell: bash
+        run: |
+          set -euo pipefail
+          nohup npx --yes firebase-tools@15.36.0 emulators:start \
+            --only auth \
+            --project demo-sirsir-travel-morocco \
+            > /tmp/sirsir-auth-emulator.log 2>&1 < /dev/null &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent \
+              http://127.0.0.1:9099/emulator/v1/projects/demo-sirsir-travel-morocco/config \
+              >/dev/null; then
+              echo "Firebase Auth Emulator is ready on port 9099."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/sirsir-auth-emulator.log
+          echo "::error::Firebase Auth Emulator did not start."
+          exit 1
+
       # Enable KVM on this ephemeral GitHub-hosted runner to avoid slow software-only emulator boot.
       - name: Enable KVM for Android emulator
         run: |
@@ -459,7 +480,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           # The action invokes scripts with /bin/sh; explicitly run the smoke test under Bash.
-          script: bash -c 'timeout --signal=TERM --kill-after=10s 8m flutter test integration_test/app_launch_test.dart --reporter expanded'
+          script: bash -c 'timeout --signal=TERM --kill-after=10s 8m flutter test integration_test/app_launch_test.dart --reporter expanded && timeout --signal=TERM --kill-after=10s 8m flutter test integration_test/phone_auth_emulator_test.dart --reporter expanded'
 
       - name: Capture emulator diagnostics after launch-test failure
         if: ${{ failure() && steps.emulator_smoke.outcome == 'failure' }}
