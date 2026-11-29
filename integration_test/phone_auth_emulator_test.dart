@@ -16,7 +16,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('native phone verification signs in through Firebase Auth Emulator',
-      (tester) async {
+      (_) async {
     final app = await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: 'fake-api-key',
@@ -35,7 +35,7 @@ void main() {
     await auth.verifyPhoneNumber(
       phoneNumber: _phoneNumber,
       timeout: const Duration(seconds: 30),
-      verificationCompleted: (credential) {
+      verificationCompleted: (_) {
         // Keep the explicit codeSent -> credential path under test.
       },
       verificationFailed: (error) {
@@ -43,7 +43,7 @@ void main() {
           verificationFailed.complete(error);
         }
       },
-      codeSent: (verificationId, resendToken) {
+      codeSent: (verificationId, _) {
         if (!codeSent.isCompleted) codeSent.complete(verificationId);
       },
       codeAutoRetrievalTimeout: (verificationId) {
