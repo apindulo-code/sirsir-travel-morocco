@@ -502,8 +502,9 @@ jobs:
           if ! gh release view "$TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --repo "$REPOSITORY" \
+              --target "$GITHUB_SHA" \
               --title "SirSir Travel Morocco $TAG" \
-              --notes "Verified Android release built from the main branch after PR #27. APK signature verification, Flutter tests, web smoke test, and Android emulator launch test passed."
+              --notes "Verified Android release built from the main branch. APK signature verification, Flutter tests, web smoke test, and Android emulator launch test passed."
           fi
 
           cp "$APK" "release-assets/SirSir-Travel-Morocco-$TAG.apk"
@@ -517,5 +518,5 @@ jobs:
             --repo "$REPOSITORY" \
             --clobber
 
-          sha256sum --check release-assets/SHA256SUMS.txt
+          (cd release-assets && sha256sum --check SHA256SUMS.txt)
           echo "Verified APK and its calculated SHA-256 checksum published to $TAG."
