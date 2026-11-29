@@ -55,20 +55,58 @@ class BackgroundService {
     );
   }
 
-  static String conditionForCode(num? value) {
+  static String conditionForCode(num? value, {String language = 'ar'}) {
     final code = value?.toInt() ?? -1;
-    if (code == 0) return 'صحو';
-    if (code >= 1 && code <= 3) return 'غائم';
-    if (code == 45 || code == 48) return 'ضباب';
-    if (code >= 51 && code <= 67) return 'رذاذ أو أمطار';
-    if (code >= 71 && code <= 86) return 'ثلوج';
-    if (code >= 95) return 'عواصف رعدية';
-    return 'متغير';
+    final arabic = code == 0
+        ? 'صحو'
+        : code >= 1 && code <= 3
+            ? 'غائم'
+            : code == 45 || code == 48
+                ? 'ضباب'
+                : code >= 51 && code <= 67
+                    ? 'رذاذ أو أمطار'
+                    : code >= 71 && code <= 86
+                        ? 'ثلوج'
+                        : code >= 95
+                            ? 'عواصف رعدية'
+                            : 'متغير';
+    const translations = <String, List<String>>{
+      'صحو': ['Clear', 'Ciel dégagé', 'Despejado'],
+      'غائم': ['Cloudy', 'Nuageux', 'Nublado'],
+      'ضباب': ['Fog', 'Brouillard', 'Niebla'],
+      'رذاذ أو أمطار': ['Drizzle or rain', 'Bruine ou pluie', 'Llovizna o lluvia'],
+      'ثلوج': ['Snow', 'Neige', 'Nieve'],
+      'عواصف رعدية': ['Thunderstorms', 'Orages', 'Tormentas'],
+      'متغير': ['Variable', 'Variable', 'Variable'],
+    };
+    final index = const {'en': 0, 'fr': 1, 'es': 2}[language] ?? -1;
+    return index < 0 ? arabic : translations[arabic]![index];
+  }
+
+  static String _localizedCity(String city, String language) {
+    const names = <String, List<String>>{
+      'طنجة': ['Tangier', 'Tanger', 'Tánger'], 'تطوان': ['Tetouan', 'Tétouan', 'Tetuán'],
+      'المضيق': ['Mdiq', 'M’diq', 'Mdiq'], 'مرتيل': ['Martil', 'Martil', 'Martil'],
+      'العرائش': ['Larache', 'Larache', 'Larache'], 'القنيطرة': ['Kenitra', 'Kénitra', 'Kenitra'],
+      'الرباط': ['Rabat', 'Rabat', 'Rabat'], 'الدار البيضاء': ['Casablanca', 'Casablanca', 'Casablanca'],
+      'المحمدية': ['Mohammedia', 'Mohammedia', 'Mohammedia'], 'الجديدة': ['El Jadida', 'El Jadida', 'El Jadida'],
+      'آسفي': ['Safi', 'Safi', 'Safi'], 'الصويرة': ['Essaouira', 'Essaouira', 'Essaouira'],
+      'أكادير': ['Agadir', 'Agadir', 'Agadir'], 'مراكش': ['Marrakech', 'Marrakech', 'Marrakech'],
+      'بني ملال': ['Beni Mellal', 'Béni Mellal', 'Beni Mellal'], 'خريبكة': ['Khouribga', 'Khouribga', 'Khouribga'],
+      'فاس': ['Fez', 'Fès', 'Fez'], 'مكناس': ['Meknes', 'Meknès', 'Mequinez'],
+      'وجدة': ['Oujda', 'Oujda', 'Uchda'], 'الناظور': ['Nador', 'Nador', 'Nador'],
+      'الحسيمة': ['Al Hoceima', 'Al Hoceïma', 'Alhucemas'], 'شفشاون': ['Chefchaouen', 'Chefchaouen', 'Chauen'],
+      'ورزازات': ['Ouarzazate', 'Ouarzazate', 'Ouarzazate'], 'العيون': ['Laayoune', 'Laâyoune', 'El Aaiún'],
+      'الداخلة': ['Dakhla', 'Dakhla', 'Dajla'],
+    };
+    final index = const {'en': 0, 'fr': 1, 'es': 2}[language] ?? -1;
+    return index < 0 ? city : (names[city]?[index] ?? city);
   }
 
   static Future<bool> refreshWeather() async {
     try {
       final preferences = await SharedPreferences.getInstance();
+      final language = preferences.getString('app_language') ?? 'ar';
       final savedCity = preferences.getString('travel_city');
       final city = savedCity != null && _cityCoordinates.containsKey(savedCity)
           ? savedCity
@@ -106,9 +144,9 @@ class BackgroundService {
       if (temperature is! num || wind is! num) return false;
 
       await WidgetDataService.update(
-        city: city,
+        city: _localizedCity(city, language),
         temperature: WidgetDataService.formatTemperature(temperature),
-        condition: conditionForCode(current['weather_code'] as num?),
+        condition: conditionForCode(current['weather_code'] as num?, language: language),
         wind: WidgetDataService.formatWindSpeed(wind),
         updatedAt: DateTime.now().toLocal().toString().substring(0, 16),
       );
