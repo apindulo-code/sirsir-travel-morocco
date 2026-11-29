@@ -458,6 +458,27 @@ jobs:
           echo "::error::Firebase Auth Emulator did not start."
           exit 1
 
+      - name: Permit local HTTP only in the Auth Emulator test build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          source = manifest.read_text()
+          if 'android:usesCleartextTraffic=' not in source:
+              source, count = re.subn(
+                  r'<application\\b',
+                  '<application android:usesCleartextTraffic="true"',
+                  source,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit('Could not configure cleartext access for local Auth Emulator test')
+              manifest.write_text(source)
+          print('Local cleartext access enabled only after release artifacts were built, for the emulator test APK.')
+          PY
+
       # Enable KVM on this ephemeral GitHub-hosted runner to avoid slow software-only emulator boot.
       - name: Enable KVM for Android emulator
         run: |
