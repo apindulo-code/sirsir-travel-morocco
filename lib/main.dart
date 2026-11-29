@@ -158,11 +158,13 @@ String cityLabel(String city) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Schedule the Android weather worker without blocking app startup on failure.
+  // Background scheduling is best-effort and must never hold the first frame.
+  // Some Android/plugin channel startups can remain pending in restricted
+  // environments; bound the wait and let the travel UI start regardless.
   try {
-    await BackgroundService.initialize();
+    await BackgroundService.initialize().timeout(const Duration(seconds: 10));
   } catch (error, stack) {
-    debugPrint('SirSir background scheduling unavailable: $error');
+    debugPrint('SirSir background scheduling unavailable or timed out: $error');
     debugPrintStack(stackTrace: stack);
   }
 
