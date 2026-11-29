@@ -90,7 +90,7 @@ class HajjUmrahScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Text(
                 _text(
-                  _text('دليل توعوي للمسافر المغربي. قد تتغير الإجراءات والمواعيد والمتطلبات؛ اعتمد دائماً على التعليمات الرسمية والمرشد الديني المعتمد.', 'An educational guide for Moroccan travellers. Procedures, dates and requirements may change; always follow official instructions and guidance from an authorised religious adviser.', 'Guide d’information pour les voyageurs marocains. Les procédures, dates et exigences peuvent changer ; suivez toujours les consignes officielles et les conseils d’un guide religieux agréé.', 'Guía informativa para viajeros marroquíes. Los procedimientos, fechas y requisitos pueden cambiar; sigue siempre las instrucciones oficiales y las indicaciones de un guía religioso autorizado.'),
+                  'دليل توعوي للمسافر المغربي. قد تتغير الإجراءات والمواعيد والمتطلبات؛ اعتمد دائماً على التعليمات الرسمية والمرشد الديني المعتمد.',
                   'An informational guide for Moroccan travellers. Procedures, dates and requirements may change; always follow official instructions and qualified religious guidance.',
                   'Guide informatif pour les voyageurs marocains. Les procédures, dates et exigences peuvent changer ; suivez toujours les instructions officielles et les conseils religieux qualifiés.',
                   'Guía informativa para viajeros marroquíes. Los procedimientos, fechas y requisitos pueden cambiar; sigue siempre las instrucciones oficiales y la orientación religiosa cualificada.',
