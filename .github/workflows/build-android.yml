@@ -508,7 +508,7 @@ jobs:
           from pathlib import Path
           import re
           text = Path("pubspec.yaml").read_text(encoding="utf-8")
-          match = re.search(r"(?m)^version:\\s*([0-9]+\\.[0-9]+\\.[0-9]+)(?:\\+[^\\s]+)?\\s*$", text)
+          match = re.search(r"(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)(?:\+[^\s]+)?\s*$", text)
           if not match:
               raise SystemExit("Could not read semantic version from pubspec.yaml")
           print(match.group(1))
