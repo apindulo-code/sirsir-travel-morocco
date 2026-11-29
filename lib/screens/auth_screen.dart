@@ -397,7 +397,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 16),
                 SegmentedButton<bool>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(value: false, label: Text(_tr('البريد الإلكتروني'))),
                     ButtonSegment(value: true, label: Text(_tr('رقم الهاتف'))),
                   ],
