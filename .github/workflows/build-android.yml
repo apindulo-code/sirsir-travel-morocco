@@ -491,6 +491,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout repository version metadata
+        uses: actions/checkout@v7
+
       - name: Download verified APK artifact
         uses: actions/download-artifact@v8
         with:
