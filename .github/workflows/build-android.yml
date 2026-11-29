@@ -468,7 +468,7 @@ jobs:
           source = manifest.read_text()
           if 'android:usesCleartextTraffic=' not in source:
               source, count = re.subn(
-                  r'<application\\b',
+                  r'<application\b',
                   '<application android:usesCleartextTraffic="true"',
                   source,
                   count=1,
