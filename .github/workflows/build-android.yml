@@ -47,6 +47,9 @@ jobs:
       # Maven Central requests and make transient HTTP 429s less disruptive.
       - name: Set up Gradle dependency cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Use the fully open-source GitHub Actions cache provider; avoid the commercial enhanced cache.
+          cache-provider: basic
 
 
 
