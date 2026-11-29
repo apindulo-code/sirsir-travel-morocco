@@ -80,6 +80,15 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "بيانات محفوظة": ["Saved data", "Données enregistrées", "Datos guardados"],
       "آخر تحديث": ["Last updated", "Dernière mise à jour", "Última actualización"],
       "تعذر حفظ أو مشاركة التقرير": ["Could not save or share the report", "Impossible d’enregistrer ou de partager le rapport", "No se pudo guardar ni compartir el informe"],
+      "Weather report": ["تقرير الطقس", "Bulletin météo", "Informe meteorológico"],
+      "City": ["المدينة", "Ville", "Ciudad"],
+      "Temperature": ["درجة الحرارة", "Température", "Temperatura"],
+      "Condition": ["الحالة", "Conditions", "Condición"],
+      "Wind": ["الرياح", "Vent", "Viento"],
+      "Humidity": ["الرطوبة", "Humidité", "Humedad"],
+      "Precipitation": ["الأمطار", "Précipitations", "Precipitación"],
+      "Updated": ["آخر تحديث", "Mis à jour", "Actualizado"],
+      "Indicative weather information. Check official local alerts before travelling.": ["معلومات الطقس إرشادية. تحقق من التنبيهات الرسمية المحلية قبل السفر.", "Informations météo indicatives. Consultez les alertes locales officielles avant de voyager.", "Información meteorológica orientativa. Consulta los avisos oficiales locales antes de viajar."],
     };
     final values = translations[arabic];
     if (values == null) return arabic;
@@ -465,22 +474,22 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
   Future<void> _shareWeatherReport(Map<String, dynamic> current) async {
     final report = [
-      'SirSir Travel Morocco - Weather report',
-      'City: $city',
-      'Temperature: ${current['temperature_2m'] ?? '--'} °C',
-      'Condition: ${_weatherName(current['weather_code'])}',
-      'Wind: ${current['wind_speed_10m'] ?? '--'} km/h',
-      'Humidity: ${current['relative_humidity_2m'] ?? '--'}%',
-      'Precipitation: ${current['precipitation'] ?? '--'} mm',
-      'Updated: ${dataUpdatedAt?.toLocal() ?? DateTime.now().toLocal()}',
+      'SirSir Travel Morocco - ${_tr('Weather report')}',
+      '${_tr('City')}: ${_cityName(city)}',
+      '${_tr('Temperature')}: ${current['temperature_2m'] ?? '--'} °C',
+      '${_tr('Condition')}: ${_weatherName(current['weather_code'])}',
+      '${_tr('Wind')}: ${current['wind_speed_10m'] ?? '--'} km/h',
+      '${_tr('Humidity')}: ${current['relative_humidity_2m'] ?? '--'}%',
+      '${_tr('Precipitation')}: ${current['precipitation'] ?? '--'} mm',
+      '${_tr('Updated')}: ${dataUpdatedAt?.toLocal() ?? DateTime.now().toLocal()}',
       '',
-      'Indicative weather information. Check official local alerts before travelling.',
+      _tr('Indicative weather information. Check official local alerts before travelling.'),
     ].join('\n');
     try {
       await FileStorageService.saveAndShareText(
         fileName: 'sirsir-weather-${DateTime.now().millisecondsSinceEpoch}.txt',
         contents: report,
-        subject: 'SirSir Travel Morocco - Weather',
+        subject: 'SirSir Travel Morocco - ${_tr('Weather report')}',
       );
     } catch (error) {
       _msg('${_tr('تعذر حفظ أو مشاركة التقرير')}: $error');
