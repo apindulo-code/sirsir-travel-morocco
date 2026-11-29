@@ -3,6 +3,9 @@ name = "sirsir-travel-morocco"
 main = "src/index.js"
 compatibility_date = "2026-11-16"
 
+# Isolated Cloudflare Worker Preview configuration
+previews = {}
+
 # Production environment variables
 [vars]
 FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
@@ -25,5 +28,3 @@ name = "CHAT_LIMITER"
 namespace_id = "8810465336482"
 simple = { limit = 10, period = 60 }
 
-# Isolated Cloudflare Worker Preview configuration
-previews = {}
