@@ -161,7 +161,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             title: Text(_tr('خدمة الموقع متوقفة')),
             content: Text(_tr('فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(_tr('لاحقاً'))),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_tr('لاحقاً'))),
               FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(_tr('فتح إعدادات الموقع'))),
             ],
           ),
@@ -488,7 +488,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
-  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return_tr('غائم');if(c==45||c==48)return_tr('ضباب');if(c>=51&&c<=67)return_tr('رذاذ أو أمطار');if(c>=71&&c<=86)return_tr('ثلوج');if(c>=95)return_tr('عواصف رعدية');return_tr('متغير');}
+  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return_tr('ضباب');if(c>=51&&c<=67)return_tr('رذاذ أو أمطار');if(c>=71&&c<=86)return_tr('ثلوج');if(c>=95)return_tr('عواصف رعدية');return_tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return_tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return_tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return_tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
   String _seaAdvice(dynamic value) {
     final height = (value as num?)?.toDouble();
@@ -510,7 +510,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       Card(color:const Color(0xFF17243A),child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
         Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
         Row(children:[Expanded(child:DropdownButton<String>(value:city,isExpanded:true,dropdownColor:Colors.white,underline:const SizedBox.shrink(),style:const TextStyle(color:Colors.white),items:cities.keys.map((n)=>DropdownMenuItem(value:n,child:Text(_cityName(n),style:const TextStyle(color:Colors.black)))).toList(),onChanged:loading?null:(v){if(v!=null)_loadCity(v);})),OutlinedButton.icon(onPressed:loading?null:_gps,icon:const Icon(Icons.my_location),label:const Text(_tr('موقعي')),style:OutlinedButton.styleFrom(foregroundColor:Colors.white))]),
-        Align(alignment:Alignment.centerRight,child:Text(location,style:const TextStyle(color:Colors.white70,fontSize:11))),
+        Align(alignment:Alignment.centerRight,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
             alignment: Alignment.centerRight,
