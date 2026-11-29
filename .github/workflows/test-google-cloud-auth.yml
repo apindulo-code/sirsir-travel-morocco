@@ -102,3 +102,14 @@ jobs:
 
           echo "Checking default Firestore database..."
           gcloud firestore databases describe --database="(default)" --project=sirsir-travel-morocco --format="yaml(name,type,locationId)"
+
+      - name: Verify default Firestore database read access (required)
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Checking read access to the default Firestore database..."
+          if ! gcloud firestore databases describe --database="(default)" --project=sirsir-travel-morocco --format="yaml(name,type,locationId)"; then
+            echo "::error::The authenticated Workload Identity principal cannot read the default Firestore database. Check that sirsir-github-deploy has the least-privilege Firestore/Datastore database metadata read permission, and verify the database exists. This check is required and intentionally does not use continue-on-error."
+            exit 1
+          fi
+          echo "Default Firestore database metadata is readable by the dedicated deployment identity."
