@@ -41,6 +41,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Cache Gradle distributions and resolved dependencies to reduce repeated
+      # Maven Central requests and make transient HTTP 429s less disruptive.
+      - name: Set up Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v5
+
+
 
 
 
