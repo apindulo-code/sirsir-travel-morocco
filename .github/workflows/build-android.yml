@@ -475,7 +475,7 @@ jobs:
 
 
   publish-release:
-    name: Publish APK to the existing v1.0.0 release
+    name: Publish APK v1.0.1 to GitHub Release
     needs: build
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
@@ -488,19 +488,34 @@ jobs:
           name: sirsir-travel-morocco-apk
           path: release-assets
 
-      - name: Attach APK and SHA-256 checksum to the existing release
+      - name: Create or update versioned release with verified APK and checksum
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+          REPOSITORY="$GITHUB_REPOSITORY"
+          TAG="v1.0.1"
           APK="release-assets/app-release.apk"
           test -s "$APK"
-          gh release view v1.0.0 >/dev/null
-          sha256sum "$APK" | awk '{print $1 "  SirSir-Travel-Morocco-v1.0.0.apk"}' > release-assets/SHA256SUMS.txt
-          cp "$APK" release-assets/SirSir-Travel-Morocco-v1.0.0.apk
-          gh release upload v1.0.0 \
-            release-assets/SirSir-Travel-Morocco-v1.0.0.apk \
+
+          if ! gh release view "$TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --repo "$REPOSITORY" \
+              --title "SirSir Travel Morocco $TAG" \
+              --notes "Verified Android release built from the main branch after PR #27. APK signature verification, Flutter tests, web smoke test, and Android emulator launch test passed."
+          fi
+
+          cp "$APK" "release-assets/SirSir-Travel-Morocco-$TAG.apk"
+          sha256sum "release-assets/SirSir-Travel-Morocco-$TAG.apk" \
+            | awk -v file="SirSir-Travel-Morocco-$TAG.apk" '{print $1 "  " file}' \
+            > release-assets/SHA256SUMS.txt
+
+          gh release upload "$TAG" \
+            "release-assets/SirSir-Travel-Morocco-$TAG.apk" \
             release-assets/SHA256SUMS.txt \
+            --repo "$REPOSITORY" \
             --clobber
-          echo "APK and SHA-256 checksum attached to the existing v1.0.0 release."
+
+          sha256sum --check release-assets/SHA256SUMS.txt
+          echo "Verified APK and its calculated SHA-256 checksum published to $TAG."
