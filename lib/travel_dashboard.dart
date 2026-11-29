@@ -17,6 +17,91 @@ class TravelDashboard extends StatefulWidget {
 }
 
 class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProviderStateMixin {
+
+  String _tr(String arabic) {
+    const translations = <String, List<String>>{
+      "خدمة الموقع متوقفة": ["Location services are off", "Les services de localisation sont désactivés", "Los servicios de ubicación están desactivados"],
+      "فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.": ["Turn on your phone's location (GPS), then tap “My location” again.", "Activez la localisation (GPS) de votre téléphone, puis appuyez de nouveau sur « Ma position ».", "Activa la ubicación (GPS) del teléfono y vuelve a tocar «Mi ubicación»."],
+      "لاحقاً": ["Later", "Plus tard", "Más tarde"],
+      "فتح إعدادات الموقع": ["Open location settings", "Ouvrir les paramètres de localisation", "Abrir ajustes de ubicación"],
+      "إذن الموقع مطلوب": ["Location permission required", "Autorisation de localisation requise", "Se necesita permiso de ubicación"],
+      "سبق رفض إذن الموقع نهائياً. افتح إعدادات التطبيق واسمح بالوصول إلى الموقع أثناء استخدام التطبيق، ثم حاول مجدداً.": ["Location permission was permanently denied. Open app settings and allow location access while using the app, then try again.", "L’autorisation de localisation a été refusée définitivement. Ouvrez les paramètres de l’application et autorisez l’accès pendant son utilisation, puis réessayez.", "El permiso de ubicación se denegó permanentemente. Abre los ajustes de la aplicación y permite el acceso mientras se usa, y vuelve a intentarlo."],
+      "إلغاء": ["Cancel", "Annuler", "Cancelar"],
+      "إعدادات التطبيق": ["App settings", "Paramètres de l’application", "Ajustes de la aplicación"],
+      "لم يتم منح إذن الموقع. يمكنك المحاولة مجدداً أو اختيار المدينة يدوياً.": ["Location permission was not granted. Try again or choose a city manually.", "L’autorisation de localisation n’a pas été accordée. Réessayez ou choisissez une ville manuellement.", "No se concedió el permiso de ubicación. Inténtalo de nuevo o elige una ciudad manualmente."],
+      "تعذر تحديد الموقع. تأكد من تشغيل GPS ومنح الإذن، أو اختر المدينة يدوياً.": ["Could not determine your location. Make sure GPS is on and permission is granted, or choose a city manually.", "Impossible de déterminer votre position. Vérifiez que le GPS est activé et que l’autorisation est accordée, ou choisissez une ville manuellement.", "No se pudo determinar tu ubicación. Comprueba que el GPS esté activado y que tengas permiso, o elige una ciudad manualmente."],
+      "لا يوجد اتصال حالياً. المعروض بيانات محفوظة وقد لا تعكس الحالة الحالية.": ["You are offline. Saved data is shown and may not reflect current conditions.", "Vous êtes hors ligne. Les données enregistrées sont affichées et peuvent ne pas refléter la situation actuelle.", "No hay conexión. Se muestran datos guardados que pueden no reflejar las condiciones actuales."],
+      "تعذر جلب البيانات. تحقق من الإنترنت ثم حدّث الصفحة.": ["Could not retrieve data. Check your connection and refresh the page.", "Impossible de récupérer les données. Vérifiez votre connexion puis actualisez la page.", "No se pudieron obtener los datos. Comprueba la conexión y actualiza la página."],
+      "صحو": ["Clear", "Ciel dégagé", "Despejado"],
+      "غائم": ["Cloudy", "Nuageux", "Nublado"],
+      "ضباب": ["Fog", "Brouillard", "Niebla"],
+      "رذاذ أو أمطار": ["Drizzle or rain", "Bruine ou pluie", "Llovizna o lluvia"],
+      "ثلوج": ["Snow", "Neige", "Nieve"],
+      "عواصف رعدية": ["Thunderstorms", "Orages", "Tormentas"],
+      "متغير": ["Variable", "Variable", "Variable"],
+      "تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.": ["Warning: Weather conditions may affect travel. Check official advisories.", "Alerte : les conditions météo peuvent perturber les déplacements. Consultez les bulletins officiels.", "Aviso: las condiciones meteorológicas pueden afectar al viaje. Consulta los boletines oficiales."],
+      "الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.": ["Caution advised: Check weather and road conditions before departure.", "Prudence recommandée : vérifiez la météo et l’état des routes avant le départ.", "Se recomienda precaución: comprueba el tiempo y las carreteras antes de salir."],
+      "المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.": ["Weather indicators appear generally favourable; keep monitoring road updates.", "Les indicateurs météo semblent globalement favorables ; suivez l’évolution de l’état des routes.", "Los indicadores meteorológicos parecen favorables en principio; sigue las actualizaciones de las carreteras."],
+      "لا تتوفر قراءة موثوقة للأمواج في هذه النقطة حالياً.": ["No reliable wave reading is currently available for this location.", "Aucune mesure fiable des vagues n’est disponible actuellement pour ce lieu.", "No hay una lectura fiable del oleaje disponible actualmente para este punto."],
+      "الأمواج مرتفعة: تجنب الاقتراب من الصخور والحواجز، واتبع تعليمات السلطات المحلية.": ["High waves: Stay away from rocks and breakwaters and follow local authorities' instructions.", "Vagues importantes : éloignez-vous des rochers et des digues et suivez les consignes des autorités locales.", "Oleaje alto: aléjate de las rocas y espigones y sigue las indicaciones de las autoridades locales."],
+      "البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.": ["The sea is somewhat rough: Be careful near the shore and rocks; do not rely on this reading alone.", "La mer est relativement agitée : soyez prudent près du rivage et des rochers et ne vous fiez pas uniquement à cette mesure.", "El mar está algo agitado: ten cuidado cerca de la costa y las rocas y no te bases solo en esta lectura."],
+      "حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.": ["Moderate waves: Check wind, tides and local alerts.", "Houle modérée : vérifiez le vent, les marées et les alertes locales.", "Oleaje moderado: comprueba el viento, las mareas y los avisos locales."],
+      "ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.": ["Wave height is low in the current reading, but this does not guarantee safe swimming or fishing.", "La hauteur des vagues est faible selon la mesure actuelle, mais cela ne garantit pas la sécurité de la baignade ou de la pêche.", "La altura del oleaje es baja según la lectura actual, pero esto no garantiza que nadar o pescar sea seguro."],
+      "مركز معلومات السفر": ["Travel information centre", "Centre d’information voyage", "Centro de información de viaje"],
+      "موقعي": ["My location", "Ma position", "Mi ubicación"],
+      "تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية": ["Travel alerts • Check the weather before departure • Confirm transport schedules with official sources • Follow local marine warnings", "Alertes voyage • Vérifiez la météo avant le départ • Consultez les horaires de transport auprès des sources officielles • Suivez les alertes maritimes locales", "Avisos de viaje • Consulta el tiempo antes de salir • Confirma los horarios de transporte en fuentes oficiales • Sigue las alertas marítimas locales"],
+      "الطقس الآن": ["Current weather", "Météo actuelle", "Tiempo actual"],
+      "حفظ ومشاركة تقرير الطقس": ["Save and share weather report", "Enregistrer et partager le bulletin météo", "Guardar y compartir el informe meteorológico"],
+      "الرياح": ["Wind", "Vent", "Viento"],
+      "الرطوبة": ["Humidity", "Humidité", "Humedad"],
+      "الأمطار": ["Precipitation", "Précipitations", "Precipitación"],
+      "الضغط": ["Pressure", "Pression", "Presión"],
+      "مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.": ["This is an indicative guide, not an official warning or a guarantee of road safety.", "Cet indicateur est fourni à titre informatif ; il ne constitue ni une alerte officielle ni une garantie de sécurité routière.", "Este indicador es orientativo, no es una alerta oficial ni garantiza la seguridad vial."],
+      "توقعات خمسة أيام": ["Five-day forecast", "Prévisions sur cinq jours", "Previsión de cinco días"],
+      "ضغط منخفض محتمل": ["Possible low pressure", "Basse pression possible", "Posible presión baja"],
+      "ضغط مرتفع محتمل": ["Possible high pressure", "Haute pression possible", "Posible presión alta"],
+      "ضغط معتدل": ["Moderate pressure", "Pression modérée", "Presión moderada"],
+      "حالة البحر": ["Sea conditions", "État de la mer", "Estado del mar"],
+      "بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.": ["Wave data is unavailable for this location. Choose a coastal city.", "Les données de houle ne sont pas disponibles pour ce lieu. Choisissez une ville côtière.", "No hay datos del oleaje para este punto. Elige una ciudad costera."],
+      "ارتفاع الموج": ["Wave height", "Hauteur des vagues", "Altura de las olas"],
+      "فترة الموج": ["Wave period", "Période des vagues", "Periodo de las olas"],
+      "أقصى ارتفاع متوقع غداً": ["Expected maximum height tomorrow", "Hauteur maximale prévue demain", "Altura máxima prevista para mañana"],
+      "ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.": ["This does not replace port warnings or safety and rescue instructions.", "Ces informations ne remplacent pas les alertes portuaires ni les consignes de sécurité et de sauvetage.", "Esto no sustituye las alertas portuarias ni las instrucciones de seguridad y rescate."],
+      "مواقيت الصلاة": ["Prayer times", "Horaires de prière", "Horarios de oración"],
+      "الفجر": ["Fajr", "Fajr", "Fajr"],
+      "الظهر": ["Dhuhr", "Dhohr", "Dhuhr"],
+      "العصر": ["Asr", "Asr", "Asr"],
+      "المغرب": ["Maghrib", "Maghrib", "Maghrib"],
+      "العشاء": ["Isha", "Isha", "Isha"],
+      "طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.": ["The calculation method is general; compare these times with the locally approved timetable.", "La méthode de calcul est générale ; veuillez comparer ces horaires avec ceux officiellement adoptés localement.", "El método de cálculo es general; compara estos horarios con los aprobados localmente."],
+      "مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.": ["Sources: Moroccan meteorological service • ONCF • CTM. Data refreshes when this page opens or when you tap refresh.", "Sources : météorologie marocaine • ONCF • CTM. Les données sont actualisées à l’ouverture de cette page ou lorsque vous appuyez sur Actualiser.", "Fuentes: meteorología marroquí • ONCF • CTM. Los datos se actualizan al abrir esta página o al pulsar actualizar."],
+    };
+    final values = translations[arabic];
+    if (values == null) return arabic;
+    final index = const {'en': 0, 'fr': 1, 'es': 2}[widget.language] ?? -1;
+    return index < 0 ? arabic : values[index];
+  }
+
+  String _cityName(String value) {
+    const names = <String, List<String>>{
+      'طنجة': ['Tangier', 'Tanger', 'Tánger'], 'تطوان': ['Tetouan', 'Tétouan', 'Tetuán'],
+      'المضيق': ['Mdiq', 'M’diq', 'Mdiq'], 'مرتيل': ['Martil', 'Martil', 'Martil'],
+      'العرائش': ['Larache', 'Larache', 'Larache'], 'القنيطرة': ['Kenitra', 'Kénitra', 'Kenitra'],
+      'الرباط': ['Rabat', 'Rabat', 'Rabat'], 'الدار البيضاء': ['Casablanca', 'Casablanca', 'Casablanca'],
+      'المحمدية': ['Mohammedia', 'Mohammedia', 'Mohammedia'], 'الجديدة': ['El Jadida', 'El Jadida', 'El Jadida'],
+      'آسفي': ['Safi', 'Safi', 'Safi'], 'الصويرة': ['Essaouira', 'Essaouira', 'Essaouira'],
+      'أكادير': ['Agadir', 'Agadir', 'Agadir'], 'مراكش': ['Marrakech', 'Marrakech', 'Marrakech'],
+      'بني ملال': ['Beni Mellal', 'Béni Mellal', 'Beni Mellal'], 'خريبكة': ['Khouribga', 'Khouribga', 'Khouribga'],
+      'فاس': ['Fez', 'Fès', 'Fez'], 'مكناس': ['Meknes', 'Meknès', 'Mequinez'],
+      'وجدة': ['Oujda', 'Oujda', 'Uchda'], 'الناظور': ['Nador', 'Nador', 'Nador'],
+      'الحسيمة': ['Al Hoceima', 'Al Hoceïma', 'Alhucemas'], 'شفشاون': ['Chefchaouen', 'Chefchaouen', 'Chauen'],
+      'ورزازات': ['Ouarzazate', 'Ouarzazate', 'Ouarzazate'], 'العيون': ['Laayoune', 'Laâyoune', 'El Aaiún'],
+      'الداخلة': ['Dakhla', 'Dakhla', 'Dajla'],
+    };
+    final index = const {'en': 0, 'fr': 1, 'es': 2}[widget.language] ?? -1;
+    return index < 0 ? value : (names[value]?[index] ?? value);
+  }
+
   static const cities = <String, List<double>>{
     'طنجة':[35.7595,-5.8340], 'تطوان':[35.5889,-5.3626], 'المضيق':[35.6850,-5.3250],
     'مرتيل':[35.6167,-5.2750], 'الرباط':[34.0209,-6.8416], 'الدار البيضاء':[33.5731,-7.5898],
@@ -68,11 +153,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         final enableGps = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('خدمة الموقع متوقفة'),
-            content: const Text('فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.'),
+            title: Text(_tr('خدمة الموقع متوقفة')),
+            content: const Text(_tr('فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('لاحقاً')),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('فتح إعدادات الموقع')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(_tr('لاحقاً'))),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(_tr('فتح إعدادات الموقع'))),
             ],
           ),
         );
@@ -90,11 +175,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         final openSettings = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('إذن الموقع مطلوب'),
-            content: const Text('سبق رفض إذن الموقع نهائياً. افتح إعدادات التطبيق واسمح بالوصول إلى الموقع أثناء استخدام التطبيق، ثم حاول مجدداً.'),
+            title: const Text(_tr('إذن الموقع مطلوب')),
+            content: const Text(_tr('سبق رفض إذن الموقع نهائياً. افتح إعدادات التطبيق واسمح بالوصول إلى الموقع أثناء استخدام التطبيق، ثم حاول مجدداً.')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('إعدادات التطبيق')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(_tr('إلغاء'))),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(_tr('إعدادات التطبيق'))),
             ],
           ),
         );
@@ -103,7 +188,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       }
 
       if (permission == LocationPermission.denied) {
-        _msg('لم يتم منح إذن الموقع. يمكنك المحاولة مجدداً أو اختيار المدينة يدوياً.');
+        _msg(_tr('لم يتم منح إذن الموقع. يمكنك المحاولة مجدداً أو اختيار المدينة يدوياً.'));
         return;
       }
 
@@ -126,12 +211,12 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       await _load(
         position.latitude,
         position.longitude,
-        'موقعك الحالي • $nearestCity',
+        '${_tr('موقعك الحالي')} • ${_cityName(nearestCity)}',
       );
     } catch (_) {
       if (mounted) {
         setState(() { loading = false; });
-        _msg('تعذر تحديد الموقع. تأكد من تشغيل GPS ومنح الإذن، أو اختر المدينة يدوياً.');
+        _msg(_tr('تعذر تحديد الموقع. تأكد من تشغيل GPS ومنح الإذن، أو اختر المدينة يدوياً.'));
       }
     }
   }
@@ -259,7 +344,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         dataUpdatedAt = cachedAt;
         usingCachedData = true;
         loading = false;
-        error = 'لا يوجد اتصال حالياً. المعروض بيانات محفوظة وقد لا تعكس الحالة الحالية.';
+        error = _tr('لا يوجد اتصال حالياً. المعروض بيانات محفوظة وقد لا تعكس الحالة الحالية.');
       });
       await _syncWeatherWidget(cachedWeather, updatedAt: cachedAt);
       return true;
@@ -348,7 +433,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         setState(() {
           loading = false;
           usingCachedData = false;
-          error = 'تعذر جلب البيانات. تحقق من الإنترنت ثم حدّث الصفحة.';
+          error = _tr('تعذر جلب البيانات. تحقق من الإنترنت ثم حدّث الصفحة.');
         });
       }
     }
@@ -393,20 +478,20 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         subject: 'SirSir Travel Morocco - Weather',
       );
     } catch (error) {
-      _msg('تعذر حفظ أو مشاركة التقرير: $error');
+      _msg('${_tr('تعذر حفظ أو مشاركة التقرير')}: $error');
     }
   }
 
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
-  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return'صحو';if(c<=3&&c>=1)return'غائم';if(c==45||c==48)return'ضباب';if(c>=51&&c<=67)return'رذاذ أو أمطار';if(c>=71&&c<=86)return'ثلوج';if(c>=95)return'عواصف رعدية';return'متغير';}
-  String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return'تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.';if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return'الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.';return'المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.';}
+  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return_tr('صحو');if(c<=3&&c>=1)return_tr('غائم');if(c==45||c==48)return_tr('ضباب');if(c>=51&&c<=67)return_tr('رذاذ أو أمطار');if(c>=71&&c<=86)return_tr('ثلوج');if(c>=95)return_tr('عواصف رعدية');return_tr('متغير');}
+  String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return_tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return_tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return_tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
   String _seaAdvice(dynamic value) {
     final height = (value as num?)?.toDouble();
-    if (height == null) return 'لا تتوفر قراءة موثوقة للأمواج في هذه النقطة حالياً.';
-    if (height >= 2.5) return 'الأمواج مرتفعة: تجنب الاقتراب من الصخور والحواجز، واتبع تعليمات السلطات المحلية.';
-    if (height >= 1.5) return 'البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.';
-    if (height >= 0.8) return 'حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.';
-    return 'ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.';
+    if (height == null) return _tr('لا تتوفر قراءة موثوقة للأمواج في هذه النقطة حالياً.');
+    if (height >= 2.5) return _tr('الأمواج مرتفعة: تجنب الاقتراب من الصخور والحواجز، واتبع تعليمات السلطات المحلية.');
+    if (height >= 1.5) return _tr('البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.');
+    if (height >= 0.8) return _tr('حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.');
+    return _tr('ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.');
   }
 
   @override
@@ -418,8 +503,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final md=sea?['daily'] as Map<String,dynamic>?;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Card(color:const Color(0xFF17243A),child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
-        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),const Expanded(child:Text('مركز معلومات السفر',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
-        Row(children:[Expanded(child:DropdownButton<String>(value:city,isExpanded:true,dropdownColor:Colors.white,underline:const SizedBox.shrink(),style:const TextStyle(color:Colors.white),items:cities.keys.map((n)=>DropdownMenuItem(value:n,child:Text(n,style:const TextStyle(color:Colors.black)))).toList(),onChanged:loading?null:(v){if(v!=null)_loadCity(v);})),OutlinedButton.icon(onPressed:loading?null:_gps,icon:const Icon(Icons.my_location),label:const Text('موقعي'),style:OutlinedButton.styleFrom(foregroundColor:Colors.white))]),
+        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
+        Row(children:[Expanded(child:DropdownButton<String>(value:city,isExpanded:true,dropdownColor:Colors.white,underline:const SizedBox.shrink(),style:const TextStyle(color:Colors.white),items:cities.keys.map((n)=>DropdownMenuItem(value:n,child:Text(_cityName(n),style:const TextStyle(color:Colors.black)))).toList(),onChanged:loading?null:(v){if(v!=null)_loadCity(v);})),OutlinedButton.icon(onPressed:loading?null:_gps,icon:const Icon(Icons.my_location),label:const Text(_tr('موقعي')),style:OutlinedButton.styleFrom(foregroundColor:Colors.white))]),
         Align(alignment:Alignment.centerRight,child:Text(location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
@@ -437,7 +522,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         const SizedBox(height:8),
         SizedBox(height:30,child:ClipRect(child:AnimatedBuilder(animation:ticker,builder:(context,_){
           final tickerText = headlines.isEmpty
-              ? 'تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية'
+              ? _tr('تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية')
               : headlines.map((item) => '${item.title} • ${item.source}').join('     |     ');
           return LayoutBuilder(builder:(context,b){
             return Stack(children:[
@@ -462,9 +547,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(
             children: [
-              const Expanded(child: Text('الطقس الآن', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+              Expanded(child: Text(_tr('الطقس الآن'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
               IconButton(
-                tooltip: 'حفظ ومشاركة تقرير الطقس',
+                tooltip: _tr('حفظ ومشاركة تقرير الطقس'),
                 onPressed: () => _shareWeatherReport(c),
                 icon: const Icon(Icons.share_outlined),
               ),
@@ -473,26 +558,26 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           Row(children:[const Icon(Icons.cloud,size:40,color:Colors.blue),Text(' ${(c['temperature_2m'] as num?)?.round()??'--'}°',style:const TextStyle(fontSize:30,fontWeight:FontWeight.bold)),const SizedBox(width:10),Text(_weatherName(c['weather_code']))]),
           Wrap(spacing:8,children:[Chip(label:Text('الرياح ${c['wind_speed_10m']} كم/س')),Chip(label:Text('الرطوبة ${c['relative_humidity_2m']}%')),Chip(label:Text('الأمطار ${c['precipitation']} مم')),Chip(label:Text('الضغط ${(c['pressure_msl'] as num?)?.round()??'--'} hPa'))]),
           Text(_advice(c),style:const TextStyle(fontWeight:FontWeight.w600)),
-          const Text('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.',style:TextStyle(color:Colors.grey,fontSize:11)),
+          const Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
         if(d!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('توقعات خمسة أيام',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
+          const Text(_tr('توقعات خمسة أيام'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
           ...List.generate((d['time'] as List).length,(i){final pl=d['pressure_msl_mean'] as List?;final p=pl!=null&&i<pl.length?(pl[i] as num?)?.toDouble():null;final trend=p==null?'':p<1005?' • ضغط منخفض محتمل':p>1020?' • ضغط مرتفع محتمل':' • ضغط معتدل';return ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text('${(d['time'] as List)[i]} • ${_weatherName((d['weather_code'] as List)[i])}'),subtitle:Text('${(d['temperature_2m_min'] as List)[i]}°–${(d['temperature_2m_max'] as List)[i]}° • أمطار ${(d['precipitation_probability_max'] as List)[i]}% • رياح ${(d['wind_speed_10m_max'] as List)[i]} كم/س$trend'));}),
         ]))),
         Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('حالة البحر',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          if(mc?['wave_height']==null)const Text('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.'),
+          const Text(_tr('حالة البحر'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
+          if(mc?['wave_height']==null)const Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.')),
           if(mc?['wave_height']!=null)...[Text('ارتفاع الموج: ${mc!['wave_height']} متر'),if(mc['wave_period']!=null)Text('فترة الموج: ${mc['wave_period']} ثانية'),if(md?['wave_height_max'] is List)Text('أقصى ارتفاع متوقع غداً: ${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} متر')],
           if(mc?['wave_height']!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_seaAdvice(mc?['wave_height']),style:const TextStyle(fontWeight:FontWeight.w600))),
-          const Text('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.',style:TextStyle(color:Colors.grey,fontSize:11)),
+          const Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
         Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('مواقيت الصلاة',style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          if(t!=null)...['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((k)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text({'Fajr':'الفجر','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء'}[k]!),trailing:Text((t[k]??'--').toString().split(' ').first,style:const TextStyle(fontWeight:FontWeight.bold)))),
-          const Text('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.',style:TextStyle(color:Colors.grey,fontSize:11)),
+          const Text(_tr('مواقيت الصلاة'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
+          if(t!=null)...['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((k)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text({'Fajr':_tr('الفجر'),'Dhuhr':_tr('الظهر'),'Asr':_tr('العصر'),'Maghrib':_tr('المغرب'),'Isha':_tr('العشاء')}[k]!),trailing:Text((t[k]??'--').toString().split(' ').first,style:const TextStyle(fontWeight:FontWeight.bold)))),
+          const Text(_tr('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
       ],
-      const Text('مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.',style:TextStyle(color:Colors.grey,fontSize:11),textAlign:TextAlign.center),
+      const Text(_tr('مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.'),style:TextStyle(color:Colors.grey,fontSize:11),textAlign:TextAlign.center),
     ]);
   }
 }
