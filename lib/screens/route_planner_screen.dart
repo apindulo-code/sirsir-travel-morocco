@@ -24,6 +24,27 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     }
   }
 
+
+  String _cityName(String city) {
+    const names = <String, List<String>>{
+      'طنجة': ['Tangier', 'Tanger', 'Tánger'], 'تطوان': ['Tetouan', 'Tétouan', 'Tetuán'],
+      'المضيق': ['Mdiq', 'M’diq', 'Mdiq'], 'مرتيل': ['Martil', 'Martil', 'Martil'],
+      'العرائش': ['Larache', 'Larache', 'Larache'], 'القنيطرة': ['Kenitra', 'Kénitra', 'Kenitra'],
+      'الرباط': ['Rabat', 'Rabat', 'Rabat'], 'الدار البيضاء': ['Casablanca', 'Casablanca', 'Casablanca'],
+      'المحمدية': ['Mohammedia', 'Mohammedia', 'Mohammedia'], 'الجديدة': ['El Jadida', 'El Jadida', 'El Jadida'],
+      'آسفي': ['Safi', 'Safi', 'Safi'], 'الصويرة': ['Essaouira', 'Essaouira', 'Essaouira'],
+      'أكادير': ['Agadir', 'Agadir', 'Agadir'], 'مراكش': ['Marrakech', 'Marrakech', 'Marrakech'],
+      'فاس': ['Fez', 'Fès', 'Fez'], 'مكناس': ['Meknes', 'Meknès', 'Mequinez'],
+      'وجدة': ['Oujda', 'Oujda', 'Uchda'], 'الناظور': ['Nador', 'Nador', 'Nador'],
+      'الحسيمة': ['Al Hoceima', 'Al Hoceïma', 'Alhucemas'], 'شفشاون': ['Chefchaouen', 'Chefchaouen', 'Chauen'],
+      'بني ملال': ['Beni Mellal', 'Béni Mellal', 'Beni Mellal'], 'خريبكة': ['Khouribga', 'Khouribga', 'Khouribga'],
+      'ورزازات': ['Ouarzazate', 'Ouarzazate', 'Ouarzazate'], 'العيون': ['Laayoune', 'Laâyoune', 'El Aaiún'],
+      'الداخلة': ['Dakhla', 'Dakhla', 'Dajla'],
+    };
+    final index = const {'en': 0, 'fr': 1, 'es': 2}[widget.language] ?? -1;
+    return index < 0 ? city : (names[city]?[index] ?? city);
+  }
+
   static const Map<String, LatLng> _cities = {
     'طنجة': LatLng(35.7595, -5.8340),
     'تطوان': LatLng(35.5889, -5.3626),
@@ -158,7 +179,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                   ),
                   items: _cities.keys.map((city) => DropdownMenuItem(
                     value: city,
-                    child: Text(city),
+                    child: Text(_cityName(city)),
                   )).toList(),
                   onChanged: _loading ? null : (value) {
                     if (value != null) {
