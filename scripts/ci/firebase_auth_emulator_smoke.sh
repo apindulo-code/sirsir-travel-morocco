@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+PROJECT_ID="demo-sirsir-travel-morocco"
+DIAGNOSTICS="build/emulator-diagnostics"
+mkdir -p "$DIAGNOSTICS"
+
+# Keep the ADB daemon started by android-emulator-runner. Restarting it here
+# can briefly strand the newly booted emulator in the offline state.
+device_ready=0
+for attempt in $(seq 1 90); do
+  state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
+  if [[ "$state" == "device" ]]; then
+    device_ready=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$device_ready" != "1" ]]; then
+  adb devices -l | tee "$DIAGNOSTICS/adb-preflight.txt"
+  echo "::error::Android emulator did not become available through ADB."
+  exit 1
+fi
+
+boot_completed=""
+for attempt in $(seq 1 60); do
+  boot_completed="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+  if [[ "$boot_completed" == "1" ]]; then
+    break
+  fi
+  sleep 5
+done
+if [[ "$boot_completed" != "1" ]]; then
+  adb devices -l | tee "$DIAGNOSTICS/adb-preflight.txt"
+  echo "::error::Android emulator did not complete boot."
+  exit 1
+fi
+adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1 || true
+
+export JAVA_TOOL_OPTIONS="-Xms128m -Xmx1024m"
+npx --yes firebase-tools@15.36.0 emulators:start \
+  --only auth \
+  --project "$PROJECT_ID" \
+  > "$DIAGNOSTICS/firebase-auth-emulator.log" 2>&1 &
+firebase_pid=$!
+cleanup() {
+  kill "$firebase_pid" >/dev/null 2>&1 || true
+  wait "$firebase_pid" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+auth_ready=0
+for attempt in $(seq 1 60); do
+  if curl --fail --silent \
+    "http://127.0.0.1:9099/emulator/v1/projects/$PROJECT_ID/config" \
+    >/dev/null; then
+    auth_ready=1
+    break
+  fi
+  if ! kill -0 "$firebase_pid" 2>/dev/null; then
+    cat "$DIAGNOSTICS/firebase-auth-emulator.log"
+    echo "::error::Firebase Auth Emulator exited before becoming ready."
+    exit 1
+  fi
+  sleep 2
+done
+if [[ "$auth_ready" != "1" ]]; then
+  cat "$DIAGNOSTICS/firebase-auth-emulator.log"
+  echo "::error::Firebase Auth Emulator did not start."
+  exit 1
+fi
+
+timeout --signal=TERM --kill-after=10s 8m \
+  flutter test integration_test/app_launch_test.dart --reporter expanded \
+  2>&1 | tee "$DIAGNOSTICS/app-launch-test.log"
+timeout --signal=TERM --kill-after=10s 8m \
+  flutter test integration_test/phone_auth_emulator_test.dart --reporter expanded \
+  2>&1 | tee "$DIAGNOSTICS/phone-auth-emulator-test.log"
