@@ -446,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen> {
               context,
               MaterialPageRoute(
                 builder: (_) => firebaseReady
-                    ? const AuthScreen()
+                    ? AuthScreen(language: appLanguage.value)
                     : const FirebaseUnavailableScreen(),
               ),
             ),
