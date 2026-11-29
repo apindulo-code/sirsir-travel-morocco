@@ -465,7 +465,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     if (current is! Map<String, dynamic>) return;
 
     await WidgetDataService.update(
-      city: city,
+      city: _cityName(city),
       temperature: WidgetDataService.formatTemperature(
         current['temperature_2m'] as num?,
       ),
@@ -483,9 +483,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       '${_tr('المدينة')}: ${_cityName(city)}',
       '${_tr('درجة الحرارة')}: ${current['temperature_2m'] ?? '--'} °C',
       '${_tr('الحالة')}: ${_weatherName(current['weather_code'])}',
-      '${_tr('Wind')}: ${current['wind_speed_10m'] ?? '--'} km/h',
-      '${_tr('Humidity')}: ${current['relative_humidity_2m'] ?? '--'}%',
-      '${_tr('Precipitation')}: ${current['precipitation'] ?? '--'} mm',
+      '${_tr('الرياح')}: ${current['wind_speed_10m'] ?? '--'} km/h',
+      '${_tr('الرطوبة')}: ${current['relative_humidity_2m'] ?? '--'}%',
+      '${_tr('الأمطار')}: ${current['precipitation'] ?? '--'} mm',
       '${_tr('آخر تحديث')}: ${dataUpdatedAt?.toLocal() ?? DateTime.now().toLocal()}',
       '',
       _tr('معلومات الطقس إرشادية. تحقق من التنبيهات الرسمية المحلية قبل السفر.'),
