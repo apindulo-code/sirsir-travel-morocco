@@ -155,9 +155,10 @@ String cityLabel(String city) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Schedule the Android weather worker without blocking app startup on failure.
+  debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: before Workmanager initialize+registration');
   try {
     await BackgroundService.initialize();
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: after Workmanager initialize+registration');
   } catch (error, stack) {
     debugPrint('SirSir background scheduling unavailable: $error');
     debugPrintStack(stackTrace: stack);
@@ -174,28 +175,35 @@ Future<void> main() async {
     return false;
   };
 
+  debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: before SharedPreferences/app language');
   try {
     final preferences = await SharedPreferences.getInstance();
     final savedLanguage = preferences.getString('app_language');
     if (savedLanguage != null && ['ar', 'en', 'fr', 'es'].contains(savedLanguage)) {
       appLanguage.value = savedLanguage;
     }
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: after SharedPreferences/app language');
   } catch (error, stack) {
     debugPrint('SirSir preferences unavailable during startup: $error');
     debugPrintStack(stackTrace: stack);
   }
 
+  debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: before Firebase.initializeApp');
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     firebaseReady = true;
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: after Firebase.initializeApp (success)');
     debugPrint('SirSir Firebase initialized successfully.');
   } catch (error, stack) {
     debugPrint('SirSir Firebase initialization unavailable: $error');
     debugPrintStack(stackTrace: stack);
     firebaseReady = false;
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: after Firebase.initializeApp (fallback)');
   }
 
+  debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: immediately before runApp');
   runApp(const SirSirApp());
+  debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] main: immediately after runApp');
 }
 
 const Color primaryRed = Color(0xFFC62828);
