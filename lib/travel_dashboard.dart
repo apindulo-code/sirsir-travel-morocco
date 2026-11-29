@@ -75,6 +75,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "العشاء": ["Isha", "Isha", "Isha"],
       "طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.": ["The calculation method is general; compare these times with the locally approved timetable.", "La méthode de calcul est générale ; veuillez comparer ces horaires avec ceux officiellement adoptés localement.", "El método de cálculo es general; compara estos horarios con los aprobados localmente."],
       "مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.": ["Sources: Moroccan meteorological service • ONCF • CTM. Data refreshes when this page opens or when you tap refresh.", "Sources : météorologie marocaine • ONCF • CTM. Les données sont actualisées à l’ouverture de cette page ou lorsque vous appuyez sur Actualiser.", "Fuentes: meteorología marroquí • ONCF • CTM. Los datos se actualizan al abrir esta página o al pulsar actualizar."],
+      "موقعك الحالي": ["Your current location", "Votre position actuelle", "Tu ubicación actual"],
+      "المدينة المختارة": ["Selected city", "Ville sélectionnée", "Ciudad seleccionada"],
+      "بيانات محفوظة": ["Saved data", "Données enregistrées", "Datos guardados"],
+      "آخر تحديث": ["Last updated", "Dernière mise à jour", "Última actualización"],
+      "تعذر حفظ أو مشاركة التقرير": ["Could not save or share the report", "Impossible d’enregistrer ou de partager le rapport", "No se pudo guardar ni compartir el informe"],
     };
     final values = translations[arabic];
     if (values == null) return arabic;
@@ -154,7 +159,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           context: context,
           builder: (context) => AlertDialog(
             title: Text(_tr('خدمة الموقع متوقفة')),
-            content: const Text(_tr('فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.')),
+            content: Text(_tr('فعّل خدمة الموقع (GPS) في هاتفك، ثم اضغط «موقعي» مرة أخرى.')),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(_tr('لاحقاً'))),
               FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(_tr('فتح إعدادات الموقع'))),
@@ -483,7 +488,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
-  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return_tr('صحو');if(c<=3&&c>=1)return_tr('غائم');if(c==45||c==48)return_tr('ضباب');if(c>=51&&c<=67)return_tr('رذاذ أو أمطار');if(c>=71&&c<=86)return_tr('ثلوج');if(c>=95)return_tr('عواصف رعدية');return_tr('متغير');}
+  String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return_tr('غائم');if(c==45||c==48)return_tr('ضباب');if(c>=51&&c<=67)return_tr('رذاذ أو أمطار');if(c>=71&&c<=86)return_tr('ثلوج');if(c>=95)return_tr('عواصف رعدية');return_tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return_tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return_tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return_tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
   String _seaAdvice(dynamic value) {
     final height = (value as num?)?.toDouble();
@@ -511,8 +516,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             alignment: Alignment.centerRight,
             child: Text(
               usingCachedData
-                  ? 'بيانات محفوظة • آخر تحديث: ${dataUpdatedAt!.toLocal()}'
-                  : 'آخر تحديث: ${dataUpdatedAt!.toLocal()}',
+                  ? '${_tr('بيانات محفوظة')} • ${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}'
+                  : '${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}',
               style: TextStyle(
                 color: usingCachedData ? Colors.orangeAccent : Colors.white70,
                 fontSize: 10,
@@ -556,18 +561,18 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ],
           ),
           Row(children:[const Icon(Icons.cloud,size:40,color:Colors.blue),Text(' ${(c['temperature_2m'] as num?)?.round()??'--'}°',style:const TextStyle(fontSize:30,fontWeight:FontWeight.bold)),const SizedBox(width:10),Text(_weatherName(c['weather_code']))]),
-          Wrap(spacing:8,children:[Chip(label:Text('الرياح ${c['wind_speed_10m']} كم/س')),Chip(label:Text('الرطوبة ${c['relative_humidity_2m']}%')),Chip(label:Text('الأمطار ${c['precipitation']} مم')),Chip(label:Text('الضغط ${(c['pressure_msl'] as num?)?.round()??'--'} hPa'))]),
+          Wrap(spacing:8,children:[Chip(label:Text('${_tr('الرياح')}: ${c['wind_speed_10m']} km/h')),Chip(label:Text('${_tr('الرطوبة')}: ${c['relative_humidity_2m']}%')),Chip(label:Text('${_tr('الأمطار')}: ${c['precipitation']} mm')),Chip(label:Text('${_tr('الضغط')}: ${(c['pressure_msl'] as num?)?.round()??'--'} hPa'))]),
           Text(_advice(c),style:const TextStyle(fontWeight:FontWeight.w600)),
           const Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
         if(d!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text(_tr('توقعات خمسة أيام'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          ...List.generate((d['time'] as List).length,(i){final pl=d['pressure_msl_mean'] as List?;final p=pl!=null&&i<pl.length?(pl[i] as num?)?.toDouble():null;final trend=p==null?'':p<1005?' • ضغط منخفض محتمل':p>1020?' • ضغط مرتفع محتمل':' • ضغط معتدل';return ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text('${(d['time'] as List)[i]} • ${_weatherName((d['weather_code'] as List)[i])}'),subtitle:Text('${(d['temperature_2m_min'] as List)[i]}°–${(d['temperature_2m_max'] as List)[i]}° • أمطار ${(d['precipitation_probability_max'] as List)[i]}% • رياح ${(d['wind_speed_10m_max'] as List)[i]} كم/س$trend'));}),
+          ...List.generate((d['time'] as List).length,(i){final pl=d['pressure_msl_mean'] as List?;final p=pl!=null&&i<pl.length?(pl[i] as num?)?.toDouble():null;final trend=p==null?'':p<1005?' • ${_tr('ضغط منخفض محتمل')}':p>1020?' • ${_tr('ضغط مرتفع محتمل')}':' • ${_tr('ضغط معتدل')}';return ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text('${(d['time'] as List)[i]} • ${_weatherName((d['weather_code'] as List)[i])}'),subtitle:Text('${(d['temperature_2m_min'] as List)[i]}°–${(d['temperature_2m_max'] as List)[i]}° • ${_tr('الأمطار')} ${(d['precipitation_probability_max'] as List)[i]}% • ${_tr('الرياح')} ${(d['wind_speed_10m_max'] as List)[i]} km/h$trend'));}),
         ]))),
         Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text(_tr('حالة البحر'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
           if(mc?['wave_height']==null)const Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.')),
-          if(mc?['wave_height']!=null)...[Text('ارتفاع الموج: ${mc!['wave_height']} متر'),if(mc['wave_period']!=null)Text('فترة الموج: ${mc['wave_period']} ثانية'),if(md?['wave_height_max'] is List)Text('أقصى ارتفاع متوقع غداً: ${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} متر')],
+          if(mc?['wave_height']!=null)...[Text('${_tr('ارتفاع الموج')}: ${mc!['wave_height']} m'),if(mc['wave_period']!=null)Text('${_tr('فترة الموج')}: ${mc['wave_period']} s'),if(md?['wave_height_max'] is List)Text('${_tr('أقصى ارتفاع متوقع غداً')}: ${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m')],
           if(mc?['wave_height']!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_seaAdvice(mc?['wave_height']),style:const TextStyle(fontWeight:FontWeight.w600))),
           const Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
