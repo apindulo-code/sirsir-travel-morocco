@@ -85,6 +85,7 @@ class _AuthScreenState extends State<AuthScreen> {
       "نسيت كلمة المرور؟": ["Forgot password?", "Mot de passe oublié ?", "¿Olvidaste tu contraseña?"],
       "لن يتم إنشاء حجز نقل مؤكد إلا عبر منصة الناقل الرسمية. حساب SirSir مخصص لخدمات التطبيق وحفظ بياناتك.": ["Confirmed transport bookings are made only through the official operator platform. Your SirSir account is for app services and saving your information.", "Les réservations de transport confirmées s’effectuent uniquement sur la plateforme officielle du transporteur. Votre compte SirSir sert aux services de l’application et à la conservation de vos données.", "Las reservas de transporte confirmadas solo se realizan en la plataforma oficial del operador. Tu cuenta SirSir sirve para las funciones de la aplicación y guardar tus datos."],
       "الخصوصية والشروط": ["Privacy and terms", "Confidentialité et conditions", "Privacidad y condiciones"],
+      "يجب تسجيل الدخول أولاً.": ["Please sign in first.", "Veuillez d’abord vous connecter.", "Inicia sesión primero."],
     };
     final values = translations[arabic];
     if (values == null) return arabic;
@@ -351,7 +352,11 @@ class _AuthScreenState extends State<AuthScreen> {
                         _message(_friendlyError(e));
                       }
                     } on StateError catch (e) {
-                      _message(e.message);
+                      _message(e.message == 'يجب تسجيل الدخول أولاً.'
+                          ? _tr('يجب تسجيل الدخول أولاً.')
+                          : e.message == 'لأمانك، سجّل الخروج ثم ادخل مجدداً قبل حذف الحساب.'
+                              ? _tr('لأمانك، سجّل الخروج ثم ادخل مجدداً قبل حذف الحساب.')
+                              : e.message);
                     } catch (_) {
                       _message(_tr('تعذر حذف الحساب. تحقق من قواعد Firestore ثم حاول مجدداً.'));
                     } finally {
