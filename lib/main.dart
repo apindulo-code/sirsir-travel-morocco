@@ -36,6 +36,8 @@ const Map<String, List<String>> appTranslations = {
   'حجوزاتي': ['My bookings', 'Mes réservations', 'Mis reservas'],
   'خريطة المغرب': ['Map of Morocco', 'Carte du Maroc', 'Mapa de Marruecos'],
   'اللغة': ['Language', 'Langue', 'Idioma'],
+  'حساب SirSir': ['SirSir account', 'Compte SirSir', 'Cuenta de SirSir'],
+  'مخطط الطريق بين المدن': ['Intercity route planner', 'Planificateur d’itinéraires entre villes', 'Planificador de rutas entre ciudades'],
   'المفضلة': ['Favorites', 'Favoris', 'Favoritos'],
   'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a place to open its map.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez un lieu pour ouvrir sa carte.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige un lugar para abrir su mapa.'],
   'لا توجد أماكن مفضلة بعد': ['No saved places yet', 'Aucun lieu enregistré pour le moment', 'Aún no hay lugares guardados'],
@@ -441,7 +443,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           IconButton(
             icon: Icon(firebaseReady ? Icons.account_circle_outlined : Icons.cloud_off_outlined),
-            tooltip: 'حساب SirSir',
+            tooltip: tr('حساب SirSir'),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -649,7 +651,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.alt_route),
-                label: const Text('مخطط الطريق بين المدن'),
+                label: Text(tr('مخطط الطريق بين المدن')),
                 style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                 onPressed: () => Navigator.push(
                   context,
