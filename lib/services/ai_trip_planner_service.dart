@@ -43,7 +43,7 @@ class AiTripPlannerService {
   }) async {
     final normalizedQuestion = question.trim();
     if (normalizedQuestion.isEmpty) {
-      throw const AiTripPlannerException(_localizedMessage(language, 'اكتب سؤالك أولاً.', "Write your question first.", "Écrivez d’abord votre question.", "Escribe primero tu pregunta."));
+      throw AiTripPlannerException(_localizedMessage(language, 'اكتب سؤالك أولاً.', "Write your question first.", "Écrivez d’abord votre question.", "Escribe primero tu pregunta."));
     }
     if (normalizedQuestion.length > 2000) {
       throw const AiTripPlannerException(_localizedMessage(language, 'يجب ألا يتجاوز السؤال 2000 حرف.', "Your question must not exceed 2,000 characters.", "Votre question ne doit pas dépasser 2 000 caractères.", "La pregunta no debe superar los 2.000 caracteres."));
