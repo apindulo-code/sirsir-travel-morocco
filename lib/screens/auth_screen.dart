@@ -283,7 +283,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       leading: const Icon(Icons.privacy_tip_outlined),
                       title: Text(_tr('سياسة الخصوصية')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const LegalDocumentScreen(
+                        builder: (_) => LegalDocumentScreen(
                           title: _tr('سياسة الخصوصية'),
                           assetPath: 'docs/PRIVACY_POLICY_AR.md',
                         ),
@@ -293,7 +293,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       leading: const Icon(Icons.description_outlined),
                       title: Text(_tr('شروط الاستخدام')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const LegalDocumentScreen(
+                        builder: (_) => LegalDocumentScreen(
                           title: _tr('شروط الاستخدام'),
                           assetPath: 'docs/TERMS_AR.md',
                         ),
@@ -492,7 +492,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             onTap: () {
                               Navigator.pop(sheetContext);
                               Navigator.push(context, MaterialPageRoute(
-                                builder: (_) => const LegalDocumentScreen(
+                                builder: (_) => LegalDocumentScreen(
                                   title: _tr('سياسة الخصوصية'),
                                   assetPath: 'docs/PRIVACY_POLICY_AR.md',
                                 ),
@@ -505,7 +505,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             onTap: () {
                               Navigator.pop(sheetContext);
                               Navigator.push(context, MaterialPageRoute(
-                                builder: (_) => const LegalDocumentScreen(
+                                builder: (_) => LegalDocumentScreen(
                                   title: _tr('شروط الاستخدام'),
                                   assetPath: 'docs/TERMS_AR.md',
                                 ),
