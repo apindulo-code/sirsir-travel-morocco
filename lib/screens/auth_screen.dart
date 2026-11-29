@@ -123,7 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
       case 'operation-not-allowed': return _tr('طريقة التسجيل غير مفعلة في إعدادات Firebase.');
       case 'invalid-phone-number': return _tr('رقم الهاتف غير صحيح. استخدم مفتاح الدولة مثل +212.');
       case 'quota-exceeded': return _tr('تم بلوغ حد رسائل التحقق. حاول لاحقاً.');
-      default: return error.message ?? _tr('تعذر إتمام العملية. تحقق من الإعدادات والإنترنت.');
+      default: return _tr('تعذر إتمام العملية. تحقق من الإعدادات والإنترنت.');
     }
   }
 
