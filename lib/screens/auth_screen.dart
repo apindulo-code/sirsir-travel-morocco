@@ -275,7 +275,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 const SizedBox(height: 22),
                 ExpansionTile(
                   leading: const Icon(Icons.info_outline),
-                  title: const Text(_tr('معلومات التطبيق')),
+                  title: Text(_tr('معلومات التطبيق')),
                   subtitle: const Text(_tr('الخصوصية وشروط الاستخدام')),
                   tilePadding: EdgeInsets.zero,
                   children: [
@@ -419,7 +419,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       controller: _smsCode,
                       keyboardType: TextInputType.number,
                       maxLength: 6,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: _tr('رمز SMS'),
                         prefixIcon: Icon(Icons.sms),
                       ),
