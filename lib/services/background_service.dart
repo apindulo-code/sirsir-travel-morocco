@@ -16,6 +16,11 @@ class BackgroundService {
   static const String taskName = 'sirsir.weather.refresh';
   static const String uniqueTaskName = 'sirsir-weather-refresh';
 
+  /// Policy required to replace legacy periodic-work input data on upgrades.
+  @visibleForTesting
+  static const ExistingPeriodicWorkPolicy periodicWorkPolicy =
+      ExistingPeriodicWorkPolicy.update;
+
   static const Map<String, List<double>> _cityCoordinates = {
     'طنجة': [35.7595, -5.8340], 'تطوان': [35.5889, -5.3626],
     'المضيق': [35.6850, -5.3250], 'مرتيل': [35.6167, -5.2750],
@@ -43,7 +48,10 @@ class BackgroundService {
       taskName,
       frequency: const Duration(hours: 3),
       constraints: Constraints(networkType: NetworkType.connected),
-      existingWorkPolicy: ExistingWorkPolicy.keep,
+      // UPDATE replaces the stored periodic request specification, including
+      // its task-name input data, while preserving the original schedule.
+      // This migrates installs that registered the task with older plugin keys.
+      existingWorkPolicy: periodicWorkPolicy,
     );
   }
 
