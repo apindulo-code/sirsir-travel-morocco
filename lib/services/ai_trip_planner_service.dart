@@ -46,7 +46,7 @@ class AiTripPlannerService {
       throw AiTripPlannerException(_localizedMessage(language, 'اكتب سؤالك أولاً.', "Write your question first.", "Écrivez d’abord votre question.", "Escribe primero tu pregunta."));
     }
     if (normalizedQuestion.length > 2000) {
-      throw const AiTripPlannerException(_localizedMessage(language, 'يجب ألا يتجاوز السؤال 2000 حرف.', "Your question must not exceed 2,000 characters.", "Votre question ne doit pas dépasser 2 000 caractères.", "La pregunta no debe superar los 2.000 caracteres."));
+      throw AiTripPlannerException(_localizedMessage(language, 'يجب ألا يتجاوز السؤال 2000 حرف.', "Your question must not exceed 2,000 characters.", "Votre question ne doit pas dépasser 2 000 caractères.", "La pregunta no debe superar los 2.000 caracteres."));
     }
 
     final uri = Uri.tryParse(_endpoint);
@@ -110,12 +110,12 @@ class AiTripPlannerService {
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map<String, dynamic>) {
-        throw const AiTripPlannerException(_localizedMessage(language, 'استجابة الخادم غير صالحة.', "The server returned an invalid response.", "La réponse du serveur est invalide.", "La respuesta del servidor no es válida."));
+        throw AiTripPlannerException(_localizedMessage(language, 'استجابة الخادم غير صالحة.', "The server returned an invalid response.", "La réponse du serveur est invalide.", "La respuesta del servidor no es válida."));
       }
 
       final reply = decoded['reply'];
       if (reply is! String || reply.trim().isEmpty) {
-        throw const AiTripPlannerException(_localizedMessage(language, 'لم تصل إجابة صالحة من المرشد الذكي.', "The AI guide did not return a valid answer.", "Le guide IA n’a pas renvoyé de réponse valide.", "La guía de IA no devolvió una respuesta válida."));
+        throw AiTripPlannerException(_localizedMessage(language, 'لم تصل إجابة صالحة من المرشد الذكي.', "The AI guide did not return a valid answer.", "Le guide IA n’a pas renvoyé de réponse valide.", "La guía de IA no devolvió una respuesta válida."));
       }
       return reply.trim();
     } on TimeoutException {
@@ -125,7 +125,7 @@ class AiTripPlannerService {
     } on AiTripPlannerException {
       rethrow;
     } on FormatException {
-      throw const AiTripPlannerException(_localizedMessage(language, 'تعذر قراءة استجابة الخادم.', "Could not read the server response.", "Impossible de lire la réponse du serveur.", "No se pudo leer la respuesta del servidor."));
+      throw AiTripPlannerException(_localizedMessage(language, 'تعذر قراءة استجابة الخادم.', "Could not read the server response.", "Impossible de lire la réponse du serveur.", "No se pudo leer la respuesta del servidor."));
     } catch (_) {
       throw const AiTripPlannerException(
         _localizedMessage(language, 'تعذر الاتصال بالمرشد الذكي. تحقق من الإنترنت وحاول مجدداً.', "Could not connect to the AI guide. Check your connection and retry.", "Impossible de joindre le guide IA. Vérifiez votre connexion et réessayez.", "No se pudo conectar con la guía de IA. Comprueba la conexión e inténtalo de nuevo."),
