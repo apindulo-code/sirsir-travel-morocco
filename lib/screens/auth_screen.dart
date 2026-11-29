@@ -276,12 +276,12 @@ class _AuthScreenState extends State<AuthScreen> {
                 ExpansionTile(
                   leading: const Icon(Icons.info_outline),
                   title: Text(_tr('معلومات التطبيق')),
-                  subtitle: const Text(_tr('الخصوصية وشروط الاستخدام')),
+                  subtitle: Text(_tr('الخصوصية وشروط الاستخدام')),
                   tilePadding: EdgeInsets.zero,
                   children: [
                     ListTile(
                       leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text(_tr('سياسة الخصوصية')),
+                      title: Text(_tr('سياسة الخصوصية')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const LegalDocumentScreen(
                           title: _tr('سياسة الخصوصية'),
@@ -291,7 +291,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     ListTile(
                       leading: const Icon(Icons.description_outlined),
-                      title: const Text(_tr('شروط الاستخدام')),
+                      title: Text(_tr('شروط الاستخدام')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(
                         builder: (_) => const LegalDocumentScreen(
                           title: _tr('شروط الاستخدام'),
@@ -307,7 +307,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       try { await user.sendEmailVerification(); _message(_tr('تم إرسال رسالة التحقق.')); }
                       catch (_) { _message(_tr('تعذر إرسال رسالة التحقق.')); }
                     },
-                    child: const Text(_tr('إعادة إرسال تأكيد البريد')),
+                    child: Text(_tr('إعادة إرسال تأكيد البريد')),
                   ),
                 FilledButton.icon(
                   onPressed: _busy ? null : () async {
@@ -315,7 +315,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     if (mounted) Navigator.pop(context);
                   },
                   icon: const Icon(Icons.logout),
-                  label: const Text(_tr('تسجيل الخروج')),
+                  label: Text(_tr('تسجيل الخروج')),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
@@ -324,17 +324,17 @@ class _AuthScreenState extends State<AuthScreen> {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (dialogContext) => AlertDialog(
-                        title: const Text(_tr('حذف الحساب نهائياً؟')),
-                        content: const Text(_tr('سيتم حذف ملفك الشخصي وطلبات السفر والتقييمات المرتبطة بحسابك. لا يمكن التراجع عن هذه العملية.')),
+                        title: Text(_tr('حذف الحساب نهائياً؟')),
+                        content: Text(_tr('سيتم حذف ملفك الشخصي وطلبات السفر والتقييمات المرتبطة بحسابك. لا يمكن التراجع عن هذه العملية.')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(dialogContext, false),
-                            child: const Text(_tr('إلغاء')),
+                            child: Text(_tr('إلغاء')),
                           ),
                           FilledButton(
                             style: FilledButton.styleFrom(backgroundColor: Colors.red),
                             onPressed: () => Navigator.pop(dialogContext, true),
-                            child: const Text(_tr('حذف الحساب')),
+                            child: Text(_tr('حذف الحساب')),
                           ),
                         ],
                       ),
@@ -359,10 +359,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     }
                   },
                   icon: const Icon(Icons.delete_forever),
-                  label: const Text(_tr('حذف الحساب وبياناتي')),
+                  label: Text(_tr('حذف الحساب وبياناتي')),
                 ),
                 const SizedBox(height: 8),
-                const Text(_tr('حذف الحساب يزيل ملف المستخدم وطلبات السفر والتقييمات المحفوظة في SirSir. قد يتطلب Firebase تسجيل الدخول مجدداً للتحقق من الهوية.'),
+                Text(_tr('حذف الحساب يزيل ملف المستخدم وطلبات السفر والتقييمات المحفوظة في SirSir. قد يتطلب Firebase تسجيل الدخول مجدداً للتحقق من الهوية.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey, fontSize: 12)),
               ],
@@ -371,14 +371,14 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text(_tr('حساب SirSir'))),
+          appBar: AppBar(title: Text(_tr('حساب SirSir'))),
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
                 const Icon(Icons.travel_explore, size: 58, color: Color(0xFFC62828)),
                 const SizedBox(height: 8),
-                const Text(_tr('أنشئ حسابك واحتفظ برحلاتك'),
+                Text(_tr('أنشئ حسابك واحتفظ برحلاتك'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 20),
@@ -431,7 +431,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Text(_busy ? _tr('يرجى الانتظار…') : (_codeSent ? _tr('تأكيد الرمز') : _tr('إرسال رمز التحقق'))),
                   ),
                   if (_codeSent)
-                    TextButton(onPressed: _busy ? null : _sendCode, child: const Text(_tr('إعادة إرسال الرمز'))),
+                    TextButton(onPressed: _busy ? null : _sendCode, child: Text(_tr('إعادة إرسال الرمز'))),
                 ] else ...[
                   Form(
                     key: _formKey,
@@ -440,7 +440,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         if (_register) ...[
                           TextFormField(
                             controller: _name,
-                            decoration: const InputDecoration(labelText: _tr('الاسم الكامل'), prefixIcon: Icon(Icons.person)),
+                            decoration: InputDecoration(labelText: _tr('الاسم الكامل'), prefixIcon: Icon(Icons.person)),
                             validator: (v) => (v == null || v.trim().isEmpty) ? _tr('أدخل اسمك.') : null,
                           ),
                           const SizedBox(height: 12),
@@ -448,14 +448,14 @@ class _AuthScreenState extends State<AuthScreen> {
                         TextFormField(
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(labelText: _tr('البريد الإلكتروني'), prefixIcon: Icon(Icons.email)),
+                          decoration: InputDecoration(labelText: _tr('البريد الإلكتروني'), prefixIcon: Icon(Icons.email)),
                           validator: (v) => (v == null || !v.contains('@')) ? _tr('أدخل بريداً إلكترونياً صحيحاً.') : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _password,
                           obscureText: true,
-                          decoration: const InputDecoration(labelText: _tr('كلمة المرور'), prefixIcon: Icon(Icons.lock)),
+                          decoration: InputDecoration(labelText: _tr('كلمة المرور'), prefixIcon: Icon(Icons.lock)),
                           validator: (v) => (v == null || v.length < 6) ? _tr('كلمة المرور 6 أحرف على الأقل.') : null,
                         ),
                       ],
@@ -467,10 +467,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Text(_busy ? _tr('يرجى الانتظار…') : (_register ? _tr('إنشاء الحساب') : _tr('دخول'))),
                   ),
                   if (!_register)
-                    TextButton(onPressed: _busy ? null : _resetPassword, child: const Text(_tr('نسيت كلمة المرور؟'))),
+                    TextButton(onPressed: _busy ? null : _resetPassword, child: Text(_tr('نسيت كلمة المرور؟'))),
                 ],
                 const SizedBox(height: 16),
-                const Text(_tr('لن يتم إنشاء حجز نقل مؤكد إلا عبر منصة الناقل الرسمية. حساب SirSir مخصص لخدمات التطبيق وحفظ بياناتك.'),
+                Text(_tr('لن يتم إنشاء حجز نقل مؤكد إلا عبر منصة الناقل الرسمية. حساب SirSir مخصص لخدمات التطبيق وحفظ بياناتك.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey, fontSize: 12, height: 1.5)),
                 const SizedBox(height: 8),
@@ -488,7 +488,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         children: [
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
-                            title: const Text(_tr('سياسة الخصوصية')),
+                            title: Text(_tr('سياسة الخصوصية')),
                             onTap: () {
                               Navigator.pop(sheetContext);
                               Navigator.push(context, MaterialPageRoute(
@@ -501,7 +501,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           ListTile(
                             leading: const Icon(Icons.description_outlined),
-                            title: const Text(_tr('شروط الاستخدام')),
+                            title: Text(_tr('شروط الاستخدام')),
                             onTap: () {
                               Navigator.pop(sheetContext);
                               Navigator.push(context, MaterialPageRoute(
@@ -516,7 +516,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
-                  child: const Text(_tr('الخصوصية والشروط')),
+                  child: Text(_tr('الخصوصية والشروط')),
                 ),
               ],
             ),
