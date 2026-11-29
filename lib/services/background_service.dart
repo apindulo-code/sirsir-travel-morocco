@@ -39,10 +39,12 @@ class BackgroundService {
 
   static Future<void> initialize() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] BackgroundService: before Workmanager.initialize');
     await Workmanager().initialize(
       callbackDispatcher,
       isInDebugMode: kDebugMode,
     );
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] BackgroundService: after Workmanager.initialize; before registerPeriodicTask');
     await Workmanager().registerPeriodicTask(
       uniqueTaskName,
       taskName,
@@ -53,6 +55,7 @@ class BackgroundService {
       // This migrates installs that registered the task with older plugin keys.
       existingWorkPolicy: periodicWorkPolicy,
     );
+    debugPrint('[SIRSir startup ${DateTime.now().toIso8601String()}] BackgroundService: after registerPeriodicTask');
   }
 
   static String conditionForCode(num? value) {
