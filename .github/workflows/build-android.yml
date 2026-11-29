@@ -6,7 +6,7 @@ concurrency:
 
 # This workflow only needs to read the repository; keep GITHUB_TOKEN least-privileged.
 permissions:
-  contents: write
+  contents: read
 
 on:
   workflow_dispatch:
@@ -19,6 +19,8 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -471,20 +473,34 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Publish APK and SHA-256 checksum to v1.0.0 GitHub Release
-        if: ${{ success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+
+  publish-release:
+    name: Publish APK to the existing v1.0.0 release
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified APK artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: sirsir-travel-morocco-apk
+          path: release-assets
+
+      - name: Attach APK and SHA-256 checksum to the existing release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-release.apk"
+          APK="release-assets/app-release.apk"
           test -s "$APK"
           gh release view v1.0.0 >/dev/null
-          sha256sum "$APK" | awk '{print $1 "  SirSir-Travel-Morocco-v1.0.0.apk"}' > build/SHA256SUMS.txt
-          cp "$APK" build/SirSir-Travel-Morocco-v1.0.0.apk
+          sha256sum "$APK" | awk '{print $1 "  SirSir-Travel-Morocco-v1.0.0.apk"}' > release-assets/SHA256SUMS.txt
+          cp "$APK" release-assets/SirSir-Travel-Morocco-v1.0.0.apk
           gh release upload v1.0.0 \
-            build/SirSir-Travel-Morocco-v1.0.0.apk \
-            build/SHA256SUMS.txt \
+            release-assets/SirSir-Travel-Morocco-v1.0.0.apk \
+            release-assets/SHA256SUMS.txt \
             --clobber
-          echo "APK and SHA-256 checksum attached to the published v1.0.0 release."
+          echo "APK and SHA-256 checksum attached to the existing v1.0.0 release."
