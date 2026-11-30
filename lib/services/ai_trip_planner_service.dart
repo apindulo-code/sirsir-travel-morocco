@@ -4,6 +4,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+
+String _localizedMessage(String language, String ar, String en, String fr, String es) {
+  switch (language) {
+    case 'en': return en;
+    case 'fr': return fr;
+    case 'es': return es;
+    default: return ar;
+  }
+}
+
 /// Secure client for the SirSir AI backend.
 ///
 /// The Gemini API key must remain on the server. The mobile app only calls
@@ -33,10 +43,10 @@ class AiTripPlannerService {
   }) async {
     final normalizedQuestion = question.trim();
     if (normalizedQuestion.isEmpty) {
-      throw const AiTripPlannerException('اكتب سؤالك أولاً.');
+      throw AiTripPlannerException(_localizedMessage(language, 'اكتب سؤالك أولاً.', "Write your question first.", "Écrivez d’abord votre question.", "Escribe primero tu pregunta."));
     }
     if (normalizedQuestion.length > 2000) {
-      throw const AiTripPlannerException('يجب ألا يتجاوز السؤال 2000 حرف.');
+      throw AiTripPlannerException(_localizedMessage(language, 'يجب ألا يتجاوز السؤال 2000 حرف.', "Your question must not exceed 2,000 characters.", "Votre question ne doit pas dépasser 2 000 caractères.", "La pregunta no debe superar los 2.000 caracteres."));
     }
 
     final uri = Uri.tryParse(_endpoint);
@@ -47,15 +57,15 @@ class AiTripPlannerService {
             (!kReleaseMode &&
                 uri.scheme == 'http' &&
                 (uri.host == 'localhost' || uri.host == '127.0.0.1')))) {
-      throw const AiTripPlannerException(
-        'خدمة المرشد الذكي غير مهيأة. يلزم إعداد عنوان الخادم الآمن.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'خدمة المرشد الذكي غير مهيأة. يلزم إعداد عنوان الخادم الآمن.', "The AI guide is not configured. A secure server endpoint must be set.", "Le guide IA n’est pas configuré. Une adresse de serveur sécurisée doit être définie.", "La guía de IA no está configurada. Debe establecerse una dirección de servidor segura."),
       );
     }
 
     final tokenProvider = _tokenProvider;
     if (tokenProvider == null) {
-      throw const AiTripPlannerException(
-        'يلزم تسجيل الدخول لاستخدام المرشد الذكي.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'يلزم تسجيل الدخول لاستخدام المرشد الذكي.', "Sign in to use the AI guide.", "Connectez-vous pour utiliser le guide IA.", "Inicia sesión para usar la guía de IA."),
       );
     }
 
@@ -63,13 +73,13 @@ class AiTripPlannerService {
     try {
       token = await tokenProvider();
     } catch (_) {
-      throw const AiTripPlannerException(
-        'تعذر التحقق من الحساب. أعد تسجيل الدخول ثم حاول مجدداً.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'تعذر التحقق من الحساب. أعد تسجيل الدخول ثم حاول مجدداً.', "Could not verify your account. Sign in again and retry.", "Impossible de vérifier votre compte. Reconnectez-vous puis réessayez.", "No se pudo verificar tu cuenta. Vuelve a iniciar sesión e inténtalo de nuevo."),
       );
     }
     if (token == null || token.trim().isEmpty) {
-      throw const AiTripPlannerException(
-        'سجل الدخول إلى حساب SirSir لاستخدام المرشد الذكي.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'سجل الدخول إلى حساب SirSir لاستخدام المرشد الذكي.', "Sign in to your SirSir account to use the AI guide.", "Connectez-vous à votre compte SirSir pour utiliser le guide IA.", "Inicia sesión en tu cuenta SirSir para usar la guía de IA."),
       );
     }
 
@@ -91,34 +101,34 @@ class AiTripPlannerService {
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final message = switch (response.statusCode) {
-          401 || 403 => 'انتهت صلاحية الدخول أو لا تملك إذناً لاستخدام الخدمة. سجل الدخول مجدداً.',
-          429 => 'الخدمة مشغولة حالياً. حاول بعد قليل.',
-          _ => 'تعذر الحصول على إجابة من المرشد الذكي حالياً.',
+          401 || 403 => _localizedMessage(language, 'انتهت صلاحية الدخول أو لا تملك إذناً لاستخدام الخدمة. سجل الدخول مجدداً.', "Your session expired or you are not authorised to use this service. Sign in again.", "Votre session a expiré ou vous n’êtes pas autorisé à utiliser ce service. Reconnectez-vous.", "Tu sesión ha caducado o no tienes permiso para usar este servicio. Vuelve a iniciar sesión."),
+          429 => _localizedMessage(language, 'الخدمة مشغولة حالياً. حاول بعد قليل.', "The service is busy. Try again shortly.", "Le service est actuellement occupé. Réessayez dans un instant.", "El servicio está ocupado. Inténtalo de nuevo dentro de un momento."),
+          _ => _localizedMessage(language, 'تعذر الحصول على إجابة من المرشد الذكي حالياً.', "The AI guide could not provide an answer right now.", "Le guide IA ne peut pas fournir de réponse pour le moment.", "La guía de IA no puede ofrecer una respuesta en este momento."),
         };
         throw AiTripPlannerException(message);
       }
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map<String, dynamic>) {
-        throw const AiTripPlannerException('استجابة الخادم غير صالحة.');
+        throw AiTripPlannerException(_localizedMessage(language, 'استجابة الخادم غير صالحة.', "The server returned an invalid response.", "La réponse du serveur est invalide.", "La respuesta del servidor no es válida."));
       }
 
       final reply = decoded['reply'];
       if (reply is! String || reply.trim().isEmpty) {
-        throw const AiTripPlannerException('لم تصل إجابة صالحة من المرشد الذكي.');
+        throw AiTripPlannerException(_localizedMessage(language, 'لم تصل إجابة صالحة من المرشد الذكي.', "The AI guide did not return a valid answer.", "Le guide IA n’a pas renvoyé de réponse valide.", "La guía de IA no devolvió una respuesta válida."));
       }
       return reply.trim();
     } on TimeoutException {
-      throw const AiTripPlannerException(
-        'انتهت مهلة الاتصال. تحقق من الإنترنت ثم حاول مجدداً.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'انتهت مهلة الاتصال. تحقق من الإنترنت ثم حاول مجدداً.', "The connection timed out. Check your internet connection and retry.", "Le délai de connexion a expiré. Vérifiez votre connexion Internet puis réessayez.", "Se agotó el tiempo de conexión. Comprueba Internet e inténtalo de nuevo."),
       );
     } on AiTripPlannerException {
       rethrow;
     } on FormatException {
-      throw const AiTripPlannerException('تعذر قراءة استجابة الخادم.');
+      throw AiTripPlannerException(_localizedMessage(language, 'تعذر قراءة استجابة الخادم.', "Could not read the server response.", "Impossible de lire la réponse du serveur.", "No se pudo leer la respuesta del servidor."));
     } catch (_) {
-      throw const AiTripPlannerException(
-        'تعذر الاتصال بالمرشد الذكي. تحقق من الإنترنت وحاول مجدداً.',
+      throw AiTripPlannerException(
+        _localizedMessage(language, 'تعذر الاتصال بالمرشد الذكي. تحقق من الإنترنت وحاول مجدداً.', "Could not connect to the AI guide. Check your connection and retry.", "Impossible de joindre le guide IA. Vérifiez votre connexion et réessayez.", "No se pudo conectar con la guía de IA. Comprueba la conexión e inténtalo de nuevo."),
       );
     }
   }

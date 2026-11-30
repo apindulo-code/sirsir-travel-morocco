@@ -26,7 +26,7 @@ class HajjUmrahScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_text(
-            'تعذر فتح الموقع الرسمي. تحقق من الاتصال بالإنترنت.',
+            _text('تعذر فتح الموقع الرسمي. تحقق من الاتصال بالإنترنت.', 'Could not open the official website. Check your internet connection.', 'Impossible d’ouvrir le site officiel. Vérifiez votre connexion Internet.', 'No se pudo abrir el sitio oficial. Comprueba tu conexión a Internet.'),
             'Could not open the official website. Check your internet connection.',
             'Impossible d’ouvrir le site officiel. Vérifiez votre connexion.',
             'No se pudo abrir el sitio oficial. Comprueba tu conexión.',
@@ -134,7 +134,7 @@ class HajjUmrahScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.verified_outlined),
-              title: const Text('وزارة الحج والعمرة السعودية'),
+              title: Text(_text('وزارة الحج والعمرة السعودية', 'Saudi Ministry of Hajj and Umrah', 'Ministère saoudien du Hajj et de la Omra', 'Ministerio saudí del Hajj y la Umrah')),
               subtitle: const Text('haj.gov.sa'),
               trailing: const Icon(Icons.open_in_new),
               onTap: () => _openOfficialSite(context, 'https://www.haj.gov.sa/'),
@@ -152,7 +152,7 @@ class HajjUmrahScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             _text(
-              'هذه المعلومات عامة ولا تستبدل الفتوى أو الدليل الرسمي الخاص بموسم الحج أو العمرة.',
+              _text('هذه المعلومات عامة ولا تستبدل الفتوى أو الدليل الرسمي الخاص بموسم الحج أو العمرة.', 'This information is general and does not replace a religious ruling or the official guide for the Hajj or Umrah season.', 'Ces informations sont générales et ne remplacent ni une fatwa ni le guide officiel de la saison du Hajj ou de la Omra.', 'Esta información es general y no sustituye una fatwa ni la guía oficial de la temporada del Hajj o la Umrah.'),
               'This general information does not replace a religious ruling or the official guide for the current Hajj or Umrah season.',
               'Ces informations générales ne remplacent ni un avis religieux ni le guide officiel de la saison en cours.',
               'Esta información general no sustituye una opinión religiosa ni la guía oficial de la temporada actual.',

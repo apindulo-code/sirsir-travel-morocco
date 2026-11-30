@@ -36,6 +36,9 @@ const Map<String, List<String>> appTranslations = {
   'حجوزاتي': ['My bookings', 'Mes réservations', 'Mis reservas'],
   'خريطة المغرب': ['Map of Morocco', 'Carte du Maroc', 'Mapa de Marruecos'],
   'اللغة': ['Language', 'Langue', 'Idioma'],
+  'حساب SirSir': ['SirSir account', 'Compte SirSir', 'Cuenta de SirSir'],
+  'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.': ['Account services are temporarily unavailable. You can still use travel information and maps as a guest. Please check Firebase settings and your internet connection.', 'Les services de compte sont temporairement indisponibles. Vous pouvez toujours consulter les informations de voyage et les cartes en tant qu’invité. Vérifiez les paramètres Firebase et votre connexion Internet.', 'Los servicios de cuenta no están disponibles temporalmente. Aún puedes consultar la información de viaje y los mapas como invitado. Comprueba la configuración de Firebase y tu conexión a Internet.'],
+  'مخطط الطريق بين المدن': ['Intercity route planner', 'Planificateur d’itinéraires entre villes', 'Planificador de rutas entre ciudades'],
   'المفضلة': ['Favorites', 'Favoris', 'Favoritos'],
   'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a place to open its map.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez un lieu pour ouvrir sa carte.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige un lugar para abrir su mapa.'],
   'لا توجد أماكن مفضلة بعد': ['No saved places yet', 'Aucun lieu enregistré pour le moment', 'Aún no hay lugares guardados'],
@@ -155,11 +158,13 @@ String cityLabel(String city) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Schedule the Android weather worker without blocking app startup on failure.
+  // Background scheduling is best-effort and must never hold the first frame.
+  // Some Android/plugin channel startups can remain pending in restricted
+  // environments; bound the wait and let the travel UI start regardless.
   try {
-    await BackgroundService.initialize();
+    await BackgroundService.initialize().timeout(const Duration(seconds: 10));
   } catch (error, stack) {
-    debugPrint('SirSir background scheduling unavailable: $error');
+    debugPrint('SirSir background scheduling unavailable or timed out: $error');
     debugPrintStack(stackTrace: stack);
   }
 
@@ -441,12 +446,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           IconButton(
             icon: Icon(firebaseReady ? Icons.account_circle_outlined : Icons.cloud_off_outlined),
-            tooltip: 'حساب SirSir',
+            tooltip: tr('حساب SirSir'),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (_) => firebaseReady
-                    ? const AuthScreen()
+                    ? AuthScreen(language: appLanguage.value)
                     : const FirebaseUnavailableScreen(),
               ),
             ),
@@ -649,7 +654,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.alt_route),
-                label: const Text('مخطط الطريق بين المدن'),
+                label: Text(tr('مخطط الطريق بين المدن')),
                 style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                 onPressed: () => Navigator.push(
                   context,
@@ -1998,14 +2003,14 @@ class FirebaseUnavailableScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('حساب SirSir')),
-      body: const Padding(
-        padding: EdgeInsets.all(24),
+      appBar: AppBar(title: Text(tr('حساب SirSir'))),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
         child: Center(
           child: Text(
-            'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.',
+            tr('خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, height: 1.6),
+            style: const TextStyle(fontSize: 16, height: 1.6),
           ),
         ),
       ),

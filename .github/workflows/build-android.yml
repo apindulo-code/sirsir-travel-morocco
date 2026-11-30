@@ -437,6 +437,27 @@ jobs:
           .venv/bin/python e2e/web_smoke.py
 
 
+      - name: Permit local HTTP only in the Auth Emulator test build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          source = manifest.read_text()
+          if 'android:usesCleartextTraffic=' not in source:
+              source, count = re.subn(
+                  r'<application\b',
+                  '<application android:usesCleartextTraffic="true"',
+                  source,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit('Could not configure cleartext access for local Auth Emulator test')
+              manifest.write_text(source)
+          print('Local cleartext access enabled only after release artifacts were built, for the emulator test APK.')
+          PY
+
       # Enable KVM on this ephemeral GitHub-hosted runner to avoid slow software-only emulator boot.
       - name: Enable KVM for Android emulator
         run: |
@@ -446,20 +467,20 @@ jobs:
 
       # Use a stable Google APIs image and software rendering on hosted Linux runners.
       # Keep this as a required release gate: APK/Web artifacts are uploaded before this step.
-      - name: Verify Android app launch on emulator
+      - name: Verify Android launch and phone authentication with Firebase Auth Emulator
         id: emulator_smoke
-        timeout-minutes: 20
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
           disable-animations: true
-          emulator-boot-timeout: 600
-          # The action invokes scripts with /bin/sh; explicitly run the smoke test under Bash.
-          script: bash -c 'timeout --signal=TERM --kill-after=10s 8m flutter test integration_test/app_launch_test.dart --reporter expanded'
+          emulator-boot-timeout: 900
+          # Run a checked-in Bash script to avoid nested-shell quoting issues.
+          script: bash scripts/ci/firebase_auth_emulator_smoke.sh
 
       - name: Capture emulator diagnostics after launch-test failure
         if: ${{ failure() && steps.emulator_smoke.outcome == 'failure' }}
@@ -483,6 +504,7 @@ jobs:
           retention-days: 7
 
 
+  # Publish only a new semantic-version tag; existing releases are immutable.
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
