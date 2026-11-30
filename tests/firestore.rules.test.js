@@ -224,7 +224,8 @@ test('profile deletion is allowed only to the profile owner', async () => {
   await assertSucceeds(setDoc(doc(ownerDb, 'users/user-a'), profile('user-a')));
   await assertFails(deleteDoc(doc(otherDb, 'users/user-a')));
   await assertSucceeds(deleteDoc(doc(ownerDb, 'users/user-a')));
-  await assertFails(getDoc(doc(ownerDb, 'users/user-a')));
+  const deletedProfile = await assertSucceeds(getDoc(doc(ownerDb, 'users/user-a')));
+  assert.equal(deletedProfile.exists(), false);
 });
 
 test('profile creation rejects unsupported languages and unexpected fields', async () => {
