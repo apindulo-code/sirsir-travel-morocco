@@ -98,6 +98,7 @@ void main() {
     expect(auth.currentUser!.phoneNumber, _phoneNumber);
 
     await auth.signOut();
-    await app.delete();
+    // Firebase's default app cannot be deleted through the Android
+    // method channel; the isolated test process owns its lifetime.
   });
 }
