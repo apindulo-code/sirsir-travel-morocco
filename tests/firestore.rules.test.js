@@ -192,3 +192,67 @@ test('review changes and deletion are restricted to the review owner', async () 
   await assertFails(deleteDoc(doc(otherDb, 'reviews', created.id)));
   await assertSucceeds(deleteDoc(ownerReview));
 });
+
+
+test('transport providers and travel news are public read-only collections', async () => {
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  const userDb = env.authenticatedContext('user-a').firestore();
+
+  await assertSucceeds(getDocs(collection(anonymousDb, 'transport_providers')));
+  await assertSucceeds(getDocs(collection(anonymousDb, 'travel_news')));
+  await assertSucceeds(getDocs(collection(userDb, 'transport_providers')));
+  await assertSucceeds(getDocs(collection(userDb, 'travel_news')));
+
+  await assertFails(setDoc(doc(anonymousDb, 'transport_providers/injected'), {
+    name: 'Injected provider',
+  }));
+  await assertFails(setDoc(doc(userDb, 'transport_providers/injected'), {
+    name: 'Injected provider',
+  }));
+  await assertFails(setDoc(doc(anonymousDb, 'travel_news/injected'), {
+    title: 'Injected news',
+  }));
+  await assertFails(setDoc(doc(userDb, 'travel_news/injected'), {
+    title: 'Injected news',
+  }));
+});
+
+test('profile deletion is allowed only to the profile owner', async () => {
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+  const otherDb = env.authenticatedContext('user-b').firestore();
+
+  await assertSucceeds(setDoc(doc(ownerDb, 'users/user-a'), profile('user-a')));
+  await assertFails(deleteDoc(doc(otherDb, 'users/user-a')));
+  await assertSucceeds(deleteDoc(doc(ownerDb, 'users/user-a')));
+  await assertFails(getDoc(doc(ownerDb, 'users/user-a')));
+});
+
+test('profile creation rejects unsupported languages and unexpected fields', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(setDoc(doc(db, 'users/user-a'), {
+    ...profile('user-a'),
+    preferredLanguage: 'de',
+  }));
+  await assertFails(setDoc(doc(db, 'users/user-a'), {
+    ...profile('user-a'),
+    isAdmin: true,
+  }));
+});
+
+test('booking creation rejects unexpected fields, currencies and statuses', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(addDoc(collection(db, 'bookings'), {
+    ...booking('user-a'),
+    currency: 'USD',
+  }));
+  await assertFails(addDoc(collection(db, 'bookings'), {
+    ...booking('user-a'),
+    status: 'confirmed',
+  }));
+  await assertFails(addDoc(collection(db, 'bookings'), {
+    ...booking('user-a'),
+    isAdmin: true,
+  }));
+});
