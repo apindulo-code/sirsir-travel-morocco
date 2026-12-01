@@ -34,6 +34,32 @@ void main() {
       service.dispose();
     });
 
+
+    test('includes the safe server request ID in backend errors', () async {
+      final client = MockClient((_) async => http.Response(
+            jsonEncode({'error': 'upstream_unavailable'}),
+            502,
+            headers: {'x-sirsir-request-id': '123e4567-e89b-12d3-a456-426614174000'},
+          ));
+      final service = AiTripPlannerService(
+        client: client,
+        endpoint: 'https://example.test/api/chat',
+        tokenProvider: () async => 'test-token',
+      );
+
+      await expectLater(
+        service.ask(question: 'Plan a trip', language: 'ar'),
+        throwsA(
+          isA<AiTripPlannerException>().having(
+            (error) => error.message,
+            'message',
+            contains('123e4567-e89b-12d3-a456-426614174000'),
+          ),
+        ),
+      );
+      service.dispose();
+    });
+
     test('rejects an empty question', () async {
       final service = AiTripPlannerService(
         client: MockClient((_) async => http.Response('{}', 200)),
