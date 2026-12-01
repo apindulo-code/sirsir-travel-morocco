@@ -85,7 +85,10 @@ test("Firebase credential rejection returns 401 while Firebase dependency failur
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(invalid.status, 401);
-  assert.deepEqual(await invalid.json(), { error: "unauthorized" });
+  const invalidBody = await invalid.json();
+  assert.equal(invalidBody.error, "unauthorized");
+  assert.ok(invalidBody.requestId);
+  assert.equal(invalid.headers.get("x-sirsir-request-id"), invalidBody.requestId);
 
   const unavailableWorker = createWorker({
     verifyFirebaseToken: async () => { throw new FirebaseServiceError("Firebase unavailable"); },
