@@ -22,6 +22,9 @@ export class FirebaseServiceError extends Error {
   constructor(message, options = {}) {
     super(message, options);
     this.name = "FirebaseServiceError";
+    this.httpStatus = Number.isInteger(options.httpStatus) ? options.httpStatus : null;
+    this.firebaseCode = typeof options.firebaseCode === "string" &&
+      /^[A-Z0-9_]{1,64}$/.test(options.firebaseCode) ? options.firebaseCode : null;
   }
 }
 
@@ -110,6 +113,7 @@ export async function lookupFirebaseAccount(token, env, fetchImpl, payload) {
       }
       throw new FirebaseServiceError(
         `Firebase account lookup returned HTTP ${response.status}`,
+        { httpStatus: response.status, firebaseCode: firebaseErrorCode },
       );
     }
 
