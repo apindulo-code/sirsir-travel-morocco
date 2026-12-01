@@ -100,12 +100,66 @@ class AiTripPlannerService {
           .timeout(timeout);
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        final message = switch (response.statusCode) {
-          401 || 403 => _localizedMessage(language, 'انتهت صلاحية الدخول أو لا تملك إذناً لاستخدام الخدمة. سجل الدخول مجدداً.', "Your session expired or you are not authorised to use this service. Sign in again.", "Votre session a expiré ou vous n’êtes pas autorisé à utiliser ce service. Reconnectez-vous.", "Tu sesión ha caducado o no tienes permiso para usar este servicio. Vuelve a iniciar sesión."),
-          429 => _localizedMessage(language, 'الخدمة مشغولة حالياً. حاول بعد قليل.', "The service is busy. Try again shortly.", "Le service est actuellement occupé. Réessayez dans un instant.", "El servicio está ocupado. Inténtalo de nuevo dentro de un momento."),
-          _ => _localizedMessage(language, 'تعذر الحصول على إجابة من المرشد الذكي حالياً.', "The AI guide could not provide an answer right now.", "Le guide IA ne peut pas fournir de réponse pour le moment.", "La guía de IA no puede ofrecer una respuesta en este momento."),
+        // Parse only the Worker allow-list. Never expose raw provider bodies.
+        String? backendError;
+        try {
+          final errorBody = jsonDecode(utf8.decode(response.bodyBytes));
+          if (errorBody is Map<String, dynamic> &&
+              errorBody['error'] is String) {
+            backendError = errorBody['error'] as String;
+          }
+        } catch (_) {
+          // Keep the status fallback for non-JSON responses.
+        }
+        final message = switch (backendError) {
+          'authentication_service_unavailable' => _localizedMessage(language,
+            'تعذر التحقق من حساب Firebase حالياً.',
+            "Firebase account verification is temporarily unavailable.",
+            "La vérification du compte Firebase est temporairement indisponible.",
+            "La verificación de la cuenta de Firebase no está disponible temporalmente."),
+          'upstream_timeout' => _localizedMessage(language,
+            'انتهت مهلة استجابة Gemini. حاول مجدداً بعد قليل.',
+            "Gemini timed out. Please retry shortly.",
+            "Gemini a dépassé le délai imparti. Réessayez bientôt.",
+            "Gemini agotó el tiempo de espera. Inténtalo de nuevo pronto."),
+          'upstream_unavailable' => _localizedMessage(language,
+            'تعذر الوصول إلى مزود Gemini حالياً.',
+            "The Gemini provider is currently unavailable.",
+            "Le fournisseur Gemini est actuellement indisponible.",
+            "El proveedor Gemini no está disponible actualmente."),
+          'upstream_invalid_response' => _localizedMessage(language,
+            'وصل رد غير صالح من Gemini.',
+            "Gemini returned an invalid response.",
+            "Gemini a renvoyé une réponse invalide.",
+            "Gemini devolvió una respuesta no válida."),
+          'unauthorized' => _localizedMessage(language,
+            'رفض الخادم رمز دخول Firebase. سجّل الخروج ثم ادخل مجدداً.',
+            "The server rejected the Firebase sign-in token. Sign out and sign in again.",
+            "Le serveur a refusé le jeton Firebase. Déconnectez-vous puis reconnectez-vous.",
+            "El servidor rechazó el token de Firebase. Cierra sesión y vuelve a iniciarla."),
+          'rate_limited' => _localizedMessage(language,
+            'تم تجاوز حد الطلبات مؤقتاً. حاول بعد قليل.',
+            "The request limit was temporarily reached. Try again shortly.",
+            "La limite temporaire de requêtes a été atteinte. Réessayez bientôt.",
+            "Se alcanzó temporalmente el límite de solicitudes. Inténtalo más tarde."),
+          _ => switch (response.statusCode) {
+            401 || 403 => _localizedMessage(language,
+              'انتهت صلاحية الدخول أو لا تملك إذناً لاستخدام الخدمة. سجل الدخول مجدداً.',
+              "Your session expired or you are not authorised to use this service. Sign in again.",
+              "Votre session a expiré ou vous n’êtes pas autorisé à utiliser ce service. Reconnectez-vous.",
+              "Tu sesión ha caducado o no tienes permiso para usar este servicio. Vuelve a iniciar sesión."),
+            429 => _localizedMessage(language,
+              'الخدمة مشغولة حالياً. حاول بعد قليل.',
+              "The service is busy. Try again shortly.",
+              "Le service est actuellement occupé. Réessayez dans un instant.",
+              "El servicio está ocupado. Inténtalo de nuevo dentro de un momento."),
+            _ => _localizedMessage(language,
+              'تعذر الحصول على إجابة من المرشد الذكي حالياً.',
+              "The AI guide could not provide an answer right now.",
+              "Le guide IA ne peut pas fournir de réponse pour le moment.",
+              "La guía de IA no puede ofrecer una respuesta en este momento."),
+          },
         };
-        // Surface only a validated correlation ID; never expose auth or provider data.
         final requestId = response.headers['x-sirsir-request-id'];
         final safeRequestId = requestId != null &&
                 RegExp(r'^[a-fA-F0-9-]{16,64}$').hasMatch(requestId)
@@ -115,7 +169,7 @@ class AiTripPlannerService {
           language, 'رمز التتبع', 'Tracking ID', 'Référence', 'Código de seguimiento');
         throw AiTripPlannerException(safeRequestId == null
             ? message
-            : '$message\n$trackingLabel: $safeRequestId');
+            : '$message\\n$trackingLabel: $safeRequestId');
       }
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
