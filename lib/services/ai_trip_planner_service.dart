@@ -105,6 +105,7 @@ class AiTripPlannerService {
           429 => _localizedMessage(language, 'الخدمة مشغولة حالياً. حاول بعد قليل.', "The service is busy. Try again shortly.", "Le service est actuellement occupé. Réessayez dans un instant.", "El servicio está ocupado. Inténtalo de nuevo dentro de un momento."),
           _ => _localizedMessage(language, 'تعذر الحصول على إجابة من المرشد الذكي حالياً.', "The AI guide could not provide an answer right now.", "Le guide IA ne peut pas fournir de réponse pour le moment.", "La guía de IA no puede ofrecer una respuesta en este momento."),
         };
+        // Surface only a validated correlation ID; never expose auth or provider data.
         final requestId = response.headers['x-sirsir-request-id'];
         final safeRequestId = requestId != null &&
                 RegExp(r'^[a-fA-F0-9-]{16,64}$').hasMatch(requestId)
