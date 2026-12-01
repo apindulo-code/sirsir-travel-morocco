@@ -1,5 +1,9 @@
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
+export function getGeminiModel(env = {}) {
+  return env.GEMINI_MODEL || DEFAULT_MODEL;
+}
+
 export class GeminiProviderError extends Error {
   constructor({ httpStatus, providerStatus = null, providerCode = null }) {
     super("Gemini provider request failed");
@@ -11,9 +15,16 @@ export class GeminiProviderError extends Error {
   }
 }
 
+export class GeminiEmptyResponseError extends Error {
+  constructor() {
+    super("Gemini returned an empty response");
+    this.name = "GeminiEmptyResponseError";
+  }
+}
+
 export async function generateGeminiReply({ message, language, env, fetchImpl = fetch }) {
   if (!env.GEMINI_API_KEY) throw new Error("Gemini secret is not configured");
-  const model = env.GEMINI_MODEL || DEFAULT_MODEL;
+  const model = getGeminiModel(env);
   const endpoint = new URL(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
   );
@@ -63,7 +74,7 @@ export async function generateGeminiReply({ message, language, env, fetchImpl = 
       ?.map((part) => typeof part.text === "string" ? part.text : "")
       .join("")
       .trim();
-    if (!reply) throw new Error("Gemini returned an empty response");
+    if (!reply) throw new GeminiEmptyResponseError();
     return reply;
   } finally {
     clearTimeout(timer);
