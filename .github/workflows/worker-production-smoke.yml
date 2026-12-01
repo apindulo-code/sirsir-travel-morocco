@@ -42,3 +42,22 @@ jobs:
           cat "$body"
           test "$status" = "401"
           grep -Fq '"error":"unauthorized"' "$body"
+
+      - name: Download v1.0.3 release and verify checksum and Android version
+        shell: bash
+        env:
+          RELEASE_BASE_URL: https://github.com/apindulo-code/sirsir-travel-morocco/releases/download/v1.0.3
+        run: |
+          set -euo pipefail
+          mkdir -p release-check
+          curl --fail --location --connect-timeout 10 --max-time 120 --retry 2 --retry-all-errors --silent --show-error \
+            "$RELEASE_BASE_URL/SirSir-Travel-Morocco-v1.0.3.apk" -o release-check/SirSir-Travel-Morocco-v1.0.3.apk
+          curl --fail --location --connect-timeout 10 --max-time 30 --retry 2 --retry-all-errors --silent --show-error \
+            "$RELEASE_BASE_URL/SHA256SUMS.txt" -o release-check/SHA256SUMS.txt
+          (cd release-check && sha256sum --check SHA256SUMS.txt)
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          BADGING="$("$AAPT" dump badging release-check/SirSir-Travel-Morocco-v1.0.3.apk)"
+          echo "$BADGING" | head -n 1
+          grep -F "versionCode='4' versionName='1.0.3'" <<< "$BADGING"
