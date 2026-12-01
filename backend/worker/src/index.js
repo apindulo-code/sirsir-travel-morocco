@@ -1,5 +1,5 @@
 import { FirebaseAuthError, FirebaseServiceError, verifyFirebaseToken } from "./firebase-auth.js";
-import { generateGeminiReply, GeminiProviderError } from "./gemini.js";
+import { generateGeminiReply, GeminiEmptyResponseError, GeminiProviderError, getGeminiModel } from "./gemini.js";
 
 const ALLOWED_LANGUAGES = new Set(["ar", "fr", "en", "es"]);
 const MAX_MESSAGE_CHARS = 2000;
@@ -185,7 +185,7 @@ export function createWorker(deps = {}) {
       }
 
       stage = "gemini";
-      safeRequestDetails.model = env.GEMINI_MODEL || "default";
+      safeRequestDetails.model = getGeminiModel(env);
       try {
         const reply = await generateReply({ message, language, uid: identity.uid, env });
         if (typeof reply !== "string" || !reply.trim()) {
@@ -194,6 +194,10 @@ export function createWorker(deps = {}) {
         }
         return respond({ reply: reply.trim() }, 200);
       } catch (error) {
+        if (error instanceof GeminiEmptyResponseError) {
+          logFailure("gemini_empty_response");
+          return respond({ error: "upstream_invalid_response" }, 502);
+        }
         if (error?.name === "AbortError" || error?.name === "TimeoutError") {
           logFailure("gemini_timeout", {
             timeoutMs: Math.min(Math.max(Number(env.GEMINI_TIMEOUT_MS) || 30000, 1000), 55000),
