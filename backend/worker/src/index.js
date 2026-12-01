@@ -125,7 +125,7 @@ export function createWorker(deps = {}) {
 
       stage = "firebase_token";
       const authorization = request.headers.get("authorization") || "";
-      const match = /^Bearer ([^\\s]+)$/.exec(authorization);
+      const match = /^Bearer ([^\s]+)$/.exec(authorization);
       if (!match) {
         logFailure("firebase_bearer_token_missing_or_malformed");
         return respond({ error: "unauthorized" }, 401);
