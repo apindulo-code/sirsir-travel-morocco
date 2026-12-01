@@ -107,48 +107,7 @@ class AiTripPlannerService {
         };
         final requestId = response.headers['x-sirsir-request-id'];
         final safeRequestId = requestId != null &&
-                RegExp(r'^[a-fA-F0-9-]{16,64}
-      }
-
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! Map<String, dynamic>) {
-        throw AiTripPlannerException(_localizedMessage(language, 'استجابة الخادم غير صالحة.', "The server returned an invalid response.", "La réponse du serveur est invalide.", "La respuesta del servidor no es válida."));
-      }
-
-      final reply = decoded['reply'];
-      if (reply is! String || reply.trim().isEmpty) {
-        throw AiTripPlannerException(_localizedMessage(language, 'لم تصل إجابة صالحة من المرشد الذكي.', "The AI guide did not return a valid answer.", "Le guide IA n’a pas renvoyé de réponse valide.", "La guía de IA no devolvió una respuesta válida."));
-      }
-      return reply.trim();
-    } on TimeoutException {
-      throw AiTripPlannerException(
-        _localizedMessage(language, 'انتهت مهلة الاتصال. تحقق من الإنترنت ثم حاول مجدداً.', "The connection timed out. Check your internet connection and retry.", "Le délai de connexion a expiré. Vérifiez votre connexion Internet puis réessayez.", "Se agotó el tiempo de conexión. Comprueba Internet e inténtalo de nuevo."),
-      );
-    } on AiTripPlannerException {
-      rethrow;
-    } on FormatException {
-      throw AiTripPlannerException(_localizedMessage(language, 'تعذر قراءة استجابة الخادم.', "Could not read the server response.", "Impossible de lire la réponse du serveur.", "No se pudo leer la respuesta del servidor."));
-    } catch (_) {
-      throw AiTripPlannerException(
-        _localizedMessage(language, 'تعذر الاتصال بالمرشد الذكي. تحقق من الإنترنت وحاول مجدداً.', "Could not connect to the AI guide. Check your connection and retry.", "Impossible de joindre le guide IA. Vérifiez votre connexion et réessayez.", "No se pudo conectar con la guía de IA. Comprueba la conexión e inténtalo de nuevo."),
-      );
-    }
-  }
-
-  void dispose() {
-    if (_ownsClient) _client.close();
-  }
-}
-
-class AiTripPlannerException implements Exception {
-  const AiTripPlannerException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}
-).hasMatch(requestId)
+                RegExp(r'^[a-fA-F0-9-]{16,64}$').hasMatch(requestId)
             ? requestId
             : null;
         final trackingLabel = _localizedMessage(
