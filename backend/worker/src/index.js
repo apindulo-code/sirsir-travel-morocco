@@ -98,7 +98,7 @@ export function createWorker(deps = {}) {
 
       stage = "firebase_token";
       const authorization = request.headers.get("authorization") || "";
-      const match = /^Bearer ([^\\s]+)$/.exec(authorization);
+      const match = /^Bearer ([^\s]+)$/.exec(authorization);
       if (!match) return respond({ error: "unauthorized" }, 401);
 
       let identity;
