@@ -107,7 +107,14 @@ class AiTripPlannerService {
         };
         final requestId = response.headers['x-sirsir-request-id'];
         final safeRequestId = requestId != null &&
-                RegExp(r'^[a-fA-F0-9-]{16,64}
+                RegExp(r'^[a-fA-F0-9-]{16,64}$').hasMatch(requestId)
+            ? requestId
+            : null;
+        final trackingLabel = _localizedMessage(
+          language, 'رمز التتبع', 'Tracking ID', 'Référence', 'Código de seguimiento');
+        throw AiTripPlannerException(safeRequestId == null
+            ? message
+            : '$message\n$trackingLabel: $safeRequestId');
       }
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
