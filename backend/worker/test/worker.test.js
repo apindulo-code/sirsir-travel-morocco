@@ -95,7 +95,10 @@ test("Firebase credential rejection returns 401 while Firebase dependency failur
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(unavailable.status, 503);
-  assert.deepEqual(await unavailable.json(), { error: "authentication_service_unavailable" });
+  const unavailableBody = await unavailable.json();
+  assert.equal(unavailableBody.error, "authentication_service_unavailable");
+  assert.ok(unavailableBody.requestId);
+  assert.equal(unavailable.headers.get("x-sirsir-request-id"), unavailableBody.requestId);
 });
 
 test("health endpoint is public", async () => {
@@ -145,7 +148,11 @@ test("valid authenticated chat returns the stable Flutter response contract", as
     body: { message: "Plan a trip", language: "en" },
   }), env);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { reply: "Test travel reply" });
+  const responseBody = await response.json();
+  assert.deepEqual(responseBody.reply, "Test travel reply");
+  assert.ok(responseBody.requestId);
+  assert.equal(response.headers.get("x-sirsir-request-id"), responseBody.requestId);
+  assert.equal(response.headers.get("access-control-expose-headers"), "X-SirSir-Request-Id");
   assert.equal(response.headers.get("access-control-allow-origin"), env.ALLOWED_ORIGIN);
   assert.equal(calls.verify, 1);
   assert.equal(calls.generate, 1);
