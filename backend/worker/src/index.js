@@ -85,7 +85,7 @@ export function createWorker(deps = {}) {
       }
 
       const authorization = request.headers.get("authorization") || "";
-      const match = /^Bearer ([^\\s]+)$/.exec(authorization);
+      const match = /^Bearer ([^\s]+)$/.exec(authorization);
       if (!match) return json({ error: "unauthorized" }, 401, headers);
 
       let identity;
