@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorker } from "../src/index.js";
+import { generateGeminiReply, GeminiEmptyResponseError, GeminiProviderError, getGeminiModel } from "../src/gemini.js";
 import { assertFirebaseAccountActive, FirebaseAuthError, FirebaseServiceError, lookupFirebaseAccount, verifyFirebaseToken } from "../src/firebase-auth.js";
 
 const env = {
@@ -298,5 +299,129 @@ test("JOSE JWKS retrieval errors remain service failures while token errors rema
       (error) => error instanceof FirebaseAuthError,
       `Expected ${code} to remain an authentication failure`,
     );
+  }
+});
+
+
+test("chat diagnostics log safe per-request metadata without secrets, identity or message text", async () => {
+  const originalInfo = console.info;
+  const originalError = console.error;
+  const records = [];
+  console.info = (...args) => records.push(args);
+  console.error = (...args) => records.push(args);
+  try {
+    const { worker } = harness();
+    const response = await worker.fetch(request("/api/chat", {
+      headers: { authorization: "Bearer valid-token" },
+      body: { message: "PRIVATE TEST MESSAGE", language: "ar" },
+    }), { ...env, GEMINI_MODEL: "gemini-test-model" });
+    assert.equal(response.status, 200);
+    const logText = JSON.stringify(records);
+    assert.match(logText, /sirsir_chat_request_completed/);
+    assert.match(logText, /"stage":"gemini"/);
+    assert.match(logText, /"outcome":"success"/);
+    assert.match(logText, /"httpStatus":200/);
+    assert.match(logText, /"language":"ar"/);
+    assert.match(logText, /"model":"gemini-test-model"/);
+    assert.match(logText, /"durationMs":/);
+    assert.doesNotMatch(logText, /PRIVATE TEST MESSAGE|valid-token|firebase-user-1|test-gemini-key|test-web-api-key/);
+  } finally {
+    console.info = originalInfo;
+    console.error = originalError;
+  }
+});
+
+test("Gemini provider diagnostics include provider status/code but never provider response text", async () => {
+  const originalInfo = console.info;
+  const originalError = console.error;
+  const records = [];
+  console.info = (...args) => records.push(args);
+  console.error = (...args) => records.push(args);
+  try {
+    const worker = createWorker({
+      verifyFirebaseToken: async () => ({ uid: "sensitive-user-id" }),
+      generateGeminiReply: async () => {
+        throw new GeminiProviderError({ httpStatus: 429, providerStatus: "RESOURCE_EXHAUSTED", providerCode: 429 });
+      },
+    });
+    const response = await worker.fetch(request("/api/chat", {
+      headers: { authorization: "Bearer valid-token" },
+      body: { message: "Do not log this text", language: "en" },
+    }), { ...env, GEMINI_MODEL: "gemini-test-model" });
+    assert.equal(response.status, 502);
+    const logText = JSON.stringify(records);
+    assert.match(logText, /"stage":"gemini"/);
+    assert.match(logText, /"failureEvent":"gemini_provider_rejected_request"/);
+    assert.match(logText, /"providerHttpStatus":429/);
+    assert.match(logText, /"providerStatus":"RESOURCE_EXHAUSTED"/);
+    assert.match(logText, /"providerCode":429/);
+    assert.doesNotMatch(logText, /Do not log this text|sensitive-user-id|valid-token|test-gemini-key/);
+  } finally {
+    console.info = originalInfo;
+    console.error = originalError;
+  }
+});
+
+
+test("Gemini model resolver reports the actual default and preserves configured overrides", () => {
+  assert.equal(getGeminiModel({}), "gemini-3.8-flash");
+  assert.equal(getGeminiModel({ GEMINI_MODEL: "gemini-custom-model" }), "gemini-custom-model");
+});
+
+test("Gemini empty candidate responses use a distinct producer error", async () => {
+  await assert.rejects(
+    generateGeminiReply({
+      message: "Hello",
+      language: "en",
+      env: { GEMINI_API_KEY: "test-gemini-key" },
+      fetchImpl: async () => new Response(JSON.stringify({ candidates: [] }), { status: 200 }),
+    }),
+    (error) => error instanceof GeminiEmptyResponseError,
+  );
+});
+
+test("worker classifies producer empty-response errors without changing the HTTP contract", async () => {
+  const originalInfo = console.info;
+  const originalError = console.error;
+  const records = [];
+  console.info = (...args) => records.push(args);
+  console.error = (...args) => records.push(args);
+  try {
+    const worker = createWorker({
+      verifyFirebaseToken: async () => ({ uid: "firebase-user-1" }),
+      generateGeminiReply: async () => { throw new GeminiEmptyResponseError(); },
+    });
+    const response = await worker.fetch(request("/api/chat", {
+      headers: { authorization: "Bearer valid-token" },
+      body: { message: "Hello", language: "en" },
+    }), env);
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error, "upstream_invalid_response");
+    const logText = JSON.stringify(records);
+    assert.match(logText, /"failureEvent":"gemini_empty_response"/);
+    assert.doesNotMatch(logText, /firebase-user-1|valid-token|test-gemini-key|Hello/);
+  } finally {
+    console.info = originalInfo;
+    console.error = originalError;
+  }
+});
+
+test("diagnostics record the resolved default Gemini model when no override is configured", async () => {
+  const originalInfo = console.info;
+  const originalError = console.error;
+  const records = [];
+  console.info = (...args) => records.push(args);
+  console.error = (...args) => records.push(args);
+  try {
+    const { worker } = harness();
+    const response = await worker.fetch(request("/api/chat", {
+      headers: { authorization: "Bearer valid-token" },
+      body: { message: "Private", language: "en" },
+    }), env);
+    assert.equal(response.status, 200);
+    assert.match(JSON.stringify(records), /"model":"gemini-3.8-flash"/);
+  } finally {
+    console.info = originalInfo;
+    console.error = originalError;
   }
 });

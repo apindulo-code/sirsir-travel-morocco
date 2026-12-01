@@ -1,5 +1,5 @@
 import { FirebaseAuthError, FirebaseServiceError, verifyFirebaseToken } from "./firebase-auth.js";
-import { generateGeminiReply, GeminiProviderError } from "./gemini.js";
+import { generateGeminiReply, GeminiEmptyResponseError, GeminiProviderError, getGeminiModel } from "./gemini.js";
 
 const ALLOWED_LANGUAGES = new Set(["ar", "fr", "en", "es"]);
 const MAX_MESSAGE_CHARS = 2000;
@@ -74,49 +74,79 @@ export function createWorker(deps = {}) {
       }
 
       // Correlates the mobile response with a privacy-safe server log. Never log
-      // the Authorization header, Firebase UID, message, IP address or secrets.
+      // Authorization, Firebase UID, message text, IP address, or secret values.
       const requestId = crypto.randomUUID();
-      const respond = (data, status) => json(
-        { ...data, requestId },
-        status,
-        { ...headers, "x-sirsir-request-id": requestId },
-      );
+      const startedAt = Date.now();
       let stage = "request_received";
-      const logFailure = (name, metadata = {}) => {
-        console.error(name, { requestId, stage, ...metadata });
+      let failureDetails = null;
+      let safeRequestDetails = {};
+
+      const respond = (data, status) => {
+        const diagnostic = {
+          event: "sirsir_chat_request_completed",
+          requestId,
+          stage,
+          outcome: status >= 500 ? "upstream_failure" : status >= 400 ? "rejected" : "success",
+          httpStatus: status,
+          durationMs: Math.max(0, Date.now() - startedAt),
+          ...safeRequestDetails,
+          ...(failureDetails || {}),
+        };
+        // A single structured record per chat request; values are deliberately
+        // limited to non-sensitive metadata and allow-listed provider diagnostics.
+        if (status >= 500) console.error("SirSir request diagnostics", diagnostic);
+        else console.info("SirSir request diagnostics", diagnostic);
+        return json(
+          { ...data, requestId },
+          status,
+          { ...headers, "x-sirsir-request-id": requestId },
+        );
+      };
+      const logFailure = (event, metadata = {}) => {
+        failureDetails = { failureEvent: event, ...metadata };
       };
 
       const contentLength = Number(request.headers.get("content-length") || 0);
-      if (contentLength > MAX_BODY_BYTES) return respond({ error: "payload_too_large" }, 413);
+      if (contentLength > MAX_BODY_BYTES) {
+        stage = "request_validation";
+        logFailure("payload_too_large");
+        return respond({ error: "payload_too_large" }, 413);
+      }
 
       stage = "edge_rate_limit";
       if (env.EDGE_LIMITER) {
         const ip = request.headers.get("cf-connecting-ip") || "unknown-client";
         const edgeResult = await env.EDGE_LIMITER.limit({ key: ip });
-        if (!edgeResult.success) return respond({ error: "rate_limited" }, 429);
+        if (!edgeResult.success) {
+          logFailure("edge_rate_limited");
+          return respond({ error: "rate_limited" }, 429);
+        }
       }
 
       stage = "firebase_token";
       const authorization = request.headers.get("authorization") || "";
       const match = /^Bearer ([^\s]+)$/.exec(authorization);
-      if (!match) return respond({ error: "unauthorized" }, 401);
+      if (!match) {
+        logFailure("firebase_bearer_token_missing_or_malformed");
+        return respond({ error: "unauthorized" }, 401);
+      }
 
       let identity;
       try {
         identity = await verifyToken(match[1], env);
       } catch (error) {
         if (error instanceof FirebaseAuthError) {
-          logFailure("SirSir Firebase token rejected");
+          logFailure("firebase_token_rejected");
           return respond({ error: "unauthorized" }, 401);
         }
         if (error instanceof FirebaseServiceError) {
-          logFailure("SirSir Firebase dependency unavailable", {
-            dependencyStatus: error.httpStatus || null,
+          logFailure("firebase_dependency_unavailable", {
+            dependencyHttpStatus: error.httpStatus || null,
             dependencyCode: error.firebaseCode || null,
           });
           return respond({ error: "authentication_service_unavailable" }, 503);
         }
-        logFailure("SirSir Firebase authentication failed", {
+        logFailure("firebase_authentication_failed", {
           errorType: typeof error?.name === "string" ? error.name : "Error",
         });
         return respond({ error: "authentication_service_unavailable" }, 503);
@@ -125,7 +155,10 @@ export function createWorker(deps = {}) {
       stage = "user_rate_limit";
       if (env.CHAT_LIMITER) {
         const userResult = await env.CHAT_LIMITER.limit({ key: identity.uid });
-        if (!userResult.success) return respond({ error: "rate_limited" }, 429);
+        if (!userResult.success) {
+          logFailure("user_rate_limited");
+          return respond({ error: "rate_limited" }, 429);
+        }
       }
 
       stage = "request_validation";
@@ -134,41 +167,54 @@ export function createWorker(deps = {}) {
         const raw = await readBoundedBody(request);
         body = JSON.parse(raw);
       } catch (error) {
+        logFailure(error instanceof RangeError ? "payload_too_large" : "invalid_json_body");
         if (error instanceof RangeError) return respond({ error: "payload_too_large" }, 413);
         return respond({ error: "bad_request" }, 400);
       }
 
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       const language = typeof body?.language === "string" ? body.language : "";
+      safeRequestDetails = {
+        language: ALLOWED_LANGUAGES.has(language) ? language : "unsupported",
+        messageLength: message.length,
+      };
       if (!message || message.length > MAX_MESSAGE_CHARS ||
           !ALLOWED_LANGUAGES.has(language)) {
+        logFailure("request_fields_invalid");
         return respond({ error: "invalid_request" }, 400);
       }
 
       stage = "gemini";
+      safeRequestDetails.model = getGeminiModel(env);
       try {
         const reply = await generateReply({ message, language, uid: identity.uid, env });
         if (typeof reply !== "string" || !reply.trim()) {
-          logFailure("SirSir Gemini returned an empty response");
+          logFailure("gemini_empty_response");
           return respond({ error: "upstream_invalid_response" }, 502);
         }
-        console.info("SirSir AI request succeeded", { requestId, stage: "complete" });
         return respond({ reply: reply.trim() }, 200);
       } catch (error) {
+        if (error instanceof GeminiEmptyResponseError) {
+          logFailure("gemini_empty_response");
+          return respond({ error: "upstream_invalid_response" }, 502);
+        }
         if (error?.name === "AbortError" || error?.name === "TimeoutError") {
-          logFailure("SirSir Gemini request timed out");
+          logFailure("gemini_timeout", {
+            timeoutMs: Math.min(Math.max(Number(env.GEMINI_TIMEOUT_MS) || 30000, 1000), 55000),
+          });
           return respond({ error: "upstream_timeout" }, 504);
         }
         if (error instanceof GeminiProviderError) {
-          logFailure("SirSir Gemini provider rejected the request", {
+          logFailure("gemini_provider_rejected_request", {
             providerHttpStatus: error.httpStatus,
             providerStatus: error.providerStatus,
             providerCode: error.providerCode,
           });
           return respond({ error: "upstream_unavailable" }, 502);
         }
-        logFailure("SirSir AI provider request failed", {
+        logFailure("gemini_network_or_internal_error", {
           errorType: typeof error?.name === "string" ? error.name : "Error",
+          // Do not log error.message: upstream libraries may include URLs or secrets.
         });
         return respond({ error: "upstream_unavailable" }, 502);
       }
