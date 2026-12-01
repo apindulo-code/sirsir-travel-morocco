@@ -1,5 +1,16 @@
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
+export class GeminiProviderError extends Error {
+  constructor({ httpStatus, providerStatus = null, providerCode = null }) {
+    super("Gemini provider request failed");
+    this.name = "GeminiProviderError";
+    this.httpStatus = Number.isInteger(httpStatus) ? httpStatus : 0;
+    this.providerStatus = typeof providerStatus === "string" &&
+      /^[A-Z0-9_]{1,64}$/.test(providerStatus) ? providerStatus : null;
+    this.providerCode = Number.isInteger(providerCode) ? providerCode : null;
+  }
+}
+
 export async function generateGeminiReply({ message, language, env, fetchImpl = fetch }) {
   if (!env.GEMINI_API_KEY) throw new Error("Gemini secret is not configured");
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -33,7 +44,20 @@ export async function generateGeminiReply({ message, language, env, fetchImpl = 
       }),
     });
 
-    if (!response.ok) throw new Error("Gemini provider request failed");
+    if (!response.ok) {
+      let providerError = null;
+      try {
+        providerError = (await response.json())?.error || null;
+      } catch {
+        // Keep non-JSON provider responses opaque; never log their body.
+      }
+      throw new GeminiProviderError({
+        httpStatus: response.status,
+        providerStatus: providerError?.status,
+        providerCode: providerError?.code,
+      });
+    }
+
     const data = await response.json();
     const reply = data?.candidates?.[0]?.content?.parts
       ?.map((part) => typeof part.text === "string" ? part.text : "")
