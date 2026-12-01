@@ -1,5 +1,5 @@
 import { FirebaseAuthError, FirebaseServiceError, verifyFirebaseToken } from "./firebase-auth.js";
-import { generateGeminiReply } from "./gemini.js";
+import { generateGeminiReply, GeminiProviderError } from "./gemini.js";
 
 const ALLOWED_LANGUAGES = new Set(["ar", "fr", "en", "es"]);
 const MAX_MESSAGE_CHARS = 2000;
@@ -85,7 +85,7 @@ export function createWorker(deps = {}) {
       }
 
       const authorization = request.headers.get("authorization") || "";
-      const match = /^Bearer ([^\s]+)$/.exec(authorization);
+      const match = /^Bearer ([^\\s]+)$/.exec(authorization);
       if (!match) return json({ error: "unauthorized" }, 401, headers);
 
       let identity;
@@ -134,9 +134,21 @@ export function createWorker(deps = {}) {
         return json({ reply: reply.trim() }, 200, headers);
       } catch (error) {
         if (error?.name === "AbortError" || error?.name === "TimeoutError") {
+          console.error("Gemini provider request timed out");
           return json({ error: "upstream_timeout" }, 504, headers);
         }
-        console.error("AI provider request failed");
+        if (error instanceof GeminiProviderError) {
+          // Log only provider status metadata. Never log the API key or response body.
+          console.error("Gemini provider rejected the request", {
+            httpStatus: error.httpStatus,
+            providerStatus: error.providerStatus,
+            providerCode: error.providerCode,
+          });
+          return json({ error: "upstream_unavailable" }, 502, headers);
+        }
+        console.error("AI provider request failed", {
+          errorType: typeof error?.name === "string" ? error.name : "Error",
+        });
         return json({ error: "upstream_unavailable" }, 502, headers);
       }
     },
