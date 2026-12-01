@@ -17,11 +17,11 @@ jobs:
       - name: Check production health endpoint
         shell: bash
         env:
-          WORKER_BASE_URL: https://sirsir-travel-morocco.apinauro.workers.dev
+          WORKER_BASE_URL: https://sirsir-travel-morocco.apindulo.workers.dev
         run: |
           set -euo pipefail
           body="$(mktemp)"
-          status="$(curl --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --output "$body" --write-out '%{http_code}' "$WORKER_BASE_URL/health")"
+          status="$(curl --connect-timeout 10 --max-time 20 --retry 2 --retry-all-errors --retry-delay 2 --silent --show-error --output "$body" --write-out '%{http_code}' "$WORKER_BASE_URL/health")"
           echo "HTTP status: $status"
           cat "$body"
           test "$status" = "200"
@@ -30,11 +30,11 @@ jobs:
       - name: Verify chat endpoint rejects requests without a Firebase token
         shell: bash
         env:
-          WORKER_BASE_URL: https://sirsir-travel-morocco.apinauro.workers.dev
+          WORKER_BASE_URL: https://sirsir-travel-morocco.apindulo.workers.dev
         run: |
           set -euo pipefail
           body="$(mktemp)"
-          status="$(curl --silent --show-error --output "$body" --write-out '%{http_code}' \
+          status="$(curl --connect-timeout 10 --max-time 20 --silent --show-error --output "$body" --write-out '%{http_code}' \
             --request POST "$WORKER_BASE_URL/api/chat" \
             --header 'Content-Type: application/json' \
             --data '{"message":"smoke-test","language":"en"}')"
