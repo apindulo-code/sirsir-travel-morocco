@@ -1,0 +1,44 @@
+name: Worker Production Smoke Test
+
+on:
+  push:
+    branches:
+      - ops/worker-live-smoke-20261201
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Check deployed Worker health and unauthenticated rejection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production health endpoint
+        shell: bash
+        env:
+          WORKER_BASE_URL: https://sirsir-travel-morocco.apinauro.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          status="$(curl --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --output "$body" --write-out '%{http_code}' "$WORKER_BASE_URL/health")"
+          echo "HTTP status: $status"
+          cat "$body"
+          test "$status" = "200"
+          grep -Fq '"status":"ok"' "$body"
+
+      - name: Verify chat endpoint rejects requests without a Firebase token
+        shell: bash
+        env:
+          WORKER_BASE_URL: https://sirsir-travel-morocco.apinauro.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          status="$(curl --silent --show-error --output "$body" --write-out '%{http_code}' \
+            --request POST "$WORKER_BASE_URL/api/chat" \
+            --header 'Content-Type: application/json' \
+            --data '{"message":"smoke-test","language":"en"}')"
+          echo "HTTP status: $status"
+          cat "$body"
+          test "$status" = "401"
+          grep -Fq '"error":"unauthorized"' "$body"
