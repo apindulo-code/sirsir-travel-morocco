@@ -1,4 +1,6 @@
 const DEFAULT_MODEL = "gemini-3.8-flash";
+const MAX_ATTEMPTS = 3;
+const RETRYABLE_HTTP_STATUSES = new Set([500, 502, 503, 504]);
 
 export function getGeminiModel(env = {}) {
   return env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -37,7 +39,7 @@ export async function generateGeminiReply({ message, language, env, fetchImpl = 
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetchImpl(endpoint, {
+    const requestOptions = {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -53,7 +55,30 @@ export async function generateGeminiReply({ message, language, env, fetchImpl = 
         contents: [{ role: "user", parts: [{ text: message }] }],
         generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
       }),
-    });
+    };
+
+    let response;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      response = await fetchImpl(endpoint, requestOptions);
+
+      if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) ||
+          attempt === MAX_ATTEMPTS - 1) {
+        break;
+      }
+
+      // Discard the transient error body before retrying; never log provider content.
+      try {
+        await response.body?.cancel();
+      } catch {
+        // A failed body cancellation must not hide the original transient status.
+      }
+
+      const backoffMs = 200 * (2 ** attempt) + Math.floor(Math.random() * 100);
+      await new Promise((resolve) => setTimeout(resolve, backoffMs));
+      if (controller.signal.aborted) {
+        throw new DOMException("The operation was aborted.", "AbortError");
+      }
+    }
 
     if (!response.ok) {
       let providerError = null;
