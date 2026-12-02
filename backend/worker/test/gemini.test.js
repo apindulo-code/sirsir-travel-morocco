@@ -28,26 +28,71 @@ test("Gemini request uses configured model and returns generated text", async ()
   assert.equal(reply, "Tetouan is in northern Morocco.");
 });
 
+test("Gemini retries a transient 503 and succeeds on the next attempt", async () => {
+  let attempts = 0;
+  const reply = await generateGeminiReply({
+    message: "Hello",
+    language: "en",
+    env,
+    fetchImpl: async () => {
+      attempts += 1;
+      if (attempts === 1) return new Response("temporarily unavailable", { status: 503 });
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: "Hello from SirSir." }] } }],
+      }), { status: 200 });
+    },
+  });
+
+  assert.equal(attempts, 2);
+  assert.equal(reply, "Hello from SirSir.");
+});
+
+test("Gemini stops after three attempts when transient 503 persists", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    generateGeminiReply({
+      message: "Hello",
+      language: "en",
+      env,
+      fetchImpl: async () => {
+        attempts += 1;
+        return new Response(JSON.stringify({
+          error: { code: 503, status: "UNAVAILABLE", message: "Private provider detail" },
+        }), { status: 503 });
+      },
+    }),
+    (error) => error instanceof GeminiProviderError &&
+      error.httpStatus === 503 &&
+      error.providerStatus === "UNAVAILABLE" &&
+      error.providerCode === 503 &&
+      error.message === "Gemini provider request failed",
+  );
+  assert.equal(attempts, 3);
+});
+
 for (const [httpStatus, providerStatus] of [
   [400, "INVALID_ARGUMENT"],
   [403, "PERMISSION_DENIED"],
   [404, "NOT_FOUND"],
   [429, "RESOURCE_EXHAUSTED"],
-  [500, "INTERNAL"],
 ]) {
-  test(`Gemini ${httpStatus} response becomes a safe typed provider error`, async () => {
+  test(`Gemini ${httpStatus} response is not retried and becomes a safe typed provider error`, async () => {
+    let attempts = 0;
     await assert.rejects(
       generateGeminiReply({
         message: "Hello",
         language: "en",
         env,
-        fetchImpl: async () => new Response(JSON.stringify({
-          error: {
-            code: httpStatus,
-            status: providerStatus,
-            message: "Sensitive provider detail must not be copied to logs",
-          },
-        }), { status: httpStatus }),
+        fetchImpl: async () => {
+          attempts += 1;
+          return new Response(JSON.stringify({
+            error: {
+              code: httpStatus,
+              status: providerStatus,
+              message: "Sensitive provider detail must not be copied to logs",
+            },
+          }), { status: httpStatus });
+        },
       }),
       (error) => {
         assert.ok(error instanceof GeminiProviderError);
@@ -59,22 +104,28 @@ for (const [httpStatus, providerStatus] of [
         return true;
       },
     );
+    assert.equal(attempts, 1);
   });
 }
 
-test("Gemini non-JSON error response remains safely classified", async () => {
+test("Gemini retries a non-JSON transient response without exposing its body", async () => {
+  let attempts = 0;
   await assert.rejects(
     generateGeminiReply({
       message: "Hello",
       language: "en",
       env,
-      fetchImpl: async () => new Response("upstream failure", { status: 502 }),
+      fetchImpl: async () => {
+        attempts += 1;
+        return new Response("upstream failure", { status: 502 });
+      },
     }),
     (error) => error instanceof GeminiProviderError &&
       error.httpStatus === 502 &&
       error.providerStatus === null &&
       error.providerCode === null,
   );
+  assert.equal(attempts, 3);
 });
 
 test("Gemini missing secret fails before any network request", async () => {
