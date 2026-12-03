@@ -34,7 +34,7 @@ void main() {
         tokenProvider: () async => 'token',
       );
       await expectLater(service.ask(message: '  ', language: 'ar'), throwsA(isA<Fan2030AiException>()));
-      await expectLater(service.ask(message: 'x' * 2001, language: 'en'), throwsA(isA<Fan2030AiException>()));
+      await expectLater(service.ask(message: List<String>.filled(2001, 'x').join(), language: 'en'), throwsA(isA<Fan2030AiException>()));
       await expectLater(service.ask(message: 'Hello', language: 'de'), throwsA(isA<Fan2030AiException>()));
       expect(calls, 0);
       service.dispose();
