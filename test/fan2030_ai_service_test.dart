@@ -15,7 +15,11 @@ void main() {
         expect(request.headers['Authorization'], 'Bearer firebase-test-id-token');
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body, {'message': 'Plan a trip', 'language': 'ar'});
-        return http.Response(jsonEncode({'reply': 'مرحبا بك'}), 200);
+        return http.Response(
+          jsonEncode({'reply': 'مرحبا بك'}),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
       });
       final service = Fan2030AiService(
         client: client,
