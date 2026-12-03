@@ -172,7 +172,7 @@ test("Gemini retries a transient network TypeError but not an abort/timeout", as
     generateGeminiReply({
       message: "Hello",
       language: "en",
-      env: { ...env, GEMINI_TIMEOUT_MS: "1000" },
+      env: { ...env, GEMINI_TIMEOUT_MS: "2500" },
       deadlineAt: Date.now() + 5000,
       fetchImpl: async (_url, options) => {
         timeoutAttempts += 1;
