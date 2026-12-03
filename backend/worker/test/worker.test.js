@@ -34,7 +34,7 @@ function harness(overrides = {}) {
   const worker = createWorker({
     verifyFirebaseToken: async (token) => {
       calls.verify++;
-      if (token !== "valid-token") throw new FirebaseAuthError("invalid token");
+      if (token !== "valid-session-token") throw new FirebaseAuthError("invalid token");
       return { uid: "firebase-user-1" };
     },
     generateAssistantReply: async ({ message, language }) => {
@@ -89,7 +89,7 @@ test("Firebase credential rejection returns 401 while dependency failures return
     verifyFirebaseToken: async () => { throw new FirebaseAuthError("invalid token"); },
   });
   const invalid = await invalidWorker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer invalid-token" },
+    headers: { authorization: "Bearer invalid-session-token" },
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(invalid.status, 401);
@@ -99,7 +99,7 @@ test("Firebase credential rejection returns 401 while dependency failures return
     verifyFirebaseToken: async () => { throw new FirebaseServiceError("Firebase unavailable"); },
   });
   const unavailable = await unavailableWorker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer valid-token" },
+    headers: { authorization: "Bearer valid-session-token" },
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(unavailable.status, 503);
@@ -116,7 +116,7 @@ test("health endpoint is public", async () => {
 test("browser origin outside allowlist is rejected", async () => {
   const { worker, calls } = harness();
   const response = await worker.fetch(request("/api/chat", {
-    headers: { origin: "https://evil.example", authorization: "Bearer valid-token" },
+    headers: { origin: "https://evil.example", authorization: "Bearer valid-session-token" },
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(response.status, 403);
@@ -137,7 +137,7 @@ test("valid authenticated chat returns stable Flutter response contract", async 
   const response = await worker.fetch(request("/api/chat", {
     headers: {
       origin: env.ALLOWED_ORIGIN,
-      authorization: "Bearer valid-token",
+      authorization: "Bearer valid-session-token",
       "content-type": "application/json",
     },
     body: { message: "Plan a trip", language: "en" },
@@ -155,7 +155,7 @@ test("valid authenticated chat returns stable Flutter response contract", async 
 test("invalid token is rejected before provider invocation", async () => {
   const { worker, calls } = harness();
   const response = await worker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer invalid-token" },
+    headers: { authorization: "Bearer invalid-session-token" },
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(response.status, 401);
@@ -164,7 +164,7 @@ test("invalid token is rejected before provider invocation", async () => {
 
 test("unsupported language and oversized messages are rejected", async () => {
   const { worker, calls } = harness();
-  const headers = { authorization: "Bearer valid-token" };
+  const headers = { authorization: "Bearer valid-session-token" };
   const invalidLanguage = await worker.fetch(request("/api/chat", {
     headers, body: { message: "Hello", language: "de" },
   }), env);
@@ -180,7 +180,7 @@ test("oversized raw request body is rejected", async () => {
   const { worker, calls } = harness();
   const response = await worker.fetch(new Request("https://worker.example.com/api/chat", {
     method: "POST",
-    headers: { authorization: "Bearer valid-token" },
+    headers: { authorization: "Bearer valid-session-token" },
     body: "x".repeat(9000),
   }), env);
   assert.equal(response.status, 413);
@@ -190,14 +190,14 @@ test("oversized raw request body is rejected", async () => {
 test("edge and per-user rate limiters reject before provider invocation", async () => {
   const { worker, calls } = harness();
   const edgeLimited = await worker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer valid-token", "cf-connecting-ip": "203.0.113.8" },
+    headers: { authorization: "Bearer valid-session-token", "cf-connecting-ip": "203.0.113.8" },
     body: { message: "Hello", language: "en" },
   }), { ...env, EDGE_LIMITER: { limit: async () => ({ success: false }) } });
   assert.equal(edgeLimited.status, 429);
 
   let key;
   const userLimited = await worker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer valid-token" },
+    headers: { authorization: "Bearer valid-session-token" },
     body: { message: "Hello", language: "en" },
   }), { ...env, CHAT_LIMITER: { limit: async ({ key: value }) => { key = value; return { success: false }; } } });
   assert.equal(userLimited.status, 429);
@@ -208,7 +208,7 @@ test("edge and per-user rate limiters reject before provider invocation", async 
 test("no provider binding fails closed without calling an external service", async () => {
   const { worker, calls } = harness({ generateAssistantReply: generateAssistantReply });
   const response = await worker.fetch(request("/api/chat", {
-    headers: { authorization: "Bearer valid-token" },
+    headers: { authorization: "Bearer valid-session-token" },
     body: { message: "Hello", language: "en" },
   }), env);
   assert.equal(response.status, 503);
@@ -271,13 +271,13 @@ test("diagnostics never contain message text, Firebase UID, token or provider se
   try {
     const { worker } = harness();
     const response = await worker.fetch(request("/api/chat", {
-      headers: { authorization: "Bearer valid-token" },
+      headers: { authorization: "Bearer valid-session-token" },
       body: { message: "PRIVATE TEST MESSAGE", language: "ar" },
     }), env);
     assert.equal(response.status, 200);
     const logText = JSON.stringify(records);
     assert.match(logText, /sirsir_chat_request_completed/);
-    assert.doesNotMatch(logText, /PRIVATE TEST MESSAGE|valid-token|firebase-user-1|test-web-api-key/);
+    assert.doesNotMatch(logText, /PRIVATE TEST MESSAGE|valid-session-token|firebase-user-1|test-web-api-key/);
   } finally {
     console.info = originalInfo;
     console.error = originalError;
