@@ -466,39 +466,85 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [darkNavy, Color(0xFF344C70)],
+                  colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: darkNavy.withValues(alpha: 0.16),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  Text(
-                    tr('اكتشف المغرب معنا'),
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    child: Icon(
+                      Icons.public,
+                      size: 104,
+                      color: Colors.white.withValues(alpha: 0.10),
                     ),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    tr('رحلتك القادمة تبدأ من هنا'),
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 15,
-                    ),
-                  ),
-                  SizedBox(height: 18),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.location_on, color: Colors.white),
-                      SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.explore_outlined, color: Colors.white, size: 15),
+                            SizedBox(width: 6),
+                            Text(
+                              'MOROCCO • TRAVEL • 2030',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                letterSpacing: 1.0,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 17),
                       Text(
-                        tr('من الشمال إلى الجنوب'),
-                        style: TextStyle(color: Colors.white),
+                        tr('اكتشف المغرب معنا'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tr('رحلتك القادمة تبدأ من هنا'),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on_outlined, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text(
+                            tr('من الشمال إلى الجنوب'),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
                       ),
                     ],
                   ),
