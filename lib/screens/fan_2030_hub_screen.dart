@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'route_planner_screen.dart';
+import '../models/stadium.dart';
 
 /// Local-first information hub for visitors and football supporters.
 /// It deliberately has no AI, API key, Remote Config, or backend dependency.
@@ -23,15 +24,6 @@ class Fan2030HubScreen extends StatelessWidget {
     }
   }
 
-  static const List<_FanStadium> _stadiums = [
-    _FanStadium('ملعب ابن بطوطة', 'طنجة', 'Tangier', 'Tanger', 'Tánger', 'Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'),
-    _FanStadium('مركب محمد الخامس', 'الدار البيضاء', 'Casablanca', 'Casablanca', 'Casablanca', 'Mohammed V Stadium', 'Complexe Mohammed V', 'Estadio Mohammed V'),
-    _FanStadium('ملعب الأمير مولاي عبد الله', 'الرباط', 'Rabat', 'Rabat', 'Rabat', 'Prince Moulay Abdellah Stadium', 'Stade du Prince Moulay Abdellah', 'Estadio Príncipe Moulay Abdellah'),
-    _FanStadium('الملعب الكبير لمراكش', 'مراكش', 'Marrakech', 'Marrakech', 'Marrakech', 'Marrakech Grand Stadium', 'Grand Stade de Marrakech', 'Gran Estadio de Marrakech'),
-    _FanStadium('ملعب أدرار', 'أكادير', 'Agadir', 'Agadir', 'Agadir', 'Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'),
-    _FanStadium('المركب الرياضي بفاس', 'فاس', 'Fez', 'Fès', 'Fez', 'Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'),
-  ];
-
   static const List<_Phrase> _phrases = [
     _Phrase('السلام عليكم', 'مرحباً', 'Hello / Peace be upon you', 'Bonjour', 'Hola'),
     _Phrase('شكراً بزاف', 'شكراً جزيلاً', 'Thank you very much', 'Merci beaucoup', 'Muchas gracias'),
@@ -43,30 +35,52 @@ class Fan2030HubScreen extends StatelessWidget {
     _Phrase('عاونوني من فضلكم', 'ساعدوني من فضلكم', 'Please help me', 'Aidez-moi, s’il vous plaît', 'Ayúdenme, por favor'),
   ];
 
-  String _stadiumName(_FanStadium stadium) {
-    switch (language) {
-      case 'en':
-        return stadium.en;
-      case 'fr':
-        return stadium.fr;
-      case 'es':
-        return stadium.es;
-      default:
-        return stadium.ar;
-    }
+  String _stadiumName(Stadium stadium) {
+    const names = <String, Map<String, String>>{
+      'ملعب ابن بطوطة': {
+        'en': 'Ibn Batouta Stadium',
+        'fr': 'Stade Ibn Batouta',
+        'es': 'Estadio Ibn Batouta',
+      },
+      'مركب محمد الخامس': {
+        'en': 'Mohammed V Stadium',
+        'fr': 'Complexe Mohammed V',
+        'es': 'Estadio Mohammed V',
+      },
+      'ملعب الأمير مولاي عبد الله': {
+        'en': 'Prince Moulay Abdellah Stadium',
+        'fr': 'Stade du Prince Moulay Abdellah',
+        'es': 'Estadio Príncipe Moulay Abdellah',
+      },
+      'الملعب الكبير لمراكش': {
+        'en': 'Marrakech Grand Stadium',
+        'fr': 'Grand Stade de Marrakech',
+        'es': 'Gran Estadio de Marrakech',
+      },
+      'ملعب أدرار': {
+        'en': 'Adrar Stadium',
+        'fr': 'Stade Adrar',
+        'es': 'Estadio Adrar',
+      },
+      'المركب الرياضي بفاس': {
+        'en': 'Fez Sports Complex',
+        'fr': 'Complexe sportif de Fès',
+        'es': 'Complejo deportivo de Fez',
+      },
+    };
+    return names[stadium.name]?[language] ?? stadium.name;
   }
 
-  String _cityName(_FanStadium stadium) {
-    switch (language) {
-      case 'en':
-        return stadium.cityEn;
-      case 'fr':
-        return stadium.cityFr;
-      case 'es':
-        return stadium.cityEs;
-      default:
-        return stadium.cityAr;
-    }
+  String _cityName(Stadium stadium) {
+    const names = <String, Map<String, String>>{
+      'طنجة': {'en': 'Tangier', 'fr': 'Tanger', 'es': 'Tánger'},
+      'الدار البيضاء': {'en': 'Casablanca', 'fr': 'Casablanca', 'es': 'Casablanca'},
+      'الرباط': {'en': 'Rabat', 'fr': 'Rabat', 'es': 'Rabat'},
+      'مراكش': {'en': 'Marrakech', 'fr': 'Marrakech', 'es': 'Marrakech'},
+      'أكادير': {'en': 'Agadir', 'fr': 'Agadir', 'es': 'Agadir'},
+      'فاس': {'en': 'Fez', 'fr': 'Fès', 'es': 'Fez'},
+    };
+    return names[stadium.city]?[language] ?? stadium.city;
   }
 
   String _phraseMeaning(_Phrase phrase) {
@@ -83,7 +97,7 @@ class Fan2030HubScreen extends StatelessWidget {
   }
 
   Future<void> _openMap(BuildContext context, _FanStadium stadium) async {
-    final query = Uri.encodeComponent('${stadium.ar} ${stadium.cityAr} Morocco');
+    final query = Uri.encodeComponent('${stadium.name} ${stadium.city} Morocco');
     final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && context.mounted) {
@@ -156,7 +170,7 @@ class Fan2030HubScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        ..._stadiums.map((stadium) => Card(
+        ...stadiums.map((stadium) => Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -299,28 +313,6 @@ class Fan2030HubScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FanStadium {
-  const _FanStadium(
-    this.ar,
-    this.cityAr,
-    this.cityEn,
-    this.cityFr,
-    this.cityEs,
-    this.en,
-    this.fr,
-    this.es,
-  );
-
-  final String ar;
-  final String cityAr;
-  final String cityEn;
-  final String cityFr;
-  final String cityEs;
-  final String en;
-  final String fr;
-  final String es;
 }
 
 class _Phrase {
