@@ -24,23 +24,23 @@ class Fan2030HubScreen extends StatelessWidget {
   }
 
   static const List<_FanStadium> _stadiums = [
-    _FanStadium('ملعب ابن بطوطة', 'طنجة', 'Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'),
-    _FanStadium('مركب محمد الخامس', 'الدار البيضاء', 'Mohammed V Stadium', 'Complexe Mohammed V', 'Estadio Mohammed V'),
-    _FanStadium('ملعب الأمير مولاي عبد الله', 'الرباط', 'Prince Moulay Abdellah Stadium', 'Stade du Prince Moulay Abdellah', 'Estadio Príncipe Moulay Abdellah'),
-    _FanStadium('الملعب الكبير لمراكش', 'مراكش', 'Marrakech Grand Stadium', 'Grand Stade de Marrakech', 'Gran Estadio de Marrakech'),
-    _FanStadium('ملعب أدرار', 'أكادير', 'Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'),
-    _FanStadium('المركب الرياضي بفاس', 'فاس', 'Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'),
+    _FanStadium('ملعب ابن بطوطة', 'طنجة', 'Tangier', 'Tanger', 'Tánger', 'Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'),
+    _FanStadium('مركب محمد الخامس', 'الدار البيضاء', 'Casablanca', 'Casablanca', 'Casablanca', 'Mohammed V Stadium', 'Complexe Mohammed V', 'Estadio Mohammed V'),
+    _FanStadium('ملعب الأمير مولاي عبد الله', 'الرباط', 'Rabat', 'Rabat', 'Rabat', 'Prince Moulay Abdellah Stadium', 'Stade du Prince Moulay Abdellah', 'Estadio Príncipe Moulay Abdellah'),
+    _FanStadium('الملعب الكبير لمراكش', 'مراكش', 'Marrakech', 'Marrakech', 'Marrakech', 'Marrakech Grand Stadium', 'Grand Stade de Marrakech', 'Gran Estadio de Marrakech'),
+    _FanStadium('ملعب أدرار', 'أكادير', 'Agadir', 'Agadir', 'Agadir', 'Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'),
+    _FanStadium('المركب الرياضي بفاس', 'فاس', 'Fez', 'Fès', 'Fez', 'Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'),
   ];
 
   static const List<_Phrase> _phrases = [
-    _Phrase('السلام عليكم', 'Hello / Peace be upon you', 'Bonjour', 'Hola'),
-    _Phrase('شكراً بزاف', 'Thank you very much', 'Merci beaucoup', 'Muchas gracias'),
-    _Phrase('عافاك', 'Please / Excuse me', 'S’il vous plaît / Excusez-moi', 'Por favor / Disculpe'),
-    _Phrase('فين كاين الملعب؟', 'Where is the stadium?', 'Où se trouve le stade ?', '¿Dónde está el estadio?'),
-    _Phrase('فين كاينة محطة القطار؟', 'Where is the train station?', 'Où se trouve la gare ?', '¿Dónde está la estación de tren?'),
-    _Phrase('بغيت طاكسي', 'I need a taxi', 'Je voudrais un taxi', 'Necesito un taxi'),
-    _Phrase('شحال الثمن؟', 'How much does it cost?', 'Combien ça coûte ?', '¿Cuánto cuesta?'),
-    _Phrase('عاونوني من فضلكم', 'Please help me', 'Aidez-moi, s’il vous plaît', 'Ayúdenme, por favor'),
+    _Phrase('السلام عليكم', 'مرحباً', 'Hello / Peace be upon you', 'Bonjour', 'Hola'),
+    _Phrase('شكراً بزاف', 'شكراً جزيلاً', 'Thank you very much', 'Merci beaucoup', 'Muchas gracias'),
+    _Phrase('عافاك', 'من فضلك / عذراً', 'Please / Excuse me', 'S’il vous plaît / Excusez-moi', 'Por favor / Disculpe'),
+    _Phrase('فين كاين الملعب؟', 'أين يوجد الملعب؟', 'Where is the stadium?', 'Où se trouve le stade ?', '¿Dónde está el estadio?'),
+    _Phrase('فين كاينة محطة القطار؟', 'أين توجد محطة القطار؟', 'Where is the train station?', 'Où se trouve la gare ?', '¿Dónde está la estación de tren?'),
+    _Phrase('بغيت طاكسي', 'أحتاج إلى سيارة أجرة', 'I need a taxi', 'Je voudrais un taxi', 'Necesito un taxi'),
+    _Phrase('شحال الثمن؟', 'كم السعر؟', 'How much does it cost?', 'Combien ça coûte ?', '¿Cuánto cuesta?'),
+    _Phrase('عاونوني من فضلكم', 'ساعدوني من فضلكم', 'Please help me', 'Aidez-moi, s’il vous plaît', 'Ayúdenme, por favor'),
   ];
 
   String _stadiumName(_FanStadium stadium) {
@@ -56,6 +56,19 @@ class Fan2030HubScreen extends StatelessWidget {
     }
   }
 
+  String _cityName(_FanStadium stadium) {
+    switch (language) {
+      case 'en':
+        return stadium.cityEn;
+      case 'fr':
+        return stadium.cityFr;
+      case 'es':
+        return stadium.cityEs;
+      default:
+        return stadium.cityAr;
+    }
+  }
+
   String _phraseMeaning(_Phrase phrase) {
     switch (language) {
       case 'en':
@@ -65,7 +78,7 @@ class Fan2030HubScreen extends StatelessWidget {
       case 'es':
         return phrase.es;
       default:
-        return phrase.ar;
+        return phrase.arMeaning;
     }
   }
 
@@ -152,7 +165,7 @@ class Fan2030HubScreen extends StatelessWidget {
                   child: Icon(Icons.stadium_outlined, color: red),
                 ),
                 title: Text(_stadiumName(stadium), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(stadium.city),
+                subtitle: Text(_cityName(stadium)),
                 trailing: IconButton(
                   tooltip: _t('افتح الخريطة', 'Open map', 'Ouvrir la carte', 'Abrir mapa'),
                   icon: Icon(Icons.map_outlined, color: navy),
@@ -289,19 +302,32 @@ class Fan2030HubScreen extends StatelessWidget {
 }
 
 class _FanStadium {
-  const _FanStadium(this.ar, this.city, this.en, this.fr, this.es);
+  const _FanStadium(
+    this.ar,
+    this.cityAr,
+    this.cityEn,
+    this.cityFr,
+    this.cityEs,
+    this.en,
+    this.fr,
+    this.es,
+  );
 
   final String ar;
-  final String city;
+  final String cityAr;
+  final String cityEn;
+  final String cityFr;
+  final String cityEs;
   final String en;
   final String fr;
   final String es;
 }
 
 class _Phrase {
-  const _Phrase(this.darija, this.en, this.fr, this.es);
+  const _Phrase(this.darija, this.arMeaning, this.en, this.fr, this.es);
 
   final String darija;
+  final String arMeaning;
   final String en;
   final String fr;
   final String es;
