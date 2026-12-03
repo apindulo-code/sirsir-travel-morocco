@@ -96,7 +96,7 @@ class Fan2030HubScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _openMap(BuildContext context, _FanStadium stadium) async {
+  Future<void> _openMap(BuildContext context, Stadium stadium) async {
     final query = Uri.encodeComponent('${stadium.name} ${stadium.city} Morocco');
     final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
