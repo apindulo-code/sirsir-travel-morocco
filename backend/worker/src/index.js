@@ -1,5 +1,5 @@
 import { FirebaseAuthError, FirebaseServiceError, verifyFirebaseToken } from "./firebase-auth.js";
-import { generateGeminiReply, GeminiEmptyResponseError, GeminiProviderError, getGeminiModel } from "./gemini.js";
+import { ProviderEmptyResponseError, ProviderTimeoutError, ProviderUnavailableError, generateAssistantReply } from "./provider-router.js";
 
 const ALLOWED_LANGUAGES = new Set(["ar", "fr", "en", "es"]);
 const MAX_MESSAGE_CHARS = 2000;
@@ -54,7 +54,7 @@ async function readBoundedBody(request) {
 
 export function createWorker(deps = {}) {
   const verifyToken = deps.verifyFirebaseToken || verifyFirebaseToken;
-  const generateReply = deps.generateGeminiReply || generateGeminiReply;
+  const generateReply = deps.generateAssistantReply || generateAssistantReply;
 
   return {
     async fetch(request, env) {
@@ -73,8 +73,6 @@ export function createWorker(deps = {}) {
         return json({ error: "not_found" }, 404, headers);
       }
 
-      // Correlates the mobile response with a privacy-safe server log. Never log
-      // Authorization, Firebase UID, message text, IP address, or secret values.
       const requestId = crypto.randomUUID();
       const startedAt = Date.now();
       let stage = "request_received";
@@ -92,8 +90,6 @@ export function createWorker(deps = {}) {
           ...safeRequestDetails,
           ...(failureDetails || {}),
         };
-        // A single structured record per chat request; values are deliberately
-        // limited to non-sensitive metadata and allow-listed provider diagnostics.
         if (status >= 500) console.error("SirSir request diagnostics", diagnostic);
         else console.info("SirSir request diagnostics", diagnostic);
         return json(
@@ -125,7 +121,7 @@ export function createWorker(deps = {}) {
 
       stage = "firebase_token";
       const authorization = request.headers.get("authorization") || "";
-      const match = /^Bearer ([^\s]+)$/.exec(authorization);
+      const match = /^Bearer ([^\\s]+)$/.exec(authorization);
       if (!match) {
         logFailure("firebase_bearer_token_missing_or_malformed");
         return respond({ error: "unauthorized" }, 401);
@@ -184,37 +180,30 @@ export function createWorker(deps = {}) {
         return respond({ error: "invalid_request" }, 400);
       }
 
-      stage = "gemini";
-      safeRequestDetails.model = getGeminiModel(env);
+      stage = "ai_router";
       try {
-        const reply = await generateReply({ message, language, uid: identity.uid, env });
+        const reply = await generateReply({ message, language, env });
         if (typeof reply !== "string" || !reply.trim()) {
-          logFailure("gemini_empty_response");
+          logFailure("provider_empty_response");
           return respond({ error: "upstream_invalid_response" }, 502);
         }
         return respond({ reply: reply.trim() }, 200);
       } catch (error) {
-        if (error instanceof GeminiEmptyResponseError) {
-          logFailure("gemini_empty_response");
-          return respond({ error: "upstream_invalid_response" }, 502);
+        if (error instanceof ProviderUnavailableError) {
+          logFailure("provider_not_configured");
+          return respond({ error: "assistant_unavailable" }, 503);
         }
-        if (error?.name === "AbortError" || error?.name === "TimeoutError") {
-          logFailure("gemini_timeout", {
-            timeoutMs: Math.min(Math.max(Number(env.GEMINI_TIMEOUT_MS) || 30000, 1000), 55000),
-          });
+        if (error instanceof ProviderTimeoutError ||
+            error?.name === "AbortError" || error?.name === "TimeoutError") {
+          logFailure("provider_timeout");
           return respond({ error: "upstream_timeout" }, 504);
         }
-        if (error instanceof GeminiProviderError) {
-          logFailure("gemini_provider_rejected_request", {
-            providerHttpStatus: error.httpStatus,
-            providerStatus: error.providerStatus,
-            providerCode: error.providerCode,
-          });
-          return respond({ error: "upstream_unavailable" }, 502);
+        if (error instanceof ProviderEmptyResponseError) {
+          logFailure("provider_empty_response");
+          return respond({ error: "upstream_invalid_response" }, 502);
         }
-        logFailure("gemini_network_or_internal_error", {
+        logFailure("provider_request_failed", {
           errorType: typeof error?.name === "string" ? error.name : "Error",
-          // Do not log error.message: upstream libraries may include URLs or secrets.
         });
         return respond({ error: "upstream_unavailable" }, 502);
       }
