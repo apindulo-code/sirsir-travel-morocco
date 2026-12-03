@@ -62,18 +62,8 @@ class AiTripPlannerService {
       );
     }
 
-    // One client-side deadline covers token acquisition and the HTTP request.
-    // Worker reserves its first 24 seconds for Firebase + Gemini and returns
-    // before this 30-second client deadline.
-    final requestClock = Stopwatch()..start();
-    Duration remainingTimeout() {
-      final remaining = timeout - requestClock.elapsed;
-      if (remaining <= Duration.zero) {
-        throw TimeoutException('AI request budget exhausted');
-      }
-      return remaining;
-    }
-
+    // Worker enforces a 24-second server budget; this 30-second HTTP
+    // timeout leaves six seconds for the response to reach the mobile client.
     final tokenProvider = _tokenProvider;
     if (tokenProvider == null) {
       throw AiTripPlannerException(
@@ -83,11 +73,7 @@ class AiTripPlannerService {
 
     String? token;
     try {
-      token = await tokenProvider().timeout(remainingTimeout());
-    } on TimeoutException {
-      throw AiTripPlannerException(
-        _localizedMessage(language, 'انتهت مهلة تجهيز تسجيل الدخول. حاول مجدداً.', "Sign-in preparation timed out. Please retry.", "La préparation de la connexion a expiré. Réessayez.", "Se agotó el tiempo de preparación del inicio de sesión. Inténtalo de nuevo."),
-      );
+      token = await tokenProvider();
     } catch (_) {
       throw AiTripPlannerException(
         _localizedMessage(language, 'تعذر التحقق من الحساب. أعد تسجيل الدخول ثم حاول مجدداً.', "Could not verify your account. Sign in again and retry.", "Impossible de vérifier votre compte. Reconnectez-vous puis réessayez.", "No se pudo verificar tu cuenta. Vuelve a iniciar sesión e inténtalo de nuevo."),
@@ -113,7 +99,7 @@ class AiTripPlannerService {
               'language': language,
             }),
           )
-          .timeout(remainingTimeout());
+          .timeout(timeout);
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         // Parse only the Worker allow-list. Never expose raw provider bodies.
