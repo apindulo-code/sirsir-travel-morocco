@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'route_planner_screen.dart';
+
+/// Local-first information hub for visitors and football supporters.
+/// It deliberately has no AI, API key, Remote Config, or backend dependency.
+class Fan2030HubScreen extends StatelessWidget {
+  const Fan2030HubScreen({super.key, this.language = 'ar'});
+
+  final String language;
+
+  String _t(String ar, String en, String fr, String es) {
+    switch (language) {
+      case 'en':
+        return en;
+      case 'fr':
+        return fr;
+      case 'es':
+        return es;
+      default:
+        return ar;
+    }
+  }
+
+  static const List<_FanStadium> _stadiums = [
+    _FanStadium('ملعب ابن بطوطة', 'طنجة', 'Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'),
+    _FanStadium('مركب محمد الخامس', 'الدار البيضاء', 'Mohammed V Stadium', 'Complexe Mohammed V', 'Estadio Mohammed V'),
+    _FanStadium('ملعب الأمير مولاي عبد الله', 'الرباط', 'Prince Moulay Abdellah Stadium', 'Stade du Prince Moulay Abdellah', 'Estadio Príncipe Moulay Abdellah'),
+    _FanStadium('الملعب الكبير لمراكش', 'مراكش', 'Marrakech Grand Stadium', 'Grand Stade de Marrakech', 'Gran Estadio de Marrakech'),
+    _FanStadium('ملعب أدرار', 'أكادير', 'Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'),
+    _FanStadium('المركب الرياضي بفاس', 'فاس', 'Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'),
+  ];
+
+  static const List<_Phrase> _phrases = [
+    _Phrase('السلام عليكم', 'Hello / Peace be upon you', 'Bonjour', 'Hola'),
+    _Phrase('شكراً بزاف', 'Thank you very much', 'Merci beaucoup', 'Muchas gracias'),
+    _Phrase('عافاك', 'Please / Excuse me', 'S’il vous plaît / Excusez-moi', 'Por favor / Disculpe'),
+    _Phrase('فين كاين الملعب؟', 'Where is the stadium?', 'Où se trouve le stade ?', '¿Dónde está el estadio?'),
+    _Phrase('فين كاينة محطة القطار؟', 'Where is the train station?', 'Où se trouve la gare ?', '¿Dónde está la estación de tren?'),
+    _Phrase('بغيت طاكسي', 'I need a taxi', 'Je voudrais un taxi', 'Necesito un taxi'),
+    _Phrase('شحال الثمن؟', 'How much does it cost?', 'Combien ça coûte ?', '¿Cuánto cuesta?'),
+    _Phrase('عاونوني من فضلكم', 'Please help me', 'Aidez-moi, s’il vous plaît', 'Ayúdenme, por favor'),
+  ];
+
+  String _stadiumName(_FanStadium stadium) {
+    switch (language) {
+      case 'en':
+        return stadium.en;
+      case 'fr':
+        return stadium.fr;
+      case 'es':
+        return stadium.es;
+      default:
+        return stadium.ar;
+    }
+  }
+
+  String _phraseMeaning(_Phrase phrase) {
+    switch (language) {
+      case 'en':
+        return phrase.en;
+      case 'fr':
+        return phrase.fr;
+      case 'es':
+        return phrase.es;
+      default:
+        return phrase.ar;
+    }
+  }
+
+  Future<void> _openMap(BuildContext context, _FanStadium stadium) async {
+    final query = Uri.encodeComponent('${stadium.ar} ${stadium.city} Morocco');
+    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_t(
+            'تعذر فتح الخريطة. تحقق من اتصال الإنترنت.',
+            'Could not open the map. Check your internet connection.',
+            'Impossible d’ouvrir la carte. Vérifiez votre connexion.',
+            'No se pudo abrir el mapa. Comprueba tu conexión.',
+          )),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navy = const Color(0xFF14243A);
+    final red = const Color(0xFFC6283D);
+
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_t('مركز المشجعين والزوار 2030', 'Fan & Visitor Hub 2030', 'Espace supporters et visiteurs 2030', 'Centro de aficionados y visitantes 2030')),
+          bottom: TabBar(
+            isScrollable: true,
+            tabs: [
+              Tab(icon: const Icon(Icons.stadium_outlined), text: _t('الملاعب', 'Stadiums', 'Stades', 'Estadios')),
+              Tab(icon: const Icon(Icons.translate), text: _t('عبارات مفيدة', 'Useful phrases', 'Expressions utiles', 'Frases útiles')),
+              Tab(icon: const Icon(Icons.directions_transit), text: _t('التنقل', 'Getting around', 'Se déplacer', 'Cómo desplazarse')),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildStadiums(context, navy, red),
+            _buildPhrasebook(navy, red),
+            _buildTravelTools(context, navy, red),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStadiums(BuildContext context, Color navy, Color red) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _hero(
+          navy,
+          red,
+          Icons.sports_soccer,
+          _t('المغرب يرحّب بك', 'Welcome to Morocco', 'Bienvenue au Maroc', 'Marruecos te da la bienvenida'),
+          _t(
+            'دليل عملي للمشجع والزائر: اكتشف المدن والملاعب وخطط تنقلك بسهولة.',
+            'A practical guide for supporters and visitors: explore cities, stadiums and travel options.',
+            'Un guide pratique pour les supporters et visiteurs : découvrez les villes, les stades et les moyens de transport.',
+            'Una guía práctica para aficionados y visitantes: descubre ciudades, estadios y opciones de transporte.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        _notice(
+          _t(
+            'ملاحظة مهمة: هذه معلومات تعريفية وليست إعلاناً عن الملاعب المستضيفة النهائية أو جدول المباريات أو توفر التذاكر. تحقق دائماً من المصادر الرسمية قبل السفر.',
+            'Important: this is general information, not confirmation of final host venues, match schedules or ticket availability. Check official sources before travelling.',
+            'Important : ces informations sont indicatives et ne confirment ni les stades hôtes définitifs, ni le calendrier des matchs, ni la disponibilité des billets. Vérifiez les sources officielles avant votre voyage.',
+            'Importante: esta información es orientativa y no confirma sedes definitivas, calendarios ni disponibilidad de entradas. Consulta las fuentes oficiales antes de viajar.',
+          ),
+        ),
+        const SizedBox(height: 8),
+        ..._stadiums.map((stadium) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFFFFE8EC),
+                  child: Icon(Icons.stadium_outlined, color: red),
+                ),
+                title: Text(_stadiumName(stadium), style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(stadium.city),
+                trailing: IconButton(
+                  tooltip: _t('افتح الخريطة', 'Open map', 'Ouvrir la carte', 'Abrir mapa'),
+                  icon: Icon(Icons.map_outlined, color: navy),
+                  onPressed: () => _openMap(context, stadium),
+                ),
+              ),
+            )),
+      ],
+    );
+  }
+
+  Widget _buildPhrasebook(Color navy, Color red) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _hero(
+          navy,
+          red,
+          Icons.record_voice_over_outlined,
+          _t('تواصل بسهولة', 'Make yourself understood', 'Faites-vous comprendre', 'Hazte entender'),
+          _t(
+            'عبارات دارجة مغربية أساسية مع معناها بلغتك. تعمل هذه القائمة دون اتصال بالإنترنت.',
+            'Essential Moroccan Darija phrases with their meaning in your language. This phrasebook works offline.',
+            'Des expressions essentielles en darija marocaine avec leur traduction. Ce guide fonctionne hors ligne.',
+            'Expresiones esenciales en darija marroquí con su significado. Esta guía funciona sin conexión.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        ..._phrases.map((phrase) => Card(
+              margin: const EdgeInsets.only(bottom: 9),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(phrase.darija, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: navy)),
+                    const SizedBox(height: 5),
+                    Text(_phraseMeaning(phrase), style: TextStyle(color: Colors.grey.shade800)),
+                  ],
+                ),
+              ),
+            )),
+        const SizedBox(height: 4),
+        Text(
+          _t('العبارات إرشادية وقد تختلف طريقة التعبير حسب المنطقة والسياق.', 'Phrases are approximate; wording can vary by region and context.', 'Les expressions sont indicatives et peuvent varier selon la région et le contexte.', 'Las expresiones son orientativas y pueden variar según la región y el contexto.'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTravelTools(BuildContext context, Color navy, Color red) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _hero(
+          navy,
+          red,
+          Icons.route_outlined,
+          _t('تنقّل بثقة', 'Travel with confidence', 'Voyagez en toute confiance', 'Viaja con confianza'),
+          _t(
+            'خطط للمسار بين المدن واستعن بالمصادر الرسمية لتأكيد المواعيد والأسعار.',
+            'Plan routes between cities and use official providers to confirm schedules and prices.',
+            'Planifiez vos trajets entre les villes et consultez les opérateurs officiels pour confirmer horaires et tarifs.',
+            'Planifica rutas entre ciudades y consulta a los operadores oficiales para confirmar horarios y precios.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: CircleAvatar(backgroundColor: const Color(0xFFFFE8EC), child: Icon(Icons.alt_route, color: red)),
+            title: Text(_t('مخطط الطريق بين المدن', 'Intercity route planner', 'Planificateur interurbain', 'Planificador entre ciudades')),
+            subtitle: Text(_t('اعرض مساراً إرشادياً بين المدن المغربية.', 'View an indicative route between Moroccan cities.', 'Consultez un itinéraire indicatif entre les villes marocaines.', 'Consulta una ruta orientativa entre ciudades marroquíes.')),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RoutePlannerScreen(language: language))),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _notice(
+          _t(
+            'قبل الانطلاق: تحقق من مواعيد القطارات والحافلات لدى ONCF وCTM، ومن حالة الطرق والتنبيهات المحلية. لا يعرض هذا المركز حجوزات مؤكدة أو تذاكر للبيع.',
+            'Before departure: confirm train and bus times with ONCF and CTM, and check road conditions and local alerts. This hub does not sell tickets or provide confirmed bookings.',
+            'Avant le départ : vérifiez les horaires des trains et des bus auprès de l’ONCF et de CTM, ainsi que l’état des routes et les alertes locales. Cet espace ne vend pas de billets et ne confirme aucune réservation.',
+            'Antes de salir: confirma los horarios de trenes y autobuses con ONCF y CTM, y consulta el estado de las carreteras y las alertas locales. Este centro no vende billetes ni confirma reservas.',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hero(Color navy, Color red, IconData icon, String title, String subtitle) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [navy, const Color(0xFF344D70), red.withValues(alpha: 0.88)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: Colors.white, size: 34),
+          const SizedBox(height: 14),
+          Text(title, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(subtitle, style: const TextStyle(color: Colors.white, height: 1.45)),
+        ],
+      ),
+    );
+  }
+
+  Widget _notice(String text) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF5E8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFEAD7B7)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, color: Color(0xFF8A5A16)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
+        ],
+      ),
+    );
+  }
+}
+
+class _FanStadium {
+  const _FanStadium(this.ar, this.city, this.en, this.fr, this.es);
+
+  final String ar;
+  final String city;
+  final String en;
+  final String fr;
+  final String es;
+}
+
+class _Phrase {
+  const _Phrase(this.darija, this.en, this.fr, this.es);
+
+  final String darija;
+  final String en;
+  final String fr;
+  final String es;
+}
