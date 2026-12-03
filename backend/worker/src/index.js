@@ -4,6 +4,7 @@ import { generateGeminiReply, GeminiEmptyResponseError, GeminiProviderError, get
 const ALLOWED_LANGUAGES = new Set(["ar", "fr", "en", "es"]);
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_BODY_BYTES = 8192;
+const REQUEST_BUDGET_MS = 24000;
 
 function json(data, status, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -77,6 +78,7 @@ export function createWorker(deps = {}) {
       // Authorization, Firebase UID, message text, IP address, or secret values.
       const requestId = crypto.randomUUID();
       const startedAt = Date.now();
+      const deadlineAt = startedAt + REQUEST_BUDGET_MS;
       let stage = "request_received";
       let failureDetails = null;
       let safeRequestDetails = {};
@@ -133,7 +135,7 @@ export function createWorker(deps = {}) {
 
       let identity;
       try {
-        identity = await verifyToken(match[1], env);
+        identity = await verifyToken(match[1], env, { deadlineAt });
       } catch (error) {
         if (error instanceof FirebaseAuthError) {
           logFailure("firebase_token_rejected");
@@ -187,7 +189,7 @@ export function createWorker(deps = {}) {
       stage = "gemini";
       safeRequestDetails.model = getGeminiModel(env);
       try {
-        const reply = await generateReply({ message, language, uid: identity.uid, env });
+        const reply = await generateReply({ message, language, uid: identity.uid, env, deadlineAt });
         if (typeof reply !== "string" || !reply.trim()) {
           logFailure("gemini_empty_response");
           return respond({ error: "upstream_invalid_response" }, 502);
@@ -200,7 +202,7 @@ export function createWorker(deps = {}) {
         }
         if (error?.name === "AbortError" || error?.name === "TimeoutError") {
           logFailure("gemini_timeout", {
-            timeoutMs: Math.min(Math.max(Number(env.GEMINI_TIMEOUT_MS) || 30000, 1000), 55000),
+            timeoutMs: Math.min(Math.max(Number(env.GEMINI_TIMEOUT_MS) || 15000, 1000), 17000),
           });
           return respond({ error: "upstream_timeout" }, 504);
         }
