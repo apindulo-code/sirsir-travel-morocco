@@ -230,7 +230,7 @@ test("Workers AI adapter uses only the fixed allowlisted model and normalized re
   });
   assert.equal(reply, "Take the train.");
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].model, "@cf/meta/llama-3.1-8b-instruct");
+  assert.equal(calls[0].model, "@cf/google/gemma-4-26b-a4b-it");
   assert.equal(calls[0].input.messages[1].content, "How do I get to Tangier?");
 });
 
