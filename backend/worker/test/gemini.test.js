@@ -221,7 +221,7 @@ test("Gemini honors a valid Retry-After value when it fits the remaining deadlin
       if (attempts === 1) {
         return new Response("retry later", {
           status: 503,
-          headers: { "retry-after": "0.35" },
+          headers: { "retry-after": "1" },
         });
       }
       return new Response(JSON.stringify({
@@ -231,7 +231,7 @@ test("Gemini honors a valid Retry-After value when it fits the remaining deadlin
   });
   assert.equal(attempts, 2);
   assert.equal(reply, "Retried after Retry-After.");
-  assert.ok(Date.now() - startedAt >= 300);
+  assert.ok(Date.now() - startedAt >= 900);
 });
 
 test("Gemini does not wait beyond its retry cap for an excessive Retry-After value", async () => {
