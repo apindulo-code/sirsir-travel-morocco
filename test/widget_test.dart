@@ -32,6 +32,11 @@ void main() {
 
     await tester.tap(find.text('عبارات مفيدة'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('فين كاين الملعب؟'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('فين كاين الملعب؟'), findsOneWidget);
 
     await tester.tap(find.text('التنقل'));
@@ -44,6 +49,11 @@ void main() {
     expect(find.text('Fan & Visitor Hub 2030'), findsOneWidget);
     await tester.tap(find.text('Useful phrases'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Where is the stadium?'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Where is the stadium?'), findsOneWidget);
 
     await tester.pumpWidget(
@@ -52,6 +62,11 @@ void main() {
     expect(find.text('Espace supporters et visiteurs 2030'), findsOneWidget);
     await tester.tap(find.text('Expressions utiles'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Où se trouve le stade ?'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Où se trouve le stade ?'), findsOneWidget);
 
     await tester.pumpWidget(
@@ -60,6 +75,11 @@ void main() {
     expect(find.text('Centro de aficionados y visitantes 2030'), findsOneWidget);
     await tester.tap(find.text('Frases útiles'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('¿Dónde está el estadio?'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('¿Dónde está el estadio?'), findsOneWidget);
   });
 }
