@@ -5,11 +5,51 @@ import 'package:sirsir_travel_morocco/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Android launches SirSir and renders the home screen', (tester) async {
-    await app.main();
-    await tester.pump(const Duration(milliseconds: 800));
-    await tester.pump();
-    expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
-    expect(find.text('ابحث عن رحلتك'), findsOneWidget);
-  });
+  testWidgets(
+    'SirSir home, visitor discovery and 2030 fan hub work as one journey',
+    (tester) async {
+      await app.main();
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump();
+
+      expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
+      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      expect(find.text('مركز المشجعين 2030'), findsOneWidget);
+
+      // Open the 2030 hub from the real SirSir home screen.
+      await tester.tap(find.text('مركز المشجعين 2030'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
+      expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+
+      // Verify the offline Darija phrasebook tab.
+      await tester.tap(find.text('عبارات مفيدة'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('فين كاين الملعب؟'), findsOneWidget);
+
+      // Verify the travel-tools tab and open the existing route planner.
+      await tester.tap(find.text('التنقل'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
+
+      await tester.tap(find.text('مخطط الطريق بين المدن'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(find.text('مخطط الطريق داخل المغرب'), findsOneWidget);
+
+      // Return to the hub and then the home screen without making a network call.
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+    },
+  );
 }
