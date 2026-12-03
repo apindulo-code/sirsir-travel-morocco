@@ -190,7 +190,7 @@ test("Gemini retries a transient network TypeError but not an abort/timeout", as
   assert.equal(timeoutAttempts, 1);
 });
 
-test("Gemini does not start a third attempt when the deadline expires during the second backoff", async () => {
+test("Gemini does not start a third attempt when the second backoff exceeds the remaining deadline", async () => {
   let attempts = 0;
   await assert.rejects(
     generateGeminiReply({
