@@ -47,13 +47,7 @@ function parseRetryAfterMs(value, now = Date.now()) {
 function sleepWithinDeadline(delayMs, deadlineAt) {
   const remainingMs = deadlineAt - Date.now() - RESPONSE_RESERVE_MS;
   if (delayMs >= remainingMs) throw timeoutError();
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, delayMs);
-    const deadlineTimer = setTimeout(() => {
-      clearTimeout(timer);
-      reject(timeoutError());
-    }, Math.max(0, remainingMs));
-  });
+  return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
 function providerErrorFromResponse(response) {
@@ -164,9 +158,10 @@ export async function generateGeminiReply({
       ? exponentialBackoffMs
       : Math.max(exponentialBackoffMs, retryAfterMs);
 
-    if (delayMs > MAX_RETRY_AFTER_MS || delayMs >= remainingForRetry) {
+    if (delayMs > MAX_RETRY_AFTER_MS) {
       throw await providerErrorFromResponse(lastProviderResponse);
     }
+    if (delayMs >= remainingForRetry) throw timeoutError();
     await sleepWithinDeadline(delayMs, ownDeadline);
   }
 
