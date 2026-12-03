@@ -16,6 +16,13 @@ void main() {
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
       expect(find.text('مركز المشجعين 2030'), findsOneWidget);
 
+      // The services section is below the travel dashboard on the home page.
+      await tester.scrollUntilVisible(
+        find.text('مركز المشجعين 2030'),
+        420,
+        scrollable: find.byType(Scrollable).first,
+      );
+
       // Open the 2030 hub from the real SirSir home screen.
       await tester.tap(find.text('مركز المشجعين 2030'));
       await tester.pump();
