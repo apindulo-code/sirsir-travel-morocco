@@ -42,7 +42,7 @@ function systemPrompt(language) {
  * non-production preview. No API key or paid-provider fallback is supported.
  */
 export async function generateAssistantReply({ message, language, env }) {
-  if (!env?.AI || typeof env.AI.run !== "function") {
+  if (env?.AI_ENABLED !== "true" || !env?.AI || typeof env.AI.run !== "function") {
     throw new ProviderUnavailableError();
   }
 
@@ -61,7 +61,7 @@ export async function generateAssistantReply({ message, language, env }) {
           { role: "system", content: systemPrompt(language) },
           { role: "user", content: message },
         ],
-        max_tokens: 1200,
+        max_completion_tokens: 1200,
       }),
       timeout,
     ]);
