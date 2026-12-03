@@ -54,7 +54,8 @@ async function readBoundedBody(request) {
 }
 
 export function createWorker(deps = {}) {
-  const verifyToken = deps.verifyFirebaseToken || verifyFirebaseToken;
+  const verifyToken = deps.verifyFirebaseToken ||
+    ((token, env, options) => verifyFirebaseToken(token, env, fetch, undefined, options));
   const generateReply = deps.generateGeminiReply || generateGeminiReply;
 
   return {
