@@ -1,7 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../lib/main.dart';
-import '../lib/screens/fan_2030_hub_screen.dart';
+import 'package:sirsir_travel_morocco/main.dart';
+import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
 
 void main() {
   test('Arabic is the default application language', () {
@@ -23,11 +24,6 @@ void main() {
 
 
   testWidgets('the unified 2030 fan hub works across all four app languages and tabs', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1080, 1920));
-    await tester.view.setDevicePixelRatio(1);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       const MaterialApp(home: Fan2030HubScreen(language: 'ar')),
     );
