@@ -1,3 +1,4 @@
+// Selected from Cloudflare's current Workers AI catalog; re-check model and quotas before activation.
 const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const PROVIDER_TIMEOUT_MS = 5000;
 const MAX_REPLY_CHARS = 6000;
