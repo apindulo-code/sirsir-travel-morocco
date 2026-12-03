@@ -222,6 +222,7 @@ test("Workers AI adapter uses only the fixed allowlisted model and normalized re
     message: "How do I get to Tangier?",
     language: "en",
     env: {
+      AI_ENABLED: "true",
       AI: { run: async (model, input) => {
         calls.push({ model, input });
         return { response: "Take the train." };
@@ -237,6 +238,7 @@ test("Workers AI adapter uses only the fixed allowlisted model and normalized re
 test("Workers AI adapter rejects unapproved model overrides", async () => {
   await assert.rejects(
     generateAssistantReply({ message: "Hello", language: "en", env: {
+      AI_ENABLED: "true",
       AI: { run: async () => ({ response: "no" }) },
       AI_MODEL: "@cf/other/model",
     } }),
@@ -247,6 +249,7 @@ test("Workers AI adapter rejects unapproved model overrides", async () => {
 test("Workers AI adapter maps empty replies to a safe typed error", async () => {
   await assert.rejects(
     generateAssistantReply({ message: "Hello", language: "en", env: {
+      AI_ENABLED: "true",
       AI: { run: async () => ({ response: " " }) },
     } }),
     (error) => error instanceof ProviderEmptyResponseError,
@@ -256,6 +259,7 @@ test("Workers AI adapter maps empty replies to a safe typed error", async () => 
 test("Workers AI adapter enforces provider timeout", async () => {
   await assert.rejects(
     generateAssistantReply({ message: "Hello", language: "en", env: {
+      AI_ENABLED: "true",
       AI: { run: async () => new Promise(() => {}) },
     } }),
     (error) => error instanceof ProviderTimeoutError,
