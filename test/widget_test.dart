@@ -35,7 +35,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('فين كاين الملعب؟'),
       250,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text('فين كاين الملعب؟'), findsOneWidget);
 
@@ -52,7 +55,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Where is the stadium?'),
       250,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text('Where is the stadium?'), findsOneWidget);
 
@@ -65,7 +71,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Où se trouve le stade ?'),
       250,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text('Où se trouve le stade ?'), findsOneWidget);
 
@@ -78,7 +87,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('¿Dónde está el estadio?'),
       250,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text('¿Dónde está el estadio?'), findsOneWidget);
   });
