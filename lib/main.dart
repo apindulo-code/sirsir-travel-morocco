@@ -8,6 +8,7 @@ import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/route_planner_screen.dart';
 import 'screens/hajj_umrah_screen.dart';
+import 'screens/fan_2030_hub_screen.dart';
 import 'services/firestore_service.dart';
 import 'services/favorites_service.dart';
 import 'services/background_service.dart';
@@ -62,6 +63,8 @@ const Map<String, List<String>> appTranslations = {
   'اختر مدينتين مختلفتين': ['Choose two different cities', 'Choisissez deux villes différentes', 'Elige dos ciudades diferentes'],
   'خدمات سير سير': ['SirSir services', 'Services SirSir', 'Servicios SirSir'],
   'تذاكرك': ['Your tickets', 'Vos billets', 'Tus billetes'],
+  'مركز المشجعين 2030': ['Fan & Visitor Hub 2030', 'Espace supporters et visiteurs 2030', 'Centro de aficionados y visitantes 2030'],
+  'دليل الملاعب والعبارات وخدمات التنقل': ['Stadium guide, useful phrases and travel tools', 'Guide des stades, expressions utiles et outils de transport', 'Guía de estadios, frases útiles y herramientas de transporte'],
   'رادار الملاعب': ['Stadium guide', 'Guide des stades', 'Guía de estadios'],
   'ملاعب المغرب': ['Moroccan stadiums', 'Stades du Maroc', 'Estadios de Marruecos'],
   'اكتشف المغرب': ['Discover Morocco', 'Découvrir le Maroc', 'Descubre Marruecos'],
@@ -623,6 +626,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: 12),
+            _serviceCard(
+              icon: Icons.public,
+              title: tr('مركز المشجعين 2030'),
+              subtitle: tr('دليل الملاعب والعبارات وخدمات التنقل'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                ),
+              ),
             ),
             SizedBox(height: 12),
             _serviceCard(
