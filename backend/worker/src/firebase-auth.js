@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const FIREBASE_JWKS = createRemoteJWKSet(new URL(
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
-));
+), { timeoutDuration: 3000 });
 
 const INVALID_TOKEN_CODES = new Set([
   "INVALID_ID_TOKEN",
@@ -40,7 +40,13 @@ export function assertFirebaseAccountActive(user, payload) {
   }
 }
 
-export async function verifyFirebaseToken(token, env, fetchImpl = fetch, verifyJwt = jwtVerify) {
+export async function verifyFirebaseToken(
+  token,
+  env,
+  fetchImpl = fetch,
+  verifyJwt = jwtVerify,
+  { deadlineAt = Date.now() + 24000 } = {},
+) {
   if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_WEB_API_KEY) {
     throw new FirebaseServiceError("Firebase Worker configuration is incomplete");
   }
@@ -66,21 +72,30 @@ export async function verifyFirebaseToken(token, env, fetchImpl = fetch, verifyJ
     throw new FirebaseAuthError("Invalid Firebase token claims");
   }
 
-  return lookupFirebaseAccount(token, env, fetchImpl, payload);
+  return lookupFirebaseAccount(token, env, fetchImpl, payload, { deadlineAt });
 }
 
-export async function lookupFirebaseAccount(token, env, fetchImpl, payload) {
+export async function lookupFirebaseAccount(
+  token,
+  env,
+  fetchImpl,
+  payload,
+  { deadlineAt = Date.now() + 24000 } = {},
+) {
   const lookupUrl = new URL(
     "https://identitytoolkit.googleapis.com/v1/accounts:lookup",
   );
   lookupUrl.searchParams.set("key", env.FIREBASE_WEB_API_KEY);
 
   const configuredTimeout = Number(env.FIREBASE_LOOKUP_TIMEOUT_MS);
-  const timeoutMs = Math.min(
-    Math.max(Number.isFinite(configuredTimeout) && configuredTimeout > 0
-      ? configuredTimeout : 8000, 1000),
-    15000,
-  );
+  const configuredLimit = Number.isFinite(configuredTimeout) && configuredTimeout > 0
+    ? configuredTimeout : 4000;
+  const remainingMs = deadlineAt - Date.now();
+  const timeoutMs = Math.min(Math.max(configuredLimit, 1000), 5000, remainingMs);
+  if (timeoutMs < 1) {
+    throw new FirebaseServiceError("Firebase account lookup timed out");
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
