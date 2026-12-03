@@ -102,8 +102,8 @@ class Fan2030HubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navy = const Color(0xFF14243A);
-    final red = const Color(0xFFC6283D);
+    const navy = Color(0xFF14243A);
+    const red = Color(0xFFC6283D);
 
     return DefaultTabController(
       length: 3,
