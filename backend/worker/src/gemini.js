@@ -36,7 +36,7 @@ function timeoutError() {
 function parseRetryAfterMs(value, now = Date.now()) {
   if (typeof value !== "string" || !value.trim()) return null;
   const trimmed = value.trim();
-  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+  if (/^\d+$/.test(trimmed)) {
     const seconds = Number(trimmed);
     return Number.isFinite(seconds) ? Math.max(0, Math.ceil(seconds * 1000)) : null;
   }
