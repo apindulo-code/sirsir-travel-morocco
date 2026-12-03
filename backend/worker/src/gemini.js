@@ -24,7 +24,7 @@ export class GeminiProviderError extends Error {
 
 export class GeminiEmptyResponseError extends Error {
   constructor() {
-    super("Gemini returned an empty response");
+    super("Gemini returned an empty or invalid response");
     this.name = "GeminiEmptyResponseError";
   }
 }
@@ -36,7 +36,7 @@ function timeoutError() {
 function parseRetryAfterMs(value, now = Date.now()) {
   if (typeof value !== "string" || !value.trim()) return null;
   const trimmed = value.trim();
-  if (/^\d+$/.test(trimmed)) {
+  if (/^\\d+$/.test(trimmed)) {
     const seconds = Number(trimmed);
     return Number.isFinite(seconds) ? Math.max(0, Math.ceil(seconds * 1000)) : null;
   }
@@ -50,14 +50,18 @@ function sleepWithinDeadline(delayMs, deadlineAt) {
   return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
-function providerErrorFromResponse(response) {
-  return response.json().catch(() => null).then((body) => {
-    const providerError = body?.error || null;
-    return new GeminiProviderError({
-      httpStatus: response.status,
-      providerStatus: providerError?.status,
-      providerCode: providerError?.code,
-    });
+async function providerErrorFromResponse(response) {
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Non-JSON provider bodies remain opaque.
+  }
+  const providerError = body?.error || null;
+  return new GeminiProviderError({
+    httpStatus: response.status,
+    providerStatus: providerError?.status,
+    providerCode: providerError?.code,
   });
 }
 
@@ -91,7 +95,6 @@ export async function generateGeminiReply({
     generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
   });
 
-  let lastProviderResponse = null;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const remainingMs = ownDeadline - Date.now() - RESPONSE_RESERVE_MS;
     if (remainingMs <= 0) throw timeoutError();
@@ -100,7 +103,7 @@ export async function generateGeminiReply({
     const attemptTimeoutMs = Math.min(MAX_ATTEMPT_TIMEOUT_MS, remainingMs);
     const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
     let response;
-    let networkError = null;
+
     try {
       response = await fetchImpl(endpoint, {
         method: "POST",
@@ -112,6 +115,7 @@ export async function generateGeminiReply({
         body: requestBody,
       });
     } catch (error) {
+      clearTimeout(timer);
       if (controller.signal.aborted || error?.name === "AbortError" ||
           error?.name === "TimeoutError") {
         throw timeoutError();
@@ -119,19 +123,21 @@ export async function generateGeminiReply({
       if (!(error instanceof TypeError) || attempt === MAX_ATTEMPTS - 1) {
         throw new Error("Gemini network request failed");
       }
-      networkError = error;
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (networkError) {
-      const delayMs = 250 * (2 ** attempt);
-      await sleepWithinDeadline(delayMs, ownDeadline);
+      await sleepWithinDeadline(250 * (2 ** attempt), ownDeadline);
       continue;
     }
 
     if (response.ok) {
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        clearTimeout(timer);
+        if (controller.signal.aborted) throw timeoutError();
+        throw new GeminiEmptyResponseError();
+      }
+      clearTimeout(timer);
+      if (controller.signal.aborted) throw timeoutError();
       const reply = data?.candidates?.[0]?.content?.parts
         ?.map((part) => typeof part.text === "string" ? part.text : "")
         .join("")
@@ -140,31 +146,24 @@ export async function generateGeminiReply({
       return reply;
     }
 
-    if (!RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === MAX_ATTEMPTS - 1) {
-      throw await providerErrorFromResponse(response);
-    }
+    const retryable = RETRYABLE_HTTP_STATUSES.has(response.status) &&
+      attempt < MAX_ATTEMPTS - 1;
+    const providerError = await providerErrorFromResponse(response);
+    clearTimeout(timer);
+    if (controller.signal.aborted) throw timeoutError();
+    if (!retryable) throw providerError;
 
-    lastProviderResponse = response;
     const retryAfterMs = parseRetryAfterMs(response.headers.get("retry-after"));
-    try {
-      await response.body?.cancel();
-    } catch {
-      // Preserve the original provider status if body cancellation fails.
-    }
-
     const remainingForRetry = ownDeadline - Date.now() - RESPONSE_RESERVE_MS;
     const exponentialBackoffMs = 250 * (2 ** attempt);
     const delayMs = retryAfterMs === null
       ? exponentialBackoffMs
       : Math.max(exponentialBackoffMs, retryAfterMs);
 
-    if (delayMs > MAX_RETRY_AFTER_MS) {
-      throw await providerErrorFromResponse(lastProviderResponse);
-    }
+    if (delayMs > MAX_RETRY_AFTER_MS) throw providerError;
     if (delayMs >= remainingForRetry) throw timeoutError();
     await sleepWithinDeadline(delayMs, ownDeadline);
   }
 
-  if (lastProviderResponse) throw await providerErrorFromResponse(lastProviderResponse);
   throw timeoutError();
 }
