@@ -35,6 +35,11 @@ void main() {
       await tester.tap(find.text('عبارات مفيدة'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
+      await tester.scrollUntilVisible(
+        find.text('فين كاين الملعب؟'),
+        250,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('فين كاين الملعب؟'), findsOneWidget);
 
       // Verify the travel-tools tab and open the existing route planner.
