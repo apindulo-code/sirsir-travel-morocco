@@ -216,6 +216,19 @@ test("no provider binding fails closed without calling an external service", asy
   assert.equal(calls.generate, 0);
 });
 
+test("Workers AI binding remains disabled unless explicitly enabled", async () => {
+  let calls = 0;
+  await assert.rejects(
+    generateAssistantReply({
+      message: "Hello",
+      language: "en",
+      env: { AI: { run: async () => { calls++; return { response: "not allowed" }; } } },
+    }),
+    (error) => error instanceof ProviderUnavailableError,
+  );
+  assert.equal(calls, 0);
+});
+
 test("Workers AI adapter uses only the fixed allowlisted model and normalized reply", async () => {
   const calls = [];
   const reply = await generateAssistantReply({
