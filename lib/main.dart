@@ -389,13 +389,13 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.language, color: Colors.white),
+                  const Icon(Icons.language, color: SirSirTheme.ink),
                   const SizedBox(width: 4),
                   Text(
                     {'ar': 'العربية', 'en': 'EN', 'fr': 'FR', 'es': 'ES'}[appLanguage.value] ?? 'العربية',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: SirSirTheme.ink, fontWeight: FontWeight.bold),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  const Icon(Icons.arrow_drop_down, color: SirSirTheme.ink),
                 ],
               ),
             ),
