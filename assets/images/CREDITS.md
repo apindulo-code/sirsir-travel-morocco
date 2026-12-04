@@ -6,13 +6,13 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 
 | Output file | Commons file title | Author | License | Source page | Download date (UTC) |
 |---|---|---|---|---|---|
-| oued-laou.webp | Oued Laou beach in Northern Morocco on the Mediterranean coasts.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oued_Laou_beach_in_Northern_Morocco_on_the_Mediterranean_coasts.jpg Pending |
-| al-hoceima.webp | Al Houceima's Beach.jpg | Zouhir BALLAADICH | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Al_Houceima%27s_Beach.jpg Pending |
-| stehat.webp | Stehat beach of Northern Morocco on the Mediterranean coasts 01.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts_01.jpg Pending |
-| chefchaouen.webp | The blue city of Chefchaouen, Morocco.jpg | MarwanAndrew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_blue_city_of_Chefchaouen,_Morocco.jpg Pending |
-| tangier.webp | Panoramic view from Tangier.jpg | BilalKh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panoramic_view_from_Tangier.jpg Pending |
-| tetouan.webp | Médina de Tétouan.jpg | Walid El Ammouri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:M%C3%A9dina_de_T%C3%A9touan.jpg Pending |
-| asilah.webp | The Old Medina of Asilah.jpg | RACHID BAYA | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Old_Medina_of_Asilah.jpg Pending |
+| oued-laou.webp | Oued Laou beach in Northern Morocco on the Mediterranean coasts.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oued_Laou_beach_in_Northern_Morocco_on_the_Mediterranean_coasts.jpg | Pending |
+| al-hoceima.webp | Al Houceima's Beach.jpg | Zouhir BALLAADICH | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Al_Houceima%27s_Beach.jpg | Pending |
+| stehat.webp | Stehat beach of Northern Morocco on the Mediterranean coasts 01.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts_01.jpg | Pending |
+| chefchaouen.webp | The blue city of Chefchaouen, Morocco.jpg | MarwanAndrew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_blue_city_of_Chefchaouen,_Morocco.jpg | Pending |
+| tangier.webp | Panoramic view from Tangier.jpg | BilalKh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panoramic_view_from_Tangier.jpg | Pending |
+| tetouan.webp | Médina de Tétouan.jpg | Walid El Ammouri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:M%C3%A9dina_de_T%C3%A9touan.jpg | Pending |
+| asilah.webp | The Old Medina of Asilah.jpg | RACHID BAYA | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Old_Medina_of_Asilah.jpg | Pending |
 
 ## Conversion and attribution record
 
