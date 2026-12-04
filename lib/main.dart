@@ -445,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const NorthMoroccoHero(),
             const SizedBox(height: 16),
             SizedBox(
-              height: 142,
+              height: 250,
               child: HomeServiceGrid(
                 onFanHub: () => Navigator.push(
                   context,
