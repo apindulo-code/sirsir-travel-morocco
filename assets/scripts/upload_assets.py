@@ -115,8 +115,9 @@ def main():
             1,
         )
         CREDITS.write_text(credits_text, encoding="utf-8")
+        credits_commit = upload("assets/images/CREDITS.md", CREDITS.read_bytes(), token, "docs(assets): record actual photo download date")
+        print(f"Updated credits date on branch; commit {credits_commit[:12]}")
     print(f"Completed {len(records)}/7 image uploads. Commit SHA values are listed above.")
-    print("Upload the updated CREDITS.md to the same branch if it was changed locally.")
 
 if __name__ == "__main__":
     main()
