@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/widgets/north_morocco_hero.dart';
 
@@ -13,6 +14,11 @@ Widget _testApp(Locale locale, Widget child) {
   return MaterialApp(
     locale: locale,
     supportedLocales: _supportedLocales,
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
     home: Scaffold(
       body: SingleChildScrollView(
         child: Padding(
