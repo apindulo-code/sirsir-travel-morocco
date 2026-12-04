@@ -16,6 +16,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*.*.*-release-candidate'
 
 jobs:
   build:
@@ -203,13 +205,16 @@ jobs:
           test -f android/app/src/main/res/layout/widget_travel.xml
           test -f android/app/src/main/res/xml/widget_travel_info.xml
 
-      - name: Configure Android upload signing (only when secrets are configured)
+      - name: Configure Android upload signing (only for protected release builds)
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          umask 077
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_STORE_PASSWORD" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
             echo "ANDROID_SIGNING_CONFIGURED=false" >> "$GITHUB_ENV"
             echo "::notice::Android signing secrets are not configured. APK/web checks will run; signed AAB will be skipped."
@@ -351,11 +356,27 @@ jobs:
       - name: Run Flutter tests
         run: flutter test
 
+      - name: Build debug APK for pull requests and manual validation
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+        timeout-minutes: 20
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-travel-morocco-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build release APK
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         timeout-minutes: 20
         run: flutter build apk --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Verify APK Android v2 signature with apksigner
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -383,6 +404,7 @@ jobs:
           echo "APK v2 signature and expected release-certificate fingerprints verified."
 
       - name: Upload APK
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         uses: actions/upload-artifact@v7
         with:
           compression-level: 0
@@ -404,7 +426,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Build responsive web app
+      - name: Build responsive web app 
+        if: ${{ github.event_name != 'pull_request' }}
         run: flutter build web --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Upload web app
@@ -502,6 +525,14 @@ jobs:
           path: build/emulator-diagnostics/
           if-no-files-found: warn
           retention-days: 7
+
+
+      - name: Cleanup Android signing material
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f android/key.properties android/app/upload-keystore.jks
 
 
   # Publish only a new semantic-version tag; existing releases are immutable.
