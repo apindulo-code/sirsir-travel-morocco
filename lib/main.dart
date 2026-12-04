@@ -20,6 +20,7 @@ import 'package:latlong2/latlong.dart';
 import 'travel_dashboard.dart';
 import 'theme/sirsir_theme.dart';
 import 'widgets/north_morocco_hero.dart';
+import 'widgets/home_service_sections.dart';
 
 // Supported interface languages: Arabic, English, French and Spanish.
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
@@ -442,6 +443,41 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             const NorthMoroccoHero(),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 142,
+              child: HomeServiceGrid(
+                onFanHub: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                  ),
+                ),
+                onDiscover: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DiscoverScreen()),
+                ),
+                onBookings: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BookingsScreen()),
+                ),
+                onTransport: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RoutePlannerScreen(language: appLanguage.value),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Fan2030PromoBanner(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                ),
+              ),
+            ),
             const SizedBox(height: 22),
             const NorthernDestinationsStrip(),
             const SizedBox(height: 22),
