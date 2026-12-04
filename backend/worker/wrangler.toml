@@ -1,4 +1,4 @@
-
+ 
 name = "sirsir-travel-morocco"
 main = "src/index.js"
 compatibility_date = "2026-11-16"
@@ -11,8 +11,7 @@ binding = "AI"
 # Preview-only variables. Production remains unchanged and AI_ENABLED is absent there.
 [previews.vars]
 FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
-# Firebase Web API keys are public project identifiers; this is Preview-only.
-FIREBASE_WEB_API_KEY = "AIzaSyC3Xk2gaPofSkdje_Se0UcUqAUjV7OvbKE"
+# Configure FIREBASE_WEB_API_KEY as a Preview secret in Cloudflare; never commit its value.
 ALLOWED_ORIGIN = ""
 AI_ENABLED = "false"
 
