@@ -66,11 +66,8 @@ void main() {
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
       expect(homeList, findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('ابحث عن رحلتك'),
-        420,
-        scrollable: find.descendant(of: homeList, matching: find.byType(Scrollable)),
-      );
+      await tester.ensureVisible(find.text('ابحث عن رحلتك'));
+      await tester.pumpAndSettle();
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
     },
   );
