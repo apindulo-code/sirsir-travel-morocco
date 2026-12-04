@@ -1213,12 +1213,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           LayoutBuilder(
             builder: (context, constraints) {
               final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-              final columns = constraints.maxWidth >= 680
-                  ? 3
-                  : (constraints.maxWidth < 380 || textScale > 1.15 ? 1 : 2);
-              final cardAspectRatio = columns == 1
-                  ? 1.45
-                  : (textScale > 1.15 ? 0.68 : 0.82);
+              final columns = textScale > 1.15
+                  ? 1
+                  : (constraints.maxWidth >= 680
+                      ? 3
+                      : (constraints.maxWidth < 380 ? 1 : 2));
+              final cardHeight = columns == 1
+                  ? (250.0 + ((textScale - 1) * 110)).clamp(250.0, 360.0).toDouble()
+                  : 220.0;
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -1227,7 +1229,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: cardAspectRatio,
+                  mainAxisExtent: cardHeight,
                 ),
                 itemBuilder: (context, index) {
                   final place = touristPlaces[index];
