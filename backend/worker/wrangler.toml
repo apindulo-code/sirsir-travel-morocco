@@ -14,7 +14,7 @@ FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
 # Firebase Web API keys are public project identifiers; this is Preview-only.
 FIREBASE_WEB_API_KEY = "AIzaSyC3Xk2gaPofSkdje_Se0UcUqAUjV7OvbKE"
 ALLOWED_ORIGIN = ""
-AI_ENABLED = "true"
+AI_ENABLED = "false"
 
 # Firebase project configuration. The API key remains a secret binding.
 [vars]
