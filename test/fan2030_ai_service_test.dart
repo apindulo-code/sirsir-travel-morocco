@@ -76,13 +76,44 @@ void main() {
       service.dispose();
     });
 
-    test('rejects non-HTTPS endpoints outside local debug development', () async {
+    test('rejects non-HTTPS endpoints before token retrieval or HTTP request', () async {
+      var httpCalls = 0;
+      var tokenCalls = 0;
       final service = Fan2030AiService(
-        client: MockClient((_) async => http.Response('{}', 200)),
+        client: MockClient((_) async {
+          httpCalls++;
+          return http.Response(jsonEncode({'reply': 'must not be sent'}), 200);
+        }),
         endpoint: 'http://example.test/api/chat',
-        tokenProvider: () async => 'token',
+        tokenProvider: () async {
+          tokenCalls++;
+          return 'sensitive-firebase-token';
+        },
       );
-      await expectLater(service.ask(message: 'Hello', language: 'en'), throwsA(isA<Fan2030AiException>()));
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>()),
+      );
+      expect(httpCalls, 0);
+      expect(tokenCalls, 0);
+      service.dispose();
+    });
+
+    test('token retrieval has a bounded timeout', () async {
+      final service = Fan2030AiService(
+        client: MockClient((_) async => http.Response(jsonEncode({'reply': 'unused'}), 200)),
+        endpoint: 'https://worker.example.test/api/chat',
+        tokenProvider: () => Completer<String?>().future,
+        timeout: const Duration(milliseconds: 5),
+      );
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>().having(
+          (error) => error.message,
+          'message',
+          contains('timed out'),
+        )),
+      );
       service.dispose();
     });
 
