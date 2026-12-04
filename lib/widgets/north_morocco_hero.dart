@@ -170,60 +170,71 @@ class NorthernDestinationsStrip extends StatelessWidget {
 
   static const _destinations = <_NorthernDestination>[
     _NorthernDestination(
-      nameAr: 'وادي لاو',
-      nameEn: 'Oued Laou',
-      nameFr: 'Oued Laou',
-      nameEs: 'Oued Laou',
-      detailAr: 'شاطئ هادئ وساحل متوسطي',
-      detailEn: 'Quiet beach and Mediterranean coast',
-      detailFr: 'Plage paisible et côte méditerranéenne',
-      detailEs: 'Playa tranquila y costa mediterránea',
+      nameAr: 'وادي لاو', nameEn: 'Oued Laou', nameFr: 'Oued Laou', nameEs: 'Oued Laou',
+      detailAr: 'شاطئ هادئ وساحل متوسطي', detailEn: 'Quiet beach and Mediterranean coast',
+      detailFr: 'Plage paisible et côte méditerranéenne', detailEs: 'Playa tranquila y costa mediterránea',
+      assetPath: 'assets/images/destinations/oued-laou.webp',
+      credit: 'Jodal rachid · CC BY-SA 4.0',
     ),
     _NorthernDestination(
-      nameAr: 'الحسيمة',
-      nameEn: 'Al Hoceima',
-      nameFr: 'Al Hoceïma',
-      nameEs: 'Alhucemas',
-      detailAr: 'خلجان ومياه صافية',
-      detailEn: 'Clear water and sheltered coves',
-      detailFr: 'Eaux claires et criques abritées',
-      detailEs: 'Aguas claras y calas protegidas',
+      nameAr: 'الحسيمة', nameEn: 'Al Hoceima', nameFr: 'Al Hoceïma', nameEs: 'Alhucemas',
+      detailAr: 'خلجان ومياه صافية', detailEn: 'Clear water and sheltered coves',
+      detailFr: 'Eaux claires et criques abritées', detailEs: 'Aguas claras y calas protegidas',
+      assetPath: 'assets/images/destinations/al-hoceima.webp',
+      credit: 'Zouhir BALLAADICH · CC BY-SA 4.0',
     ),
     _NorthernDestination(
-      nameAr: 'سطيحات',
-      nameEn: 'Stehat',
-      nameFr: 'Stehat',
-      nameEs: 'Stehat',
-      detailAr: 'شاطئ طبيعي بين الجبال',
-      detailEn: 'A natural beach among the hills',
-      detailFr: 'Une plage naturelle entre les collines',
-      detailEs: 'Una playa natural entre colinas',
+      nameAr: 'سطيحات', nameEn: 'Stehat', nameFr: 'Stehat', nameEs: 'Stehat',
+      detailAr: 'شاطئ طبيعي بين الجبال', detailEn: 'A natural beach among the hills',
+      detailFr: 'Une plage naturelle entre les collines', detailEs: 'Una playa natural entre colinas',
+      assetPath: 'assets/images/destinations/stehat.webp',
+      credit: 'Jodal rachid · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'شفشاون', nameEn: 'Chefchaouen', nameFr: 'Chefchaouen', nameEs: 'Chefchaouen',
+      detailAr: 'المدينة الزرقاء في جبال الريف', detailEn: 'The blue city in the Rif Mountains',
+      detailFr: 'La ville bleue dans les montagnes du Rif', detailEs: 'La ciudad azul en las montañas del Rif',
+      assetPath: 'assets/images/destinations/chefchaouen.webp',
+      credit: 'MarwanAndrew · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'طنجة', nameEn: 'Tangier', nameFr: 'Tanger', nameEs: 'Tánger',
+      detailAr: 'إطلالة على مضيق جبل طارق', detailEn: 'Views across the Strait of Gibraltar',
+      detailFr: 'Vue sur le détroit de Gibraltar', detailEs: 'Vistas al estrecho de Gibraltar',
+      assetPath: 'assets/images/destinations/tangier.webp',
+      credit: 'BilalKh · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'تطوان', nameEn: 'Tetouan', nameFr: 'Tétouan', nameEs: 'Tetuán',
+      detailAr: 'مدينة عريقة عند سفوح الريف', detailEn: 'Historic city at the foot of the Rif',
+      detailFr: 'Ville historique au pied du Rif', detailEs: 'Ciudad histórica al pie del Rif',
+      assetPath: 'assets/images/destinations/tetouan.webp',
+      credit: 'Walid El Ammouri · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'أصيلة', nameEn: 'Asilah', nameFr: 'Assilah', nameEs: 'Arcila',
+      detailAr: 'مدينة ساحلية بأسوار تاريخية', detailEn: 'Coastal town with historic ramparts',
+      detailFr: 'Ville côtière aux remparts historiques', detailEs: 'Pueblo costero con murallas históricas',
+      assetPath: 'assets/images/destinations/asilah.webp',
+      credit: 'RACHID BAYA · CC BY-SA 4.0',
     ),
   ];
 
   String _localized(String language, _NorthernDestination item) {
     switch (language) {
-      case 'en':
-        return item.nameEn;
-      case 'fr':
-        return item.nameFr;
-      case 'es':
-        return item.nameEs;
-      default:
-        return item.nameAr;
+      case 'en': return item.nameEn;
+      case 'fr': return item.nameFr;
+      case 'es': return item.nameEs;
+      default: return item.nameAr;
     }
   }
 
   String _detail(String language, _NorthernDestination item) {
     switch (language) {
-      case 'en':
-        return item.detailEn;
-      case 'fr':
-        return item.detailFr;
-      case 'es':
-        return item.detailEs;
-      default:
-        return item.detailAr;
+      case 'en': return item.detailEn;
+      case 'fr': return item.detailFr;
+      case 'es': return item.detailEs;
+      default: return item.detailAr;
     }
   }
 
@@ -278,16 +289,20 @@ class NorthernDestinationsStrip extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF0B5967), Color(0xFF174B55), Color(0xFF1C6045)],
+                      Image.asset(
+                        item.assetPath,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF0B5967), Color(0xFF174B55), Color(0xFF1C6045)],
+                            ),
                           ),
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.landscape_rounded, color: Colors.white70, size: 54),
+                          child: const Center(
+                            child: Icon(Icons.landscape_rounded, color: Colors.white70, size: 48),
+                          ),
                         ),
                       ),
                       const DecoratedBox(
@@ -309,11 +324,7 @@ class NorthernDestinationsStrip extends StatelessWidget {
                           children: [
                             Text(
                               _localized(language, item),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -321,6 +332,11 @@ class NorthernDestinationsStrip extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white, fontSize: 11),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              item.credit,
+                              style: const TextStyle(color: Colors.white70, fontSize: 8),
                             ),
                           ],
                         ),
@@ -347,6 +363,8 @@ class _NorthernDestination {
     required this.detailEn,
     required this.detailFr,
     required this.detailEs,
+    required this.assetPath,
+    required this.credit,
   });
 
   final String nameAr;
@@ -357,57 +375,6 @@ class _NorthernDestination {
   final String detailEn;
   final String detailFr;
   final String detailEs;
-}
-
-
-class _NorthMoroccoHeroPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bounds = Offset.zero & size;
-    final background = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF0B5366), Color(0xFF137B78), Color(0xFF183F39)],
-      ).createShader(bounds);
-    canvas.drawRect(bounds, background);
-
-    final sea = Path()
-      ..moveTo(0, size.height * .47)
-      ..cubicTo(size.width * .22, size.height * .38, size.width * .34, size.height * .57, size.width * .56, size.height * .48)
-      ..cubicTo(size.width * .76, size.height * .39, size.width * .88, size.height * .49, size.width, size.height * .40)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(sea, Paint()..color = const Color(0xFF0A7D91).withValues(alpha: .72));
-
-    final ridge = Path()
-      ..moveTo(0, size.height * .62)
-      ..lineTo(size.width * .20, size.height * .34)
-      ..lineTo(size.width * .34, size.height * .48)
-      ..lineTo(size.width * .52, size.height * .22)
-      ..lineTo(size.width * .72, size.height * .50)
-      ..lineTo(size.width * .86, size.height * .33)
-      ..lineTo(size.width, size.height * .52)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(ridge, Paint()..color = const Color(0xFF1D674B).withValues(alpha: .92));
-
-    final foam = Paint()
-      ..color = Colors.white.withValues(alpha: .18)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (var i = 0; i < 4; i++) {
-      final y = size.height * (.58 + i * .075);
-      final wave = Path()
-        ..moveTo(size.width * .05, y)
-        ..quadraticBezierTo(size.width * .28, y - 13, size.width * .48, y)
-        ..quadraticBezierTo(size.width * .72, y + 12, size.width * .95, y - 2);
-      canvas.drawPath(wave, foam);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _NorthMoroccoHeroPainter oldDelegate) => false;
+  final String assetPath;
+  final String credit;
 }
