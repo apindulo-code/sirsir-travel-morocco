@@ -38,10 +38,10 @@ def parse_manifest(text: str):
         if not line.startswith("|") or line.startswith("|---") or "Output file" in line:
             continue
         cols = [x.strip() for x in line.strip("|").split("|")]
-        if len(cols) == 5 and cols[0].endswith(".webp"):
+        if len(cols) == 6 and cols[0].endswith(".webp"):
             rows.append({
                 "filename": cols[0], "title": cols[1], "author": cols[2],
-                "license": cols[3], "page": cols[4],
+                "license": cols[3], "page": cols[4], "downloaded": cols[5],
             })
     if len(rows) != 7:
         raise SystemExit(f"Expected 7 credit rows, found {len(rows)}; refusing partial upload.")
@@ -106,17 +106,21 @@ def main():
         records.append((item["filename"], len(webp), commit))
         print(f"Uploaded {repo_path}: {len(webp)} bytes; commit {commit[:12]}")
 
-    # Record the actual download date in the credits document locally.
-    marker = "## Conversion and attribution record"
-    if marker in credits_text:
-        credits_text = credits_text.replace(
-            marker,
-            f"## Conversion and attribution record\n\nDownload/conversion date (UTC): {download_date}.",
-            1,
-        )
-        CREDITS.write_text(credits_text, encoding="utf-8")
-        credits_commit = upload("assets/images/CREDITS.md", CREDITS.read_bytes(), token, "docs(assets): record actual photo download date")
-        print(f"Updated credits date on branch; commit {credits_commit[:12]}")
+    # Record the actual UTC date against each image row after all seven uploads succeed.
+    lines = credits_text.splitlines()
+    for item in manifest:
+        for index, line in enumerate(lines):
+            if line.startswith(f"| {item['filename']} |"):
+                columns = [column.strip() for column in line.strip("|").split("|")]
+                columns[5] = download_date
+                lines[index] = "| " + " | ".join(columns) + " |"
+                break
+        else:
+            raise RuntimeError(f"Could not find credits row for {item['filename']}")
+    credits_text = "\n".join(lines) + "\n"
+    CREDITS.write_text(credits_text, encoding="utf-8")
+    credits_commit = upload("assets/images/CREDITS.md", CREDITS.read_bytes(), token, "docs(assets): record per-image download dates")
+    print(f"Updated per-image credits dates on branch; commit {credits_commit[:12]}")
     print(f"Completed {len(records)}/7 image uploads. Commit SHA values are listed above.")
 
 if __name__ == "__main__":
