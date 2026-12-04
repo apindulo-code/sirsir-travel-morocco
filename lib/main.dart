@@ -1211,7 +1211,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           const SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 680 ? 3 : 2;
+              final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+              final columns = constraints.maxWidth >= 680
+                  ? 3
+                  : (constraints.maxWidth < 380 || textScale > 1.15 ? 1 : 2);
+              final cardAspectRatio = columns == 1
+                  ? 1.45
+                  : (textScale > 1.15 ? 0.68 : 0.82);
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -1220,7 +1226,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 0.82,
+                  childAspectRatio: cardAspectRatio,
                 ),
                 itemBuilder: (context, index) {
                   final place = touristPlaces[index];
