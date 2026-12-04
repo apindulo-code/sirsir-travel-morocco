@@ -4,6 +4,25 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
 import 'package:sirsir_travel_morocco/screens/route_planner_screen.dart' as route_planner;
 
+/// Scrolls with bounded frame pumping. scrollUntilVisible internally relies on
+/// pumpAndSettle, which can wait forever when map/location widgets schedule frames.
+Future<void> _scrollToText(
+  WidgetTester tester,
+  Finder target,
+  Finder scrollable, {
+  int maxSwipes = 14,
+  double swipeDistance = 420,
+}) async {
+  for (var attempt = 0; attempt < maxSwipes; attempt++) {
+    if (target.evaluate().isNotEmpty) {
+      return;
+    }
+    await tester.drag(scrollable, Offset(0, -swipeDistance));
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  expect(target, findsOneWidget);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -21,62 +40,59 @@ void main() {
       expect(homeList, findsOneWidget);
 
       debugPrint('E2E: locate 2030 hub on home');
-      await tester.scrollUntilVisible(
+      final homeScrollable = find.descendant(
+        of: homeList,
+        matching: find.byType(Scrollable),
+      ).first;
+      await _scrollToText(
+        tester,
         find.text('مركز المشجعين 2030'),
-        420,
-        scrollable: find.descendant(of: homeList, matching: find.byType(Scrollable)),
+        homeScrollable,
       );
-      expect(find.text('مركز المشجعين 2030'), findsOneWidget);
 
       debugPrint('E2E: open 2030 hub');
       await tester.tap(find.text('مركز المشجعين 2030'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
       expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
 
       debugPrint('E2E: verify Darija phrasebook');
       await tester.tap(find.text('عبارات مفيدة'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.scrollUntilVisible(
+      await tester.pump(const Duration(milliseconds: 400));
+      final phrasebookScrollable = find.byType(Scrollable).last;
+      await _scrollToText(
+        tester,
         find.text('فين كاين الملعب؟'),
-        250,
-        scrollable: find.byType(Scrollable).last,
+        phrasebookScrollable,
+        swipeDistance: 250,
       );
       expect(find.text('فين كاين الملعب؟'), findsOneWidget);
 
       debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
 
       await tester.tap(find.text('مخطط الطريق بين المدن'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('مخطط الطريق داخل المغرب'), findsOneWidget);
 
-      // Use bounded frame pumping instead of pumpAndSettle: map/location widgets
-      // may schedule continuous frames, which can make pumpAndSettle hang forever.
+      // Bounded pumping avoids indefinite waits from map/location frame callbacks.
       debugPrint('E2E: return from route planner to hub');
       await tester.pageBack();
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump();
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
 
       debugPrint('E2E: return from hub to home');
       await tester.pageBack();
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump();
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
 
       debugPrint('E2E: restore home list and verify search');
       await tester.drag(homeList, const Offset(0, 1000));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump();
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
       debugPrint('E2E: journey passed');
     },
