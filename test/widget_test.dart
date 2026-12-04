@@ -23,6 +23,28 @@ void main() {
   });
 
 
+  testWidgets('discovery cards avoid overflow on narrow screens with enlarged text', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 900),
+          textScaler: TextScaler.linear(2.0),
+        ),
+        child: const MaterialApp(home: DiscoverScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('المدينة العتيقة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the unified 2030 fan hub works across all four app languages and tabs', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: Fan2030HubScreen(language: 'ar')),
