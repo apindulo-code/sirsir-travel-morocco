@@ -154,6 +154,13 @@ class Fan2030AiService {
             'La réponse a pris trop de temps. Réessayez.',
             'La respuesta tardó demasiado. Inténtalo de nuevo.',
           ),
+          'provider_quota_exceeded' => _message(
+            language,
+            'تم بلوغ حصة خدمة الذكاء الاصطناعي حالياً. حاول لاحقاً.',
+            'The AI service quota has been reached. Please try again later.',
+            'Le quota du service IA est atteint. Réessayez plus tard.',
+            'Se alcanzó la cuota del servicio de IA. Inténtalo más tarde.',
+          ),
           _ => _message(
             language,
             'تعذر الحصول على إجابة حالياً.',
