@@ -1,6 +1,6 @@
 # Northern Morocco image credits
 
-All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date when it completes a download. Images are resized/cropped only as part of conversion to WebP; the original author and source are retained. The resulting WebP files are distributed under the same CC BY-SA 4.0 license as the source photographs. Attribution and license links must remain available in the app or its credits screen.
+All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date when it completes a download. Images are resized and converted to WebP; the original author and source are retained. The resulting WebP files are distributed under the same CC BY-SA 4.0 license as the source photographs. Attribution and license links must remain available in the app or its credits screen.
 
 License: https://creativecommons.org/licenses/by-sa/4.0/
 
