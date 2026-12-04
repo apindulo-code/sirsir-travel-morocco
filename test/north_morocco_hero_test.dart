@@ -2,29 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/widgets/north_morocco_hero.dart';
 
+const _supportedLocales = <Locale>[
+  Locale('ar'),
+  Locale('en'),
+  Locale('fr'),
+  Locale('es'),
+];
+
+Widget _testApp(Locale locale, Widget child) {
+  return MaterialApp(
+    locale: locale,
+    supportedLocales: _supportedLocales,
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   testWidgets('northern Morocco hero and destination gallery render in Arabic',
       (tester) async {
+    await tester.view.setPhysicalSize(const Size(900, 1600));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  NorthMoroccoHero(),
-                  NorthernDestinationsStrip(),
-                ],
-              ),
-            ),
-          ),
+      _testApp(
+        const Locale('ar'),
+        const Column(
+          children: [
+            NorthMoroccoHero(),
+            SizedBox(height: 16),
+            NorthernDestinationsStrip(),
+          ],
         ),
       ),
     );
-
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
     expect(find.text('وجهات من الشمال'), findsOneWidget);
@@ -34,14 +54,15 @@ void main() {
   });
 
   testWidgets('northern Morocco hero localizes for French', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('fr'),
-        home: Scaffold(body: NorthMoroccoHero()),
-      ),
-    );
+    await tester.view.setPhysicalSize(const Size(900, 1600));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pump();
+    await tester.pumpWidget(
+      _testApp(const Locale('fr'), const NorthMoroccoHero()),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Là où la mer rencontre la forêt'), findsOneWidget);
     expect(tester.takeException(), isNull);
