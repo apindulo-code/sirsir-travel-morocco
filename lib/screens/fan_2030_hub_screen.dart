@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'route_planner_screen.dart';
@@ -99,7 +100,13 @@ class Fan2030HubScreen extends StatelessWidget {
   Future<void> _openMap(BuildContext context, Stadium stadium) async {
     final query = Uri.encodeComponent('${stadium.name} ${stadium.city} Morocco');
     final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // Treat platform launch failures like a false result and show safe feedback.
+      opened = false;
+    }
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
