@@ -117,6 +117,26 @@ void main() {
       service.dispose();
     });
 
+    test('uses one overall deadline across token retrieval and HTTP request', () async {
+      final service = Fan2030AiService(
+        client: MockClient((_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+          return http.Response(jsonEncode({'reply': 'too late'}), 200);
+        }),
+        endpoint: 'https://worker.example.test/api/chat',
+        tokenProvider: () async {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+          return 'token';
+        },
+        timeout: const Duration(milliseconds: 40),
+      );
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>()),
+      );
+      service.dispose();
+    });
+
     test('converts request timeouts into safe errors', () async {
       final service = Fan2030AiService(
         client: MockClient((_) => Completer<http.Response>().future),
