@@ -461,6 +461,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: ListView(
+          key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
             Container(
