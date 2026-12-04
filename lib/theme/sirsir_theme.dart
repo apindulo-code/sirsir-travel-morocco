@@ -94,7 +94,7 @@ abstract final class SirSirTheme {
           ),
         ),
       ),
-      chipTheme: scheme.chipTheme.copyWith(
+      chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         side: const BorderSide(color: border),
         backgroundColor: const Color(0xFFF2F5F8),
