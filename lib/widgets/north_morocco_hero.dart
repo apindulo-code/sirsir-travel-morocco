@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 class NorthMoroccoHero extends StatelessWidget {
   const NorthMoroccoHero({super.key});
 
-  static const String _photoUrl =
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts_01.jpg?width=1400';
-
   String _copy(String language, String ar, String en, String fr, String es) {
     switch (language) {
       case 'en':
@@ -34,37 +31,9 @@ class NorthMoroccoHero extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
-                  _photoUrl,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
-                    return Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFF0D6670), Color(0xFF123B45), Color(0xFF183B2E)],
-                        ),
-                      ),
-                      child: const Center(
-                        child: CircularProgressIndicator(color: Colors.white),
-                      ),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF0D6670), Color(0xFF123B45), Color(0xFF183B2E)],
-                      ),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.waves_rounded, color: Colors.white70, size: 76),
-                    ),
-                  ),
+                CustomPaint(
+                  painter: _NorthMoroccoHeroPainter(),
+                  child: const SizedBox.expand(),
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
@@ -161,10 +130,10 @@ class NorthMoroccoHero extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           _copy(language,
-              'الصورة: شاطئ سطيحات، شمال المغرب · Jodal rachid · CC BY-SA 4.0',
-              'Photo: Stehat coast, Northern Morocco · Jodal rachid · CC BY-SA 4.0',
-              'Photo : côte de Stehat, nord du Maroc · Jodal rachid · CC BY-SA 4.0',
-              'Foto: costa de Stehat, norte de Marruecos · Jodal rachid · CC BY-SA 4.0'),
+              'تصميم بصري داخلي مستوحى من طبيعة الشمال',
+              'Original in-app artwork inspired by northern landscapes',
+              'Illustration originale inspirée des paysages du Nord',
+              'Ilustración original inspirada en los paisajes del norte'),
           textAlign: isRtl ? TextAlign.right : TextAlign.left,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -209,9 +178,6 @@ class NorthernDestinationsStrip extends StatelessWidget {
       detailEn: 'Quiet beach and Mediterranean coast',
       detailFr: 'Plage paisible et côte méditerranéenne',
       detailEs: 'Playa tranquila y costa mediterránea',
-      image:
-          'https://commons.wikimedia.org/wiki/Special:FilePath/Oued_Laou_beach_in_Northern_Morocco_on_the_Mediterranean_coasts.jpg?width=900',
-      credit: 'Jodal rachid · CC BY-SA 4.0',
     ),
     _NorthernDestination(
       nameAr: 'الحسيمة',
@@ -222,9 +188,6 @@ class NorthernDestinationsStrip extends StatelessWidget {
       detailEn: 'Clear water and sheltered coves',
       detailFr: 'Eaux claires et criques abritées',
       detailEs: 'Aguas claras y calas protegidas',
-      image:
-          'https://commons.wikimedia.org/wiki/Special:FilePath/Al_Houceima%27s_Beach.jpg?width=900',
-      credit: 'Zouhir BALLAADICH · CC BY-SA 4.0',
     ),
     _NorthernDestination(
       nameAr: 'سطيحات',
@@ -235,9 +198,6 @@ class NorthernDestinationsStrip extends StatelessWidget {
       detailEn: 'A natural beach among the hills',
       detailFr: 'Une plage naturelle entre les collines',
       detailEs: 'Una playa natural entre colinas',
-      image:
-          'https://commons.wikimedia.org/wiki/Special:FilePath/Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts.jpg?width=900',
-      credit: 'Jodal rachid · CC BY-SA 4.0',
     ),
   ];
 
@@ -318,12 +278,16 @@ class NorthernDestinationsStrip extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(
-                        item.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: const Color(0xFF1D5A61),
-                          child: const Icon(Icons.landscape_rounded, color: Colors.white70, size: 48),
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF0B5967), Color(0xFF174B55), Color(0xFF1C6045)],
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(Icons.landscape_rounded, color: Colors.white70, size: 54),
                         ),
                       ),
                       const DecoratedBox(
@@ -358,11 +322,6 @@ class NorthernDestinationsStrip extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white, fontSize: 11),
                             ),
-                            const SizedBox(height: 5),
-                            Text(
-                              item.credit,
-                              style: const TextStyle(color: Colors.white70, fontSize: 8),
-                            ),
                           ],
                         ),
                       ),
@@ -388,8 +347,6 @@ class _NorthernDestination {
     required this.detailEn,
     required this.detailFr,
     required this.detailEs,
-    required this.image,
-    required this.credit,
   });
 
   final String nameAr;
@@ -400,6 +357,57 @@ class _NorthernDestination {
   final String detailEn;
   final String detailFr;
   final String detailEs;
-  final String image;
-  final String credit;
+}
+
+
+class _NorthMoroccoHeroPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final background = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF0B5366), Color(0xFF137B78), Color(0xFF183F39)],
+      ).createShader(bounds);
+    canvas.drawRect(bounds, background);
+
+    final sea = Path()
+      ..moveTo(0, size.height * .47)
+      ..cubicTo(size.width * .22, size.height * .38, size.width * .34, size.height * .57, size.width * .56, size.height * .48)
+      ..cubicTo(size.width * .76, size.height * .39, size.width * .88, size.height * .49, size.width, size.height * .40)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(sea, Paint()..color = const Color(0xFF0A7D91).withValues(alpha: .72));
+
+    final ridge = Path()
+      ..moveTo(0, size.height * .62)
+      ..lineTo(size.width * .20, size.height * .34)
+      ..lineTo(size.width * .34, size.height * .48)
+      ..lineTo(size.width * .52, size.height * .22)
+      ..lineTo(size.width * .72, size.height * .50)
+      ..lineTo(size.width * .86, size.height * .33)
+      ..lineTo(size.width, size.height * .52)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(ridge, Paint()..color = const Color(0xFF1D674B).withValues(alpha: .92));
+
+    final foam = Paint()
+      ..color = Colors.white.withValues(alpha: .18)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (var i = 0; i < 4; i++) {
+      final y = size.height * (.58 + i * .075);
+      final wave = Path()
+        ..moveTo(size.width * .05, y)
+        ..quadraticBezierTo(size.width * .28, y - 13, size.width * .48, y)
+        ..quadraticBezierTo(size.width * .72, y + 12, size.width * .95, y - 2);
+      canvas.drawPath(wave, foam);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NorthMoroccoHeroPainter oldDelegate) => false;
 }
