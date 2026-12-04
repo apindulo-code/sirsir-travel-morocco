@@ -14,7 +14,7 @@ class Fan2030AiService {
     http.Client? client,
     String? endpoint,
     Fan2030AuthTokenProvider? tokenProvider,
-    this.timeout = const Duration(seconds: 15),
+    this.timeout = const Duration(seconds: 12),
   })  : _client = client ?? http.Client(),
         _ownsClient = client == null,
         _endpoint = endpoint ?? const String.fromEnvironment('SIRSIR_AI_ENDPOINT'),
@@ -74,6 +74,7 @@ class Fan2030AiService {
       ));
     }
 
+    final totalTimer = Stopwatch()..start();
     String? token;
     try {
       token = await _tokenProvider().timeout(timeout);
@@ -104,6 +105,17 @@ class Fan2030AiService {
       ));
     }
 
+    final remainingTimeout = timeout - totalTimer.elapsed;
+    if (remainingTimeout <= Duration.zero) {
+      throw Fan2030AiException(_message(
+        language,
+        'انتهت المهلة الإجمالية للطلب. حاول مجدداً.',
+        'The overall request timed out. Please retry.',
+        'Le délai total de la demande a expiré. Réessayez.',
+        'La solicitud superó el tiempo total permitido. Inténtalo de nuevo.',
+      ));
+    }
+
     try {
       final response = await _client.post(
         uri,
@@ -113,7 +125,7 @@ class Fan2030AiService {
           'Authorization': 'Bearer $token',
         },
         body: jsonEncode({'message': normalized, 'language': language}),
-      ).timeout(timeout);
+      ).timeout(remainingTimeout);
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         String? code;
