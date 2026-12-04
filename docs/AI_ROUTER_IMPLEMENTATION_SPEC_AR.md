@@ -71,7 +71,7 @@
 
 ## 4. عقد API المقترح
 
-المسار: `POST /api/fan2030/chat`
+المسار المعتمد: `POST /api/chat` (إعادة استخدام عقد Worker الحالي؛ لا إنشاء endpoint ثانٍ)
 
 الرؤوس:
 - `Authorization: Bearer <Firebase ID token>`
