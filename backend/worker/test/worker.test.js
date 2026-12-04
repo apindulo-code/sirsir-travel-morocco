@@ -279,6 +279,69 @@ test("Workers AI adapter enforces provider timeout", async () => {
   );
 });
 
+function authenticatedWorkerWithMockAi(aiRun) {
+  const worker = createWorker({
+    verifyFirebaseToken: async () => ({ uid: "firebase-user-1" }),
+  });
+  const workerEnv = {
+    ...env,
+    AI_ENABLED: "true",
+    AI: { run: aiRun },
+  };
+  const chatRequest = request("/api/chat", {
+    headers: { authorization: "Bearer valid-session-token" },
+    body: { message: "Plan a trip", language: "en" },
+  });
+  return { worker, workerEnv, chatRequest };
+}
+
+test("Worker maps mocked Workers AI success through the real adapter", async () => {
+  let calls = 0;
+  const { worker, workerEnv, chatRequest } = authenticatedWorkerWithMockAi(async () => {
+    calls++;
+    return { response: "Take the train." };
+  });
+  const response = await worker.fetch(chatRequest, workerEnv);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).reply, "Take the train.");
+  assert.equal(calls, 1);
+});
+
+test("Worker maps real adapter timeout to HTTP 504", async () => {
+  const { worker, workerEnv, chatRequest } = authenticatedWorkerWithMockAi(
+    () => new Promise(() => {}),
+  );
+  const response = await worker.fetch(chatRequest, workerEnv);
+  assert.equal(response.status, 504);
+  assert.equal((await response.json()).error, "upstream_timeout");
+});
+
+test("Worker maps real adapter empty reply to HTTP 502", async () => {
+  const { worker, workerEnv, chatRequest } = authenticatedWorkerWithMockAi(
+    async () => ({ response: "   " }),
+  );
+  const response = await worker.fetch(chatRequest, workerEnv);
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, "upstream_invalid_response");
+});
+
+test("Worker distinguishes provider quota exhaustion from other failures", async () => {
+  const worker = createWorker({
+    verifyFirebaseToken: async () => ({ uid: "firebase-user-1" }),
+    generateAssistantReply: async () => {
+      const error = new Error("private provider detail must not be returned");
+      error.status = 429;
+      throw error;
+    },
+  });
+  const response = await worker.fetch(request("/api/chat", {
+    headers: { authorization: "Bearer valid-session-token" },
+    body: { message: "Plan a trip", language: "en" },
+  }), env);
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).error, "provider_quota_exceeded");
+});
+
 test("diagnostics never contain message text, Firebase UID, token or provider secrets", async () => {
   const originalInfo = console.info;
   const originalError = console.error;
