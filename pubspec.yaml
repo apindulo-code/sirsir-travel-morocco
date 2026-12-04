@@ -37,5 +37,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/home/
+    - assets/images/banners/
+    - assets/images/destinations/
     - docs/PRIVACY_POLICY_AR.md
     - docs/TERMS_AR.md
