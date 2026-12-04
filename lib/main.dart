@@ -442,7 +442,9 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             const NorthMoroccoHero(),
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
+            const NorthernDestinationsStrip(),
+            const SizedBox(height: 22),
             TravelDashboard(language: appLanguage.value),
             SizedBox(height: 22),
             Text(
