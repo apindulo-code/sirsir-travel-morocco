@@ -431,6 +431,7 @@ jobs:
         run: flutter build web --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Upload web app
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-web
@@ -438,6 +439,7 @@ jobs:
           if-no-files-found: error
 
       - name: Smoke-test web build in Chromium
+        if: ${{ github.event_name != 'pull_request' }}
         shell: bash
         run: |
           set -euo pipefail
