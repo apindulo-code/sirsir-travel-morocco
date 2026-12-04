@@ -28,20 +28,6 @@ Widget _testApp(Locale locale, Widget child) {
       ),
     ),
   );
-  testWidgets('northern hero renders offline without NetworkImage', (tester) async {
-    await tester.pumpWidget(
-      _testApp(const Locale('ar'), const NorthMoroccoHero()),
-    );
-    expect(find.byType(CustomPaint), findsWidgets);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Image && widget.image is NetworkImage,
-      ),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
 }
 
 void main() {
@@ -75,6 +61,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Là où la mer rencontre la forêt'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('northern hero renders offline without NetworkImage', (tester) async {
+    await tester.pumpWidget(
+      _testApp(const Locale('ar'), const NorthMoroccoHero()),
+    );
+
+    expect(find.byType(CustomPaint), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Image && widget.image is NetworkImage,
+      ),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 }
