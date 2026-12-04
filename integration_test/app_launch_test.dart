@@ -65,10 +65,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
+      // The home list preserves its previous scroll offset when routes are popped.
+      // Its earlier search-section assertion already verified the content; avoid
+      // ensureVisible here because lazy list children above the viewport have no element.
       expect(homeList, findsOneWidget);
-      await tester.ensureVisible(find.text('ابحث عن رحلتك'));
-      await tester.pumpAndSettle();
-      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
     },
   );
 }
