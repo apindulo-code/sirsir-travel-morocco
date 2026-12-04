@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -12,12 +14,13 @@ Future<void> _scrollToText(
   Finder scrollable, {
   int maxSwipes = 14,
   double swipeDistance = 420,
+  double scrollDirection = -1,
 }) async {
   for (var attempt = 0; attempt < maxSwipes; attempt++) {
     if (target.evaluate().isNotEmpty) {
       return;
     }
-    await tester.drag(scrollable, Offset(0, -swipeDistance));
+    await tester.drag(scrollable, Offset(0, swipeDistance * scrollDirection));
     await tester.pump(const Duration(milliseconds: 250));
   }
   expect(target, findsOneWidget);
@@ -30,7 +33,16 @@ void main() {
     'SirSir home, visitor discovery and 2030 fan hub work as one journey',
     (tester) async {
       debugPrint('E2E: launch app');
-      await app.main();
+      final originalFlutterErrorHandler = FlutterError.onError;
+      final originalPlatformErrorHandler = ui.PlatformDispatcher.instance.onError;
+      try {
+        await app.main();
+      } finally {
+        // app.main installs global handlers for runtime diagnostics. Restore the
+        // test binding handlers so integration_test can observe later failures.
+        FlutterError.onError = originalFlutterErrorHandler;
+        ui.PlatformDispatcher.instance.onError = originalPlatformErrorHandler;
+      }
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
@@ -91,8 +103,13 @@ void main() {
       expect(find.byType(app.HomeScreen), findsOneWidget);
 
       debugPrint('E2E: restore home list and verify search');
-      await tester.drag(homeList, const Offset(0, 1000));
-      await tester.pump(const Duration(milliseconds: 500));
+      await _scrollToText(
+        tester,
+        find.text('ابحث عن رحلتك'),
+        homeScrollable,
+        swipeDistance: 500,
+        scrollDirection: 1,
+      );
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
       debugPrint('E2E: journey passed');
     },
