@@ -76,7 +76,15 @@ class Fan2030AiService {
 
     String? token;
     try {
-      token = await _tokenProvider();
+      token = await _tokenProvider().timeout(timeout);
+    } on TimeoutException {
+      throw Fan2030AiException(_message(
+        language,
+        'انتهت مهلة التحقق من الحساب. حاول مجدداً.',
+        'Account verification timed out. Please retry.',
+        'La vérification du compte a expiré. Réessayez.',
+        'La verificación de la cuenta agotó el tiempo. Inténtalo de nuevo.',
+      ));
     } catch (_) {
       throw Fan2030AiException(_message(
         language,
