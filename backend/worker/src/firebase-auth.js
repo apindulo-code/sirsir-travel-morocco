@@ -40,7 +40,7 @@ export function assertFirebaseAccountActive(user, payload) {
   }
 }
 
-export async function verifyFirebaseToken(token, env, fetchImpl = fetch, verifyJwt = jwtVerify) {
+export async function verifyFirebaseToken(token, env, fetchImpl = fetch, verifyJwt = jwtVerify, { deadlineAt = Date.now() + 24000 } = {}) {
   if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_WEB_API_KEY) {
     throw new FirebaseServiceError("Firebase Worker configuration is incomplete");
   }
@@ -66,10 +66,10 @@ export async function verifyFirebaseToken(token, env, fetchImpl = fetch, verifyJ
     throw new FirebaseAuthError("Invalid Firebase token claims");
   }
 
-  return lookupFirebaseAccount(token, env, fetchImpl, payload);
+  return lookupFirebaseAccount(token, env, fetchImpl, payload, { deadlineAt });
 }
 
-export async function lookupFirebaseAccount(token, env, fetchImpl, payload) {
+export async function lookupFirebaseAccount(token, env, fetchImpl, payload, { deadlineAt = Date.now() + 24000 } = {}) {
   const lookupUrl = new URL(
     "https://identitytoolkit.googleapis.com/v1/accounts:lookup",
   );
@@ -78,9 +78,13 @@ export async function lookupFirebaseAccount(token, env, fetchImpl, payload) {
   const configuredTimeout = Number(env.FIREBASE_LOOKUP_TIMEOUT_MS);
   const timeoutMs = Math.min(
     Math.max(Number.isFinite(configuredTimeout) && configuredTimeout > 0
-      ? configuredTimeout : 8000, 1000),
-    15000,
+      ? configuredTimeout : 4000, 1000),
+    5000,
+    Math.max(0, deadlineAt - Date.now()),
   );
+  if (timeoutMs < 1) {
+    throw new FirebaseServiceError("Firebase account lookup timed out");
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 

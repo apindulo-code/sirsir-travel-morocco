@@ -1,4 +1,11 @@
 const DEFAULT_MODEL = "gemini-3.8-flash";
+const MAX_ATTEMPTS = 3;
+const RETRYABLE_HTTP_STATUSES = new Set([500, 502, 503, 504]);
+const DEFAULT_TOTAL_TIMEOUT_MS = 15000;
+const MAX_TOTAL_TIMEOUT_MS = 17000;
+const MAX_ATTEMPT_TIMEOUT_MS = 6500;
+const MAX_RETRY_AFTER_MS = 3000;
+const RESPONSE_RESERVE_MS = 1000;
 
 export function getGeminiModel(env = {}) {
   return env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -17,66 +24,143 @@ export class GeminiProviderError extends Error {
 
 export class GeminiEmptyResponseError extends Error {
   constructor() {
-    super("Gemini returned an empty response");
+    super("Gemini returned an empty or invalid response");
     this.name = "GeminiEmptyResponseError";
   }
 }
 
-export async function generateGeminiReply({ message, language, env, fetchImpl = fetch }) {
+function timeoutError() {
+  return new DOMException("The Gemini request timed out.", "TimeoutError");
+}
+
+function parseRetryAfterMs(value, now = Date.now()) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    return Number.isFinite(seconds) ? Math.max(0, seconds * 1000) : null;
+  }
+  const date = Date.parse(trimmed);
+  return Number.isFinite(date) ? Math.max(0, date - now) : null;
+}
+
+function sleepWithinDeadline(delayMs, deadlineAt) {
+  const remainingMs = deadlineAt - Date.now() - RESPONSE_RESERVE_MS;
+  if (delayMs >= remainingMs) throw timeoutError();
+  return new Promise((resolve) => setTimeout(resolve, delayMs));
+}
+
+async function toProviderError(response) {
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Provider response bodies are deliberately not surfaced or logged.
+  }
+  const providerError = body?.error || null;
+  return new GeminiProviderError({
+    httpStatus: response.status,
+    providerStatus: providerError?.status,
+    providerCode: providerError?.code,
+  });
+}
+
+export async function generateGeminiReply({
+  message,
+  language,
+  env,
+  fetchImpl = fetch,
+  deadlineAt = Date.now() + 24000,
+}) {
   if (!env.GEMINI_API_KEY) throw new Error("Gemini secret is not configured");
   const model = getGeminiModel(env);
   const endpoint = new URL(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
   );
-
-  const controller = new AbortController();
-  const timeoutMs = Math.min(
-    Math.max(Number(env.GEMINI_TIMEOUT_MS) || 30000, 1000),
-    55000,
+  const configuredTimeout = Number(env.GEMINI_TIMEOUT_MS);
+  const totalTimeoutMs = Math.min(
+    Math.max(Number.isFinite(configuredTimeout) && configuredTimeout > 0
+      ? configuredTimeout : DEFAULT_TOTAL_TIMEOUT_MS, 1000),
+    MAX_TOTAL_TIMEOUT_MS,
   );
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const ownDeadline = Math.min(deadlineAt, Date.now() + totalTimeoutMs);
+  const requestBody = JSON.stringify({
+    systemInstruction: {
+      parts: [{
+        text: "You are SirSir Travel Morocco's travel assistant. Be accurate, practical and transparent. Never invent live availability, prices, schedules, visa rules or bookings. Direct users to official sources for current requirements. Answer in the requested language: " + language + ". Do not request or expose passwords, identity documents, payment details or authentication tokens.",
+      }],
+    },
+    contents: [{ role: "user", parts: [{ text: message }] }],
+    generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+  });
 
-  try {
-    const response = await fetchImpl(endpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY,
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{
-            text: "You are SirSir Travel Morocco's travel assistant. Be accurate, practical and transparent. Never invent live availability, prices, schedules, visa rules or bookings. Direct users to official sources for current requirements. Answer in the requested language: " + language + ". Do not request or expose passwords, identity documents, payment details or authentication tokens.",
-          }],
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const remainingMs = ownDeadline - Date.now() - RESPONSE_RESERVE_MS;
+    if (remainingMs <= 0) throw timeoutError();
+
+    const controller = new AbortController();
+    const attemptTimer = setTimeout(
+      () => controller.abort(),
+      Math.min(MAX_ATTEMPT_TIMEOUT_MS, remainingMs),
+    );
+    let response;
+    try {
+      response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY,
         },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
-      }),
-    });
-
-    if (!response.ok) {
-      let providerError = null;
-      try {
-        providerError = (await response.json())?.error || null;
-      } catch {
-        // Keep non-JSON provider responses opaque; never log their body.
-      }
-      throw new GeminiProviderError({
-        httpStatus: response.status,
-        providerStatus: providerError?.status,
-        providerCode: providerError?.code,
+        signal: controller.signal,
+        body: requestBody,
       });
+    } catch (error) {
+      clearTimeout(attemptTimer);
+      if (controller.signal.aborted || error?.name === "AbortError" ||
+          error?.name === "TimeoutError") {
+        throw timeoutError();
+      }
+      if (!(error instanceof TypeError) || attempt === MAX_ATTEMPTS - 1) {
+        throw new Error("Gemini network request failed");
+      }
+      await sleepWithinDeadline(250 * (2 ** attempt), ownDeadline);
+      continue;
     }
 
-    const data = await response.json();
-    const reply = data?.candidates?.[0]?.content?.parts
-      ?.map((part) => typeof part.text === "string" ? part.text : "")
-      .join("")
-      .trim();
-    if (!reply) throw new GeminiEmptyResponseError();
-    return reply;
-  } finally {
-    clearTimeout(timer);
+    if (response.ok) {
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        clearTimeout(attemptTimer);
+        if (controller.signal.aborted) throw timeoutError();
+        throw new GeminiEmptyResponseError();
+      }
+      clearTimeout(attemptTimer);
+      if (controller.signal.aborted || Date.now() >= ownDeadline) throw timeoutError();
+      const reply = data?.candidates?.[0]?.content?.parts
+        ?.map((part) => typeof part.text === "string" ? part.text : "")
+        .join("")
+        .trim();
+      if (!reply) throw new GeminiEmptyResponseError();
+      return reply;
+    }
+
+    const retryable = RETRYABLE_HTTP_STATUSES.has(response.status) &&
+      attempt < MAX_ATTEMPTS - 1;
+    const retryAfterMs = parseRetryAfterMs(response.headers.get("retry-after"));
+    const providerError = await toProviderError(response);
+    clearTimeout(attemptTimer);
+    if (controller.signal.aborted || Date.now() >= ownDeadline) throw timeoutError();
+    if (!retryable) throw providerError;
+
+    const remainingForRetry = ownDeadline - Date.now() - RESPONSE_RESERVE_MS;
+    const backoffMs = 250 * (2 ** attempt);
+    const delayMs = retryAfterMs === null ? backoffMs : Math.max(backoffMs, retryAfterMs);
+    if (delayMs > MAX_RETRY_AFTER_MS) throw providerError;
+    if (delayMs >= remainingForRetry) throw timeoutError();
+    await sleepWithinDeadline(delayMs, ownDeadline);
   }
+
+  throw timeoutError();
 }
