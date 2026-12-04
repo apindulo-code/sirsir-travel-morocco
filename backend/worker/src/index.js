@@ -202,6 +202,14 @@ export function createWorker(deps = {}) {
           logFailure("provider_empty_response");
           return respond({ error: "upstream_invalid_response" }, 502);
         }
+        const providerStatus = Number(error?.status ?? error?.httpStatus);
+        const providerCode = typeof error?.code === "string" ? error.code.toUpperCase() : "";
+        const quotaExceeded = providerStatus === 429 ||
+          ["QUOTA_EXCEEDED", "RESOURCE_EXHAUSTED", "RATE_LIMIT_EXCEEDED"].includes(providerCode);
+        if (quotaExceeded) {
+          logFailure("provider_quota_exceeded", { providerErrorCategory: "quota_exceeded" });
+          return respond({ error: "provider_quota_exceeded" }, 429);
+        }
         logFailure("provider_request_failed", {
           errorType: typeof error?.name === "string" ? error.name : "Error",
         });
