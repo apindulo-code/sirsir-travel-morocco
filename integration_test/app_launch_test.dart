@@ -15,14 +15,13 @@ void main() {
 
       expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
-      expect(find.text('مركز المشجعين 2030'), findsOneWidget);
-
-      // The services section is below the travel dashboard on the home page.
+      // The services section is below the travel dashboard and is built lazily.
       await tester.scrollUntilVisible(
         find.text('مركز المشجعين 2030'),
         420,
         scrollable: find.byType(Scrollable).first,
       );
+      expect(find.text('مركز المشجعين 2030'), findsOneWidget);
 
       // Open the 2030 hub from the real SirSir home screen.
       await tester.tap(find.text('مركز المشجعين 2030'));
@@ -62,6 +61,11 @@ void main() {
       await tester.pageBack();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
+      await tester.scrollUntilVisible(
+        find.text('ابحث عن رحلتك'),
+        420,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
     },
   );
