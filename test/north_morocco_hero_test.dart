@@ -27,11 +27,6 @@ Widget _testApp(Locale locale, Widget child) {
 void main() {
   testWidgets('northern Morocco hero and destination gallery render in Arabic',
       (tester) async {
-    tester.view.physicalSize = const Size(900, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       _testApp(
         const Locale('ar'),
@@ -54,11 +49,6 @@ void main() {
   });
 
   testWidgets('northern Morocco hero localizes for French', (tester) async {
-    tester.view.physicalSize = const Size(900, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       _testApp(const Locale('fr'), const NorthMoroccoHero()),
     );
