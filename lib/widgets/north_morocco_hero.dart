@@ -194,3 +194,212 @@ class NorthMoroccoHero extends StatelessWidget {
     );
   }
 }
+
+
+class NorthernDestinationsStrip extends StatelessWidget {
+  const NorthernDestinationsStrip({super.key});
+
+  static const _destinations = <_NorthernDestination>[
+    _NorthernDestination(
+      nameAr: 'وادي لاو',
+      nameEn: 'Oued Laou',
+      nameFr: 'Oued Laou',
+      nameEs: 'Oued Laou',
+      detailAr: 'شاطئ هادئ وساحل متوسطي',
+      detailEn: 'Quiet beach and Mediterranean coast',
+      detailFr: 'Plage paisible et côte méditerranéenne',
+      detailEs: 'Playa tranquila y costa mediterránea',
+      image:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Oued_Laou_beach_in_Northern_Morocco_on_the_Mediterranean_coasts.jpg?width=900',
+      credit: 'Jodal rachid · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'الحسيمة',
+      nameEn: 'Al Hoceima',
+      nameFr: 'Al Hoceïma',
+      nameEs: 'Alhucemas',
+      detailAr: 'خلجان ومياه صافية',
+      detailEn: 'Clear water and sheltered coves',
+      detailFr: 'Eaux claires et criques abritées',
+      detailEs: 'Aguas claras y calas protegidas',
+      image:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Al_Houceima%27s_Beach.jpg?width=900',
+      credit: 'Zouhir BALLAADICH · CC BY-SA 4.0',
+    ),
+    _NorthernDestination(
+      nameAr: 'سطيحات',
+      nameEn: 'Stehat',
+      nameFr: 'Stehat',
+      nameEs: 'Stehat',
+      detailAr: 'شاطئ طبيعي بين الجبال',
+      detailEn: 'A natural beach among the hills',
+      detailFr: 'Une plage naturelle entre les collines',
+      detailEs: 'Una playa natural entre colinas',
+      image:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts.jpg?width=900',
+      credit: 'Jodal rachid · CC BY-SA 4.0',
+    ),
+  ];
+
+  String _localized(String language, _NorthernDestination item) {
+    switch (language) {
+      case 'en':
+        return item.nameEn;
+      case 'fr':
+        return item.nameFr;
+      case 'es':
+        return item.nameEs;
+      default:
+        return item.nameAr;
+    }
+  }
+
+  String _detail(String language, _NorthernDestination item) {
+    switch (language) {
+      case 'en':
+        return item.detailEn;
+      case 'fr':
+        return item.detailFr;
+      case 'es':
+        return item.detailEs;
+      default:
+        return item.detailAr;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final isRtl = language == 'ar';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+          children: [
+            Expanded(
+              child: Text(
+                language == 'ar'
+                    ? 'وجهات من الشمال'
+                    : language == 'fr'
+                        ? 'Escapades du Nord'
+                        : language == 'es'
+                            ? 'Escapadas del norte'
+                            : 'Northern escapes',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF14243B),
+                    ),
+              ),
+            ),
+            Text(
+              language == 'ar' ? 'البحر والطبيعة' : language == 'fr' ? 'Mer & nature' : language == 'es' ? 'Mar y naturaleza' : 'Sea & nature',
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: const Color(0xFF087A4B),
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 218,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            reverse: isRtl,
+            itemCount: _destinations.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final item = _destinations[index];
+              return SizedBox(
+                width: 224,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(
+                        item.image,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: const Color(0xFF1D5A61),
+                          child: const Icon(Icons.landscape_rounded, color: Colors.white70, size: 48),
+                        ),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Color(0xD9000000)],
+                            stops: [0.35, 1],
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        start: 14,
+                        end: 14,
+                        bottom: 13,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _localized(language, item),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _detail(language, item),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 11),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              item.credit,
+                              style: const TextStyle(color: Colors.white70, fontSize: 8),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NorthernDestination {
+  const _NorthernDestination({
+    required this.nameAr,
+    required this.nameEn,
+    required this.nameFr,
+    required this.nameEs,
+    required this.detailAr,
+    required this.detailEn,
+    required this.detailFr,
+    required this.detailEs,
+    required this.image,
+    required this.credit,
+  });
+
+  final String nameAr;
+  final String nameEn;
+  final String nameFr;
+  final String nameEs;
+  final String detailAr;
+  final String detailEn;
+  final String detailFr;
+  final String detailEs;
+  final String image;
+  final String credit;
+}
