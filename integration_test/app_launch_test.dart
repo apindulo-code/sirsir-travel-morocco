@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
+import 'package:sirsir_travel_morocco/screens/route_planner_screen.dart' as route_planner;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -15,11 +16,13 @@ void main() {
 
       expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      final homeList = find.byKey(const ValueKey('home_list'));
+      expect(homeList, findsOneWidget);
       // The services section is below the travel dashboard and is built lazily.
       await tester.scrollUntilVisible(
         find.text('مركز المشجعين 2030'),
         420,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.descendant(of: homeList, matching: find.byType(Scrollable)),
       );
       expect(find.text('مركز المشجعين 2030'), findsOneWidget);
 
@@ -54,17 +57,19 @@ void main() {
 
       // Return to the hub and then the home screen without making a network call.
       await tester.pageBack();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
 
       await tester.pageBack();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
+      expect(find.byType(app.HomeScreen), findsOneWidget);
+      expect(homeList, findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('ابحث عن رحلتك'),
         420,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.descendant(of: homeList, matching: find.byType(Scrollable)),
       );
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
     },
