@@ -10,6 +10,7 @@ void main() {
   testWidgets(
     'SirSir home, visitor discovery and 2030 fan hub work as one journey',
     (tester) async {
+      debugPrint('E2E: launch app');
       await app.main();
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
@@ -18,7 +19,8 @@ void main() {
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
-      // The services section is below the travel dashboard and is built lazily.
+
+      debugPrint('E2E: locate 2030 hub on home');
       await tester.scrollUntilVisible(
         find.text('مركز المشجعين 2030'),
         420,
@@ -26,14 +28,14 @@ void main() {
       );
       expect(find.text('مركز المشجعين 2030'), findsOneWidget);
 
-      // Open the 2030 hub from the real SirSir home screen.
+      debugPrint('E2E: open 2030 hub');
       await tester.tap(find.text('مركز المشجعين 2030'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 450));
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
       expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
 
-      // Verify the offline Darija phrasebook tab.
+      debugPrint('E2E: verify Darija phrasebook');
       await tester.tap(find.text('عبارات مفيدة'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
@@ -44,7 +46,7 @@ void main() {
       );
       expect(find.text('فين كاين الملعب؟'), findsOneWidget);
 
-      // Verify the travel-tools tab and open the existing route planner.
+      debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
@@ -55,20 +57,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 450));
       expect(find.text('مخطط الطريق داخل المغرب'), findsOneWidget);
 
-      // Return to the hub and then the home screen without making a network call.
+      // Use bounded frame pumping instead of pumpAndSettle: map/location widgets
+      // may schedule continuous frames, which can make pumpAndSettle hang forever.
+      debugPrint('E2E: return from route planner to hub');
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
 
+      debugPrint('E2E: return from hub to home');
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
-      // Return to the top of the preserved home list and verify the search section again.
+
+      debugPrint('E2E: restore home list and verify search');
       await tester.drag(homeList, const Offset(0, 1000));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
       expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      debugPrint('E2E: journey passed');
     },
   );
 }
