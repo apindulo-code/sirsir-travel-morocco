@@ -3,6 +3,24 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/widgets/home_service_sections.dart';
 
+Widget _localizedApp(Locale locale, Widget child) {
+  return MaterialApp(
+    locale: locale,
+    supportedLocales: const [
+      Locale('ar'),
+      Locale('en'),
+      Locale('fr'),
+      Locale('es'),
+    ],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: Scaffold(body: child),
+  );
+}
+
 void main() {
   testWidgets('home service tiles display four primary services and navigate',
       (tester) async {
@@ -12,33 +30,15 @@ void main() {
     var transport = 0;
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: const [
-          Locale('ar'),
-          Locale('en'),
-          Locale('fr'),
-          Locale('es'),
-        ],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Scaffold(
-          body: SizedBox(
-            height: 160,
-            child: HomeServiceGrid(
-              onFanHub: () => fan++,
-              onDiscover: () => discover++,
-              onBookings: () => bookings++,
-              onTransport: () => transport++,
-            ),
+      _localizedApp(
+        const Locale('ar'),
+        SizedBox(
+          height: 160,
+          child: HomeServiceGrid(
+            onFanHub: () => fan++,
+            onDiscover: () => discover++,
+            onBookings: () => bookings++,
+            onTransport: () => transport++,
           ),
         ),
       ),
@@ -64,17 +64,9 @@ void main() {
       (tester) async {
     var tapped = false;
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('fr'),
-        supportedLocales: const [
-          Locale('ar'),
-          Locale('en'),
-          Locale('fr'),
-          Locale('es'),
-        ],
-        home: Scaffold(
-          body: Fan2030PromoBanner(onTap: () => tapped = true),
-        ),
+      _localizedApp(
+        const Locale('fr'),
+        Fan2030PromoBanner(onTap: () => tapped = true),
       ),
     );
 
