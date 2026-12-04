@@ -3,8 +3,16 @@ name = "sirsir-travel-morocco"
 main = "src/index.js"
 compatibility_date = "2026-11-16"
 
-# Isolated Cloudflare Worker Preview configuration
-previews = {}
+# Isolated Cloudflare Worker Preview configuration.
+# Workers AI is bound only to Preview; Production receives no AI binding.
+[previews.ai]
+binding = "AI"
+
+# Preview-only variables. Production remains unchanged and AI_ENABLED is absent there.
+[previews.vars]
+FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
+ALLOWED_ORIGIN = ""
+AI_ENABLED = "true"
 
 # Firebase project configuration. The API key remains a secret binding.
 [vars]
