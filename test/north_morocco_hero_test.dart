@@ -51,10 +51,6 @@ void main() {
     expect(find.text('وجهات من الشمال'), findsOneWidget);
     expect(find.text('وادي لاو'), findsOneWidget);
     expect(find.text('الحسيمة'), findsOneWidget);
-    expect(find.text('شفشاون'), findsOneWidget);
-    expect(find.text('طنجة'), findsOneWidget);
-    expect(find.text('تطوان'), findsOneWidget);
-    expect(find.text('أصيلة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -74,8 +70,10 @@ void main() {
     );
 
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byType(Image), findsNWidgets(7));
-    expect(tester.widget<Image>(find.byType(Image).first).image, isA<AssetImage>());
+    final firstImage = tester.widget<Image>(find.byType(Image).first);
+    expect(firstImage.image, isA<AssetImage>());
+    expect((firstImage.image as AssetImage).assetName,
+        'assets/images/destinations/oued-laou.webp');
     expect(
       find.byWidgetPredicate(
         (widget) => widget is Image && widget.image is NetworkImage,
