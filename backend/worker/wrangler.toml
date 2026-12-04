@@ -1,16 +1,23 @@
-
+ 
 name = "sirsir-travel-morocco"
 main = "src/index.js"
 compatibility_date = "2026-11-16"
 
-# Isolated Cloudflare Worker Preview configuration
-previews = {}
+# Isolated Cloudflare Worker Preview configuration.
+# Workers AI is bound only to Preview; Production receives no AI binding.
+[previews.ai]
+binding = "AI"
 
-# Production environment variables
+# Preview-only variables. Production remains unchanged and AI_ENABLED is absent there.
+[previews.vars]
+FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
+# Configure FIREBASE_WEB_API_KEY as a Preview secret in Cloudflare; never commit its value.
+ALLOWED_ORIGIN = ""
+AI_ENABLED = "false"
+
+# Firebase project configuration. The API key remains a secret binding.
 [vars]
 FIREBASE_PROJECT_ID = "sirsir-travel-morocco"
-GEMINI_MODEL = "gemini-3.8-flash"
-GEMINI_TIMEOUT_MS = "30000"
 
 # Keep browser access disabled until the real SirSir web origin is verified.
 # Native Android requests without an Origin header remain supported.
@@ -27,4 +34,3 @@ simple = { limit = 20, period = 60 }
 name = "CHAT_LIMITER"
 namespace_id = "8810465336482"
 simple = { limit = 10, period = 60 }
-

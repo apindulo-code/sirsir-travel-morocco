@@ -8,6 +8,8 @@ import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/route_planner_screen.dart';
 import 'screens/hajj_umrah_screen.dart';
+import 'screens/fan_2030_hub_screen.dart';
+import 'models/stadium.dart';
 import 'services/firestore_service.dart';
 import 'services/favorites_service.dart';
 import 'services/background_service.dart';
@@ -62,6 +64,8 @@ const Map<String, List<String>> appTranslations = {
   'اختر مدينتين مختلفتين': ['Choose two different cities', 'Choisissez deux villes différentes', 'Elige dos ciudades diferentes'],
   'خدمات سير سير': ['SirSir services', 'Services SirSir', 'Servicios SirSir'],
   'تذاكرك': ['Your tickets', 'Vos billets', 'Tus billetes'],
+  'مركز المشجعين 2030': ['Fan & Visitor Hub 2030', 'Espace supporters et visiteurs 2030', 'Centro de aficionados y visitantes 2030'],
+  'دليل الملاعب والعبارات وخدمات التنقل': ['Stadium guide, useful phrases and travel tools', 'Guide des stades, expressions utiles et outils de transport', 'Guía de estadios, frases útiles y herramientas de transporte'],
   'رادار الملاعب': ['Stadium guide', 'Guide des stades', 'Guía de estadios'],
   'ملاعب المغرب': ['Moroccan stadiums', 'Stades du Maroc', 'Estadios de Marruecos'],
   'اكتشف المغرب': ['Discover Morocco', 'Découvrir le Maroc', 'Descubre Marruecos'],
@@ -457,45 +461,92 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: ListView(
+          key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [darkNavy, Color(0xFF344C70)],
+                  colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: darkNavy.withValues(alpha: 0.16),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  Text(
-                    tr('اكتشف المغرب معنا'),
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    child: Icon(
+                      Icons.public,
+                      size: 104,
+                      color: Colors.white.withValues(alpha: 0.10),
                     ),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    tr('رحلتك القادمة تبدأ من هنا'),
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 15,
-                    ),
-                  ),
-                  SizedBox(height: 18),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.location_on, color: Colors.white),
-                      SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.explore_outlined, color: Colors.white, size: 15),
+                            SizedBox(width: 6),
+                            Text(
+                              'MOROCCO • TRAVEL • 2030',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                letterSpacing: 1.0,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 17),
                       Text(
-                        tr('من الشمال إلى الجنوب'),
-                        style: TextStyle(color: Colors.white),
+                        tr('اكتشف المغرب معنا'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tr('رحلتك القادمة تبدأ من هنا'),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on_outlined, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text(
+                            tr('من الشمال إلى الجنوب'),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -623,6 +674,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: 12),
+            _serviceCard(
+              icon: Icons.public,
+              title: tr('مركز المشجعين 2030'),
+              subtitle: tr('دليل الملاعب والعبارات وخدمات التنقل'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                ),
+              ),
             ),
             SizedBox(height: 12),
             _serviceCard(
@@ -1098,51 +1161,208 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('اكتشف المغرب')), actions: [IconButton(tooltip: tr('المفضلة'), icon: const Icon(Icons.favorite_outline), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen())).then((_) => _loadFavorites()))]),
+      appBar: AppBar(
+        title: Text(tr('اكتشف المغرب')),
+        actions: [
+          IconButton(
+            tooltip: tr('المفضلة'),
+            icon: const Icon(Icons.favorite_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+            ).then((_) => _loadFavorites()),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: darkNavy,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.'),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 17,
-                height: 1.6,
-                fontWeight: FontWeight.bold,
+              gradient: const LinearGradient(
+                colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
               ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.explore_outlined, color: Colors.white, size: 34),
+                const SizedBox(height: 12),
+                Text(
+                  tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    height: 1.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr('هذه اقتراحات تعريفية للزيارة. تحقق من أوقات العمل وشروط الدخول قبل التنقل.'),
+                  style: const TextStyle(color: Colors.white70, height: 1.4),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: 14),
-          ...touristPlaces.map((place) => Card(
-                color: Colors.white,
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Color(0xFFFFEBEE),
-                    child: Icon(Icons.place, color: primaryRed),
-                  ),
-                  title: Text(tr(place.name),
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${cityLabel(place.city)} • ${tr(place.description)}'),
-                  isThreeLine: true,
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    IconButton(tooltip: tr('المفضلة'), icon: Icon(_favorites.contains(place.name) ? Icons.favorite : Icons.favorite_border, color: primaryRed), onPressed: _savingFavorite ? null : () => _toggleFavorite(place)),
-                    IconButton(tooltip: tr('افتح على الخريطة'), icon: const Icon(Icons.map_outlined, color: primaryRed), onPressed: () => _openMap(context, place)),
-                  ]),
-                  onTap: () => _openMap(context, place),
+          const SizedBox(height: 18),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+              final columns = textScale > 1.15
+                  ? 1
+                  : (constraints.maxWidth >= 680
+                      ? 3
+                      : (constraints.maxWidth < 380 ? 1 : 2));
+              final cardHeight = columns == 1
+                  ? (270.0 + ((textScale - 1) * 130)).clamp(270.0, 420.0).toDouble()
+                  : 220.0;
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: touristPlaces.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: cardHeight,
                 ),
-              )),
-          SizedBox(height: 8),
-          Text(
-            tr('هذه اقتراحات تعريفية للزيارة. تحقق من أوقات العمل وشروط الدخول قبل التنقل.'),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+                itemBuilder: (context, index) {
+                  final place = touristPlaces[index];
+                  const backgrounds = <List<Color>>[
+                    [const Color(0xFF173B57), const Color(0xFF3D7185)],
+                    [const Color(0xFF744A3A), const Color(0xFFC18A58)],
+                    [const Color(0xFF285B50), const Color(0xFF77A58A)],
+                    [const Color(0xFF3D466F), const Color(0xFF7B83B4)],
+                  ];
+                  final colors = backgrounds[index % backgrounds.length];
+                  return Card(
+                    clipBehavior: Clip.antiAlias,
+                    elevation: 2,
+                    margin: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: InkWell(
+                      onTap: () => _openMap(context, place),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: colors,
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                ),
+                              ),
+                              child: Stack(
+                                children: [
+                                  const PositionedDirectional(
+                                    end: 8,
+                                    bottom: 4,
+                                    child: Icon(
+                                      Icons.landscape_outlined,
+                                      size: 78,
+                                      color: Color(0x33FFFFFF),
+                                    ),
+                                  ),
+                                  const Center(
+                                    child: Icon(
+                                      Icons.place_rounded,
+                                      size: 46,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  PositionedDirectional(
+                                    top: 6,
+                                    end: 6,
+                                    child: Material(
+                                      color: Colors.white.withValues(alpha: 0.92),
+                                      shape: const CircleBorder(),
+                                      child: IconButton(
+                                        visualDensity: VisualDensity.compact,
+                                        tooltip: tr('المفضلة'),
+                                        icon: Icon(
+                                          _favorites.contains(place.name)
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color: primaryRed,
+                                          size: 19,
+                                        ),
+                                        onPressed: _savingFavorite
+                                            ? null
+                                            : () => _toggleFavorite(place),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 4,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tr(place.name),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Icon(Icons.location_on_outlined,
+                                          size: 13, color: primaryRed),
+                                      const SizedBox(width: 3),
+                                      Expanded(
+                                        child: Text(
+                                          cityLabel(place.city),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: Colors.grey.shade700,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    tr('افتح على الخريطة'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: primaryRed,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),
@@ -1774,59 +1994,6 @@ class BookingsScreen extends StatelessWidget {
 }
 
 // -------------------- STADIUM RADAR --------------------
-
-class Stadium {
-  final String name;
-  final String city;
-  final String capacity;
-  final String description;
-
-  const Stadium({
-    required this.name,
-    required this.city,
-    required this.capacity,
-    required this.description,
-  });
-}
-
-const List<Stadium> stadiums = [
-  Stadium(
-    name: 'ملعب ابن بطوطة',
-    city: 'طنجة',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب كبير بمدينة طنجة، يحتضن مباريات كرة القدم.',
-  ),
-  Stadium(
-    name: 'مركب محمد الخامس',
-    city: 'الدار البيضاء',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'من أشهر الملاعب المغربية في مدينة الدار البيضاء.',
-  ),
-  Stadium(
-    name: 'ملعب الأمير مولاي عبد الله',
-    city: 'الرباط',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي رئيسي بالعاصمة الرباط.',
-  ),
-  Stadium(
-    name: 'الملعب الكبير لمراكش',
-    city: 'مراكش',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة مراكش.',
-  ),
-  Stadium(
-    name: 'ملعب أدرار',
-    city: 'أكادير',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة أكادير.',
-  ),
-  Stadium(
-    name: 'المركب الرياضي بفاس',
-    city: 'فاس',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة فاس.',
-  ),
-];
 
 class StadiumScreen extends StatelessWidget {
   const StadiumScreen({super.key});

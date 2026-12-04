@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../lib/main.dart';
+import 'package:sirsir_travel_morocco/main.dart';
+import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
 
 void main() {
   test('Arabic is the default application language', () {
@@ -18,5 +20,106 @@ void main() {
     await tester.pumpWidget(const SirSirApp());
     expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
     expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+  });
+
+
+  testWidgets('discovery cards avoid overflow on narrow screens with enlarged text', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 900),
+          textScaler: TextScaler.linear(2.0),
+        ),
+        child: const MaterialApp(home: DiscoverScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('المدينة العتيقة'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('المدينة العتيقة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the unified 2030 fan hub works across all four app languages and tabs', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Fan2030HubScreen(language: 'ar')),
+    );
+    expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
+    expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+
+    await tester.tap(find.text('عبارات مفيدة'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('فين كاين الملعب؟'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('فين كاين الملعب؟'), findsOneWidget);
+
+    await tester.tap(find.text('التنقل'));
+    await tester.pumpAndSettle();
+    expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Fan2030HubScreen(language: 'en')),
+    );
+    expect(find.text('Fan & Visitor Hub 2030'), findsOneWidget);
+    await tester.tap(find.text('Useful phrases'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Where is the stadium?'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Where is the stadium?'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Fan2030HubScreen(language: 'fr')),
+    );
+    expect(find.text('Espace supporters et visiteurs 2030'), findsOneWidget);
+    await tester.tap(find.text('Expressions utiles'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Où se trouve le stade ?'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Où se trouve le stade ?'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Fan2030HubScreen(language: 'es')),
+    );
+    expect(find.text('Centro de aficionados y visitantes 2030'), findsOneWidget);
+    await tester.tap(find.text('Frases útiles'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('¿Dónde está el estadio?'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('¿Dónde está el estadio?'), findsOneWidget);
   });
 }

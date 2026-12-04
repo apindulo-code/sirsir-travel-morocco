@@ -1,8 +1,9 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-const FIREBASE_JWKS = createRemoteJWKSet(new URL(
-  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
-));
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+  { timeoutDuration: 2000 },
+);
 
 const INVALID_TOKEN_CODES = new Set([
   "INVALID_ID_TOKEN",
@@ -78,8 +79,8 @@ export async function lookupFirebaseAccount(token, env, fetchImpl, payload) {
   const configuredTimeout = Number(env.FIREBASE_LOOKUP_TIMEOUT_MS);
   const timeoutMs = Math.min(
     Math.max(Number.isFinite(configuredTimeout) && configuredTimeout > 0
-      ? configuredTimeout : 8000, 1000),
-    15000,
+      ? configuredTimeout : 5000, 1000),
+    5000,
   );
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
