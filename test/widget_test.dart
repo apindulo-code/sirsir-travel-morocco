@@ -20,7 +20,7 @@ void main() {
     await tester.pumpWidget(const SirSirApp());
     await tester.pumpAndSettle();
     expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
-    expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_list')), findsOneWidget);
   });
 
 
