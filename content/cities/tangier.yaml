@@ -8,8 +8,10 @@ name:
 region: "Tanger-Tetouan-Al Hoceima"
 country: "Morocco"
 coordinates:
-  latitude: null
-  longitude: null
+  latitude: 35.7696302
+  longitude: -5.8033522
+  source_url: "https://www.wikidata.org/wiki/Q126148"
+  last_verified: "2026-12-05"
 hero:
   asset_id: ""
   alt: { ar: "", en: "", fr: "", es: "" }
@@ -18,12 +20,16 @@ hero:
   attribution: ""
   last_verified: null
 intro:
-  ar: ""
-  en: ""
+  ar: >
+    طنجة مدينة مغربية تقع في أقصى شمال المملكة، وهي عاصمة جهة طنجة تطوان الحسيمة. تتمركز عند ملتقى البحر الأبيض المتوسط والمحيط الأطلسي، وعلى مقربة من مضيق جبل طارق الذي يفصل أفريقيا عن أوروبا، ما جعلها عبر تاريخها نقطة التقاء للحضارات المتوسطية. يعود الاستيطان البشري في موقعها إلى القرن الخامس قبل الميلاد على الأقل، وقد تعاقبت عليها حضارات قرطاجية ورومانية وعربية وأوروبية. تشتهر بمدينتها العتيقة ذات الأزقة البيضاء والقصبة المطلة على الميناء، وبكونها مركزاً ثقافياً وأدبياً استقطب فنانين وكتّاباً من بلدان مختلفة.
+  en: >
+    Tangier is a city in northern Morocco and the capital of the Tangier-Tetouan-Al Hoceima region. It lies near the meeting point of the Mediterranean Sea and the Atlantic Ocean, close to the Strait of Gibraltar separating Africa from Europe. This strategic position has made it a crossroads of Mediterranean cultures throughout its history. Human settlement at the site dates back at least to the 5th century BCE, and the city has experienced Carthaginian, Roman, Arab and European influences. It is known for its whitewashed medina, its kasbah overlooking the port, and its cultural and literary life, which attracted artists and writers from many countries.
   fr: ""
   es: ""
-  source_urls: []
-  last_verified: null
+  source_urls:
+    - "https://ar.wikipedia.org/wiki/طنجة"
+    - "https://www.apdn.ma/"
+  last_verified: "2026-12-05"
 highlights: []
 landmarks: []
 stadiums:
@@ -81,4 +87,4 @@ editorial:
   created_at: "2026-12-05"
   updated_at: "2026-12-05"
   last_verified: "2026-12-05"
-  reviewer_notes: "Stadium status is sourced; remaining city content is intentionally incomplete and must not be presented as verified."
+  reviewer_notes: "City coordinates and Arabic/English introduction have source URLs and section-level verification dates. Other city content remains incomplete and must not be presented as verified."
