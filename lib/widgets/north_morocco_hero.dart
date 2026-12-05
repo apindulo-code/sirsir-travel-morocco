@@ -378,3 +378,88 @@ class _NorthernDestination {
   final String assetPath;
   final String credit;
 }
+
+
+/// Offline artwork for the northern Morocco hero. Uses vector painting only.
+class _NorthMoroccoHeroPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) {
+      return;
+    }
+
+    final rect = Offset.zero & size;
+    final background = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xFF0B5967),
+          Color(0xFF167C83),
+          Color(0xFF174B55),
+          Color(0xFF1C6045),
+        ],
+      ).createShader(rect);
+    canvas.drawRect(rect, background);
+
+    final width = size.width;
+    final height = size.height;
+    final sunPaint = Paint()..color = const Color(0xFFFFD58A).withValues(alpha: 0.82);
+    canvas.drawCircle(
+      Offset(width * 0.76, height * 0.25),
+      (width < height ? width : height) * 0.105,
+      sunPaint,
+    );
+
+    final distantRidge = Path()
+      ..moveTo(0, height * 0.66)
+      ..quadraticBezierTo(width * 0.22, height * 0.38, width * 0.43, height * 0.62)
+      ..quadraticBezierTo(width * 0.68, height * 0.34, width, height * 0.59)
+      ..lineTo(width, height)
+      ..lineTo(0, height)
+      ..close();
+    canvas.drawPath(
+      distantRidge,
+      Paint()..color = const Color(0xFF245B55).withValues(alpha: 0.9),
+    );
+
+    final foregroundRidge = Path()
+      ..moveTo(0, height * 0.79)
+      ..quadraticBezierTo(width * 0.2, height * 0.59, width * 0.42, height * 0.78)
+      ..quadraticBezierTo(width * 0.72, height * 0.55, width, height * 0.75)
+      ..lineTo(width, height)
+      ..lineTo(0, height)
+      ..close();
+    canvas.drawPath(
+      foregroundRidge,
+      Paint()..color = const Color(0xFF123F43).withValues(alpha: 0.92),
+    );
+
+    final sea = Path()
+      ..moveTo(0, height * 0.84)
+      ..quadraticBezierTo(width * 0.28, height * 0.75, width * 0.52, height * 0.86)
+      ..quadraticBezierTo(width * 0.78, height * 0.96, width, height * 0.83);
+    canvas.drawPath(
+      sea,
+      Paint()
+        ..color = const Color(0xFF8CCFC2).withValues(alpha: 0.58)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (height * 0.012).clamp(1.0, 4.0),
+    );
+
+    final detailPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    for (var index = 0; index < 4; index++) {
+      final y = height * (0.12 + index * 0.055);
+      final line = Path()
+        ..moveTo(width * 0.06, y)
+        ..quadraticBezierTo(width * 0.28, y - height * 0.035, width * 0.48, y);
+      canvas.drawPath(line, detailPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NorthMoroccoHeroPainter oldDelegate) => false;
+}
