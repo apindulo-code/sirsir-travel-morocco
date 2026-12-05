@@ -82,4 +82,36 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('hero painter handles normal and zero sizes without network images',
+      (tester) async {
+    await tester.pumpWidget(
+      _testApp(const Locale('ar'), const NorthMoroccoHero()),
+    );
+
+    final heroPaint = tester.widget<CustomPaint>(find.byType(CustomPaint).first);
+    final painter = heroPaint.painter;
+    expect(painter, isNotNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomPaint(
+          painter: painter,
+          size: const Size(320, 180),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomPaint(
+          painter: painter,
+          size: Size.zero,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
