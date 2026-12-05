@@ -1,0 +1,85 @@
+schema_version: 1
+id: "tangier"
+name:
+  ar: "طنجة"
+  en: "Tangier"
+  fr: "Tanger"
+  es: "Tánger"
+region: "Tanger-Tetouan-Al Hoceima"
+country: "Morocco"
+coordinates:
+  latitude: null
+  longitude: null
+hero:
+  asset_id: ""
+  alt: { ar: "", en: "", fr: "", es: "" }
+  source_url: ""
+  license: ""
+  attribution: ""
+  last_verified: null
+intro:
+  ar: ""
+  en: ""
+  fr: ""
+  es: ""
+  source_urls: []
+  last_verified: null
+highlights: []
+landmarks: []
+stadiums:
+  - id: "grand_stade_de_tanger"
+    names:
+      ar: "ملعب طنجة الكبير"
+      en: "Grand Stade de Tanger"
+      fr: "Grand Stade de Tanger"
+      es: "Gran Estadio de Tánger"
+    city_id: "tangier"
+    status: "ready"
+    operational_status: "reopened_2025-11-14"
+    current_capacity: 75500
+    target_capacity: 75500
+    features:
+      - "renovated_to_fifa_2030_standards"
+      - "athletics_track_removed"
+      - "sports_city_complex"
+    transport:
+      nearest_airport: "TNG"
+      airport_distance_km_reported: 4
+      nearest_rail_station: null
+      note: "Airport distance is reported by SNRT; independently verify routing before displaying travel estimates."
+    source_urls:
+      - "https://niya.maroc.ma/en/after-several-months-of-extension/"
+      - "https://snrtnews.com/article/141237"
+    last_verified: "2026-12-05"
+transport:
+  airports: []
+  rail_stations: []
+  bus_stations: []
+  urban_transport: []
+  road_access: []
+accommodation_areas: []
+food_and_experiences: []
+weather:
+  provider: "Open-Meteo"
+  forecast_days: 5
+  timezone: "auto"
+  last_verified: null
+prayer_times:
+  provider: "AlAdhan"
+  calculation_method: 21
+  last_verified: null
+map:
+  provider: "OpenStreetMap"
+  attribution_required: true
+  default_zoom: 12
+accessibility:
+  notes: []
+  source_urls: []
+  last_verified: null
+assets: []
+editorial:
+  status: "draft"
+  created_at: "2026-12-05"
+  updated_at: "2026-12-05"
+  last_verified: "2026-12-05"
+  reviewer_notes: "Stadium status is sourced; remaining city content is intentionally incomplete and must not be presented as verified."
