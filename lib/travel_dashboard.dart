@@ -517,7 +517,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final code = (value as num?)?.toInt() ?? -1;
     if (code == 0) return Icons.wb_sunny_rounded;
     if (code <= 3 && code >= 1) return Icons.cloud_rounded;
-    if (code == 45 || code == 48) return Icons.foggy;
+    if (code == 45 || code == 48) return Icons.cloud;
     if (code >= 51 && code <= 67) return Icons.grain_rounded;
     if (code >= 71 && code <= 86) return Icons.ac_unit_rounded;
     if (code >= 95) return Icons.thunderstorm_rounded;
@@ -681,10 +681,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           decoration: BoxDecoration(
             color: const Color(0xFF172B43),
             borderRadius: BorderRadius.circular(24),
-            image: const DecorationImage(
-              image: AssetImage('assets/images/banners/prayer-pattern.webp'),
-              fit: BoxFit.cover,
-              opacity: .08,
+            gradient: const LinearGradient(
+              colors: [Color(0xFF172B43), Color(0xFF244B56)],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
             ),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -698,7 +698,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             if(t!=null) Row(
               children: ['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((k) {
                 final labels = {'Fajr':_tr('الفجر'),'Dhuhr':_tr('الظهر'),'Asr':_tr('العصر'),'Maghrib':_tr('المغرب'),'Isha':_tr('العشاء')};
-                final icons = {'Fajr':Icons.wb_twilight_rounded,'Dhuhr':Icons.wb_sunny_rounded,'Asr':Icons.sunny_snowing,'Maghrib':Icons.wb_twilight,'Isha':Icons.nightlight_round};
+                final icons = {'Fajr':Icons.wb_twilight_rounded,'Dhuhr':Icons.wb_sunny_rounded,'Asr':Icons.wb_sunny_rounded,'Maghrib':Icons.wb_twilight,'Isha':Icons.nights_stay_rounded};
                 return Expanded(child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 3),
