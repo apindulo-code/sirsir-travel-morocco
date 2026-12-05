@@ -35,6 +35,11 @@ class NorthMoroccoHero extends StatelessWidget {
                   painter: _NorthMoroccoHeroPainter(),
                   child: const SizedBox.expand(),
                 ),
+                Image.asset(
+                  'assets/images/destinations/chefchaouen.webp',
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.expand(),
+                ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(

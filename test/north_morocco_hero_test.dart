@@ -81,7 +81,7 @@ void main() {
     final firstImage = tester.widget<Image>(find.byType(Image).first);
     expect(firstImage.image, isA<AssetImage>());
     expect((firstImage.image as AssetImage).assetName,
-        'assets/images/destinations/oued-laou.webp');
+        'assets/images/destinations/chefchaouen.webp');
     expect(
       find.byWidgetPredicate(
         (widget) => widget is Image && widget.image is NetworkImage,
