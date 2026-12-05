@@ -1,0 +1,73 @@
+# SirSir Travel Morocco V2 — canonical city content template
+# Duplicate this file per city. Never publish a record without sources and verification metadata.
+
+schema_version: 1
+id: "city-slug"
+name:
+  ar: ""
+  en: ""
+  fr: ""
+  es: ""
+region: ""
+country: "Morocco"
+coordinates:
+  latitude: null
+  longitude: null
+hero:
+  asset_id: ""
+  alt:
+    ar: ""
+    en: ""
+    fr: ""
+    es: ""
+  source_url: ""
+  license: ""
+  attribution: ""
+  last_verified: null # YYYY-MM-DD
+intro:
+  ar: ""
+  en: ""
+  fr: ""
+  es: ""
+  source_urls: []
+  last_verified: null
+highlights: []
+# Each highlight: id, category, names{ar,en,fr,es}, description{...},
+# coordinates, asset_ids[], source_urls[], last_verified.
+landmarks: []
+# Museums, historic sites, nature, beaches, markets, cultural experiences.
+transport:
+  airports: []
+  rail_stations: []
+  bus_stations: []
+  urban_transport: []
+  road_access: []
+# Each facility: id, name{ar,en,fr,es}, coordinates, status, source_urls, last_verified.
+# status must be one of: ready, under_construction, planned, unknown.
+accommodation_areas: []
+food_and_experiences: []
+weather:
+  provider: "Open-Meteo"
+  forecast_days: 5
+  timezone: "auto"
+  last_verified: null
+prayer_times:
+  provider: "AlAdhan"
+  calculation_method: 21 # Verify against local mosque/official timetable before presenting as authoritative.
+  last_verified: null
+map:
+  provider: "OpenStreetMap"
+  attribution_required: true
+  default_zoom: 12
+accessibility:
+  notes: []
+  source_urls: []
+  last_verified: null
+assets: []
+# Only asset IDs from assets_registry.json. Avoid reusing one hero image across unrelated cities.
+editorial:
+  status: "draft" # draft | reviewed | published
+  created_at: null
+  updated_at: null
+  last_verified: null
+  reviewer_notes: ""
