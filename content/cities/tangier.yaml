@@ -36,8 +36,7 @@ stadiums:
     city_id: "tangier"
     status: "ready"
     operational_status: "reopened_2025-11-14"
-    current_capacity: 75500
-    target_capacity: 75500
+    capacity: 75500
     features:
       - "renovated_to_fifa_2030_standards"
       - "athletics_track_removed"
