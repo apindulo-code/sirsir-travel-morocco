@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "require_source_url": true,
+    "require_license": true,
+    "require_attribution_when_required": true,
+    "require_last_verified": true,
+    "disallow_unverified_hero_assets": true,
+    "similarity_check": "perceptual_hash",
+    "duplicate_threshold": null
+  },
+  "assets": []
+}
