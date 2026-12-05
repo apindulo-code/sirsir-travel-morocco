@@ -24,8 +24,8 @@ except ImportError:
     raise SystemExit(2)
 
 ALLOWED_STATUSES = {"ready", "under_construction", "planned"}
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
-MONTH_RE = re.compile(r"^\\d{4}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 REQUIRED_CITY_FIELDS = {
     "id": "non-empty city identifier",
     "name.ar": "Arabic city name",
