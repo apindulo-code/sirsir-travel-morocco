@@ -118,8 +118,8 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
                 else:
                     global_ids[value] = f"{path}:{where}"
 
-        if key == "status" and value not in ALLOWED_STATUSES:
-            errors.append(f"{path}:{where}: status must be one of {sorted(ALLOWED_STATUSES)}")
+        if key == "status" and ".stadiums[" in where and value not in ALLOWED_STATUSES:
+            errors.append(f"{path}:{where}: stadium status must be one of {sorted(ALLOWED_STATUSES)}")
 
         if key == "last_verified":
             if value is None:
