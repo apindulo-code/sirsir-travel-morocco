@@ -7,11 +7,11 @@ name:
   es: "Marrakech"
 region: "Marrakech-Safi"
 country: "Morocco"
-# City coordinates, attractions, transit and accommodation are intentionally left unpublished
-# until each record has a verified source and review date.
 coordinates:
-  latitude: null
-  longitude: null
+  latitude: 31.63333
+  longitude: -8.0
+  source_url: "https://www.wikidata.org/wiki/Q101625"
+  last_verified: "2026-12-05"
 hero:
   asset_id: ""
   alt: { ar: "", en: "", fr: "", es: "" }
@@ -20,12 +20,17 @@ hero:
   attribution: ""
   last_verified: null
 intro:
-  ar: ""
-  en: ""
+  ar: >
+    مراكش مدينة مغربية تقع في وسط غرب البلاد عند سفح جبال الأطلس، وهي عاصمة جهة مراكش آسفي. أسسها المرابطون بين عامي 1070 و1072، وظلت لقرون مركزاً سياسياً واقتصادياً وثقافياً مهماً في الغرب الإسلامي، وامتد تأثيرها من شمال أفريقيا إلى الأندلس. تشتهر بلقب «المدينة الحمراء» نسبةً إلى أسوارها ومبانيها ذات اللون الأحمر، وبمعالمها البارزة مثل جامع الكتبية والقصبة والأسوار وقصر البديع ومدرسة بن يوسف وقبور السعديين. أُدرجت مدينة مراكش العتيقة في قائمة التراث العالمي لليونسكو عام 1985، كما أُدرجت ساحة جامع الفنا ضمن التراث الثقافي غير المادي.
+  en: >
+    Marrakech is a city in western Morocco, at the foot of the Atlas Mountains, and the capital of the Marrakech-Safi region. Founded by the Almoravids between 1070 and 1072, it remained for centuries an important political, economic and cultural centre of the western Muslim world, with influence extending from North Africa to Andalusia. Known as the "Red City" for its red-hued ramparts and buildings, it is home to landmarks such as the Koutoubia Mosque, the Kasbah, El Badi Palace, Ben Youssef Madrasa and the Saadian Tombs. The Medina of Marrakech was inscribed on the UNESCO World Heritage List in 1985, and Jemaa el-Fna is recognised as Intangible Cultural Heritage.
   fr: ""
   es: ""
-  source_urls: []
-  last_verified: null
+  source_urls:
+    - "https://whc.unesco.org/fr/list/331/"
+    - "https://ar.wikipedia.org/wiki/مراكش"
+    - "https://www.visitmorocco.com/es/node/700"
+  last_verified: "2026-12-05"
 highlights: []
 landmarks: []
 stadiums:
@@ -87,4 +92,4 @@ editorial:
   created_at: "2026-12-05"
   updated_at: "2026-12-05"
   last_verified: "2026-12-05"
-  reviewer_notes: "Stadium status is sourced; remaining city content is intentionally incomplete and must not be presented as verified."
+  reviewer_notes: "City coordinates and Arabic/English introduction have source URLs and section-level verification dates. Other city content remains incomplete and must not be presented as verified."
