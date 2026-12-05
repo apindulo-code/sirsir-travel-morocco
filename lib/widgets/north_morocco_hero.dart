@@ -31,13 +31,14 @@ class NorthMoroccoHero extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
+                CustomPaint(
+                  painter: _NorthMoroccoHeroPainter(),
+                  child: const SizedBox.expand(),
+                ),
                 Image.asset(
                   'assets/images/destinations/chefchaouen.webp',
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => CustomPaint(
-                    painter: _NorthMoroccoHeroPainter(),
-                    child: const SizedBox.expand(),
-                  ),
+                  errorBuilder: (_, __, ___) => const SizedBox.expand(),
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
