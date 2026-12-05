@@ -17,3 +17,13 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 ## Conversion and attribution record
 
 The uploader script converts each downloaded source to optimized WebP (maximum 1600 px on the longest edge; target 5–200 KB), records the execution date, and uploads the binary to the feature branch. The script does not read, print, or modify application secrets or AI endpoint settings. Changes made: resized and converted from the Commons source to WebP; no compositing or content edits.
+
+## Original in-app vector artwork
+
+The following assets are original SirSir Travel Morocco designs created for this project. They are not sourced from third-party image libraries and do not require an external image attribution:
+
+| File | Description | Source / rights |
+|---|---|---|
+| `home/north-morocco-hero.svg` | Original northern Morocco landscape illustration | Internal project artwork |
+| `banners/world-cup-2030.svg` | Original Morocco–Spain–Portugal 2030 promotional banner illustration | Internal project artwork |
+| `lib/widgets/north_morocco_hero.dart` | `_NorthMoroccoHeroPainter` Canvas-based offline hero background | Original in-app code artwork |
