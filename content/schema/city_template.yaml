@@ -36,6 +36,11 @@ highlights: []
 # coordinates, asset_ids[], source_urls[], last_verified.
 landmarks: []
 # Museums, historic sites, nature, beaches, markets, cultural experiences.
+stadiums: []
+# Each stadium: id, names{ar,en,fr,es}, city_id, status, operational_status,
+# current_capacity, target_capacity, expected_completion, features[], transport,
+# source_urls[], last_verified. status: ready | under_construction | planned | unknown.
+# operational_status separately states whether visitors/events can currently access it.
 transport:
   airports: []
   rail_stations: []
