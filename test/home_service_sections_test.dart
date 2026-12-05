@@ -49,10 +49,10 @@ void main() {
     expect(find.textContaining('التذاكر والحجوزات'), findsOneWidget);
     expect(find.textContaining('النقل والطرق'), findsOneWidget);
 
-    await tester.tap(find.textContaining('مركز المشجعين'));
-    await tester.tap(find.textContaining('الوجهات'));
-    await tester.tap(find.textContaining('الحجوزات'));
-    await tester.tap(find.textContaining('النقل'));
+    await tester.tap(find.textContaining('المغرب 2030'));
+    await tester.tap(find.textContaining('اكتشف الوجهات'));
+    await tester.tap(find.textContaining('التذاكر والحجوزات'));
+    await tester.tap(find.textContaining('النقل والطرق'));
 
     expect(fan, 1);
     expect(discover, 1);
@@ -71,7 +71,7 @@ void main() {
     );
 
     expect(find.text('Le Maroc vers 2030'), findsOneWidget);
-    expect(find.text('Maroc, Espagne, Portugal'), findsOneWidget);
+    expect(find.text('Stades, villes hôtes et réseau de transport'), findsOneWidget);
     await tester.tap(find.text('Voir le guide 2030'));
     expect(tapped, isTrue);
   });
