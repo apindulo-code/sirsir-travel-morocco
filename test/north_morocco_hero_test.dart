@@ -66,7 +66,15 @@ void main() {
 
   testWidgets('northern hero renders offline without NetworkImage', (tester) async {
     await tester.pumpWidget(
-      _testApp(const Locale('ar'), const NorthMoroccoHero()),
+      _testApp(
+        const Locale('ar'),
+        const Column(
+          children: [
+            NorthMoroccoHero(),
+            NorthernDestinationsStrip(),
+          ],
+        ),
+      ),
     );
 
     expect(find.byType(CustomPaint), findsWidgets);
@@ -89,7 +97,11 @@ void main() {
       _testApp(const Locale('ar'), const NorthMoroccoHero()),
     );
 
-    final heroPaint = tester.widget<CustomPaint>(find.byType(CustomPaint).first);
+    final heroPaint = tester.widget<CustomPaint>(
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter != null,
+      ).first,
+    );
     final painter = heroPaint.painter;
     expect(painter, isNotNull);
 
