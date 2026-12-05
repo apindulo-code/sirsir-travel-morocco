@@ -24,8 +24,28 @@ except ImportError:
     raise SystemExit(2)
 
 ALLOWED_STATUSES = {"ready", "under_construction", "planned"}
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+MONTH_RE = re.compile(r"^\\d{4}-\\d{2}$")
+REQUIRED_CITY_FIELDS = {
+    "id": "non-empty city identifier",
+    "name.ar": "Arabic city name",
+    "name.en": "English city name",
+    "region": "region",
+    "country": "country",
+    "coordinates.latitude": "latitude",
+    "coordinates.longitude": "longitude",
+    "intro.ar": "Arabic city description",
+    "intro.en": "English city description",
+}
+
+
+def get_nested(data: dict[str, Any], dotted_path: str) -> Any:
+    value: Any = data
+    for part in dotted_path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
 
 
 def parse_date(value: Any, where: str, errors: list[str]) -> date | None:
@@ -50,6 +70,13 @@ def walk(value: Any, path: str = ""):
             yield from walk(child, f"{path}[{index}]")
 
 
+def is_https_url(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    parsed = urlparse(value)
+    return parsed.scheme == "https" and bool(parsed.netloc)
+
+
 def validate_city(path: Path, today: date, asset_ids: set[str],
                   global_ids: dict[str, str], errors: list[str]) -> None:
     try:
@@ -60,6 +87,16 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
     if not isinstance(data, dict):
         errors.append(f"{path}: root must be a YAML mapping")
         return
+
+    for field, description in REQUIRED_CITY_FIELDS.items():
+        value = get_nested(data, field)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            errors.append(f"{path}: missing required city field {field} ({description})")
+        elif field.startswith("coordinates.") and (
+            not isinstance(value, (int, float)) or isinstance(value, bool)
+            or not -180 <= value <= 180
+        ):
+            errors.append(f"{path}: {field} must be a valid numeric coordinate")
 
     city_id = data.get("id")
     if not isinstance(city_id, str) or not city_id.strip():
@@ -81,18 +118,18 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
                 else:
                     global_ids[value] = f"{path}:{where}"
 
-        if key == "status":
-            if value not in ALLOWED_STATUSES:
-                errors.append(f"{path}:{where}: status must be one of {sorted(ALLOWED_STATUSES)}")
+        if key == "status" and value not in ALLOWED_STATUSES:
+            errors.append(f"{path}:{where}: status must be one of {sorted(ALLOWED_STATUSES)}")
 
-        if key == "last_verified" and value is not None:
+        if key == "last_verified":
+            if value is None:
+                continue
             verified = parse_date(value, f"{path}:{where}", errors)
             if verified and verified > today:
                 errors.append(f"{path}:{where}: {value} is after today ({today.isoformat()})")
 
-        if key in {"source_url"} and value not in (None, ""):
-            if not is_https_url(value):
-                errors.append(f"{path}:{where}: source URL must be an absolute https:// URL")
+        if key == "source_url" and value not in (None, "") and not is_https_url(value):
+            errors.append(f"{path}:{where}: source URL must be an absolute https:// URL")
 
         if key == "source_urls":
             if not isinstance(value, list):
@@ -119,12 +156,22 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
             continue
         status = stadium.get("status")
         where = f"{path}:stadiums[{index}]"
+
         capacity = stadium.get("capacity")
+        if status == "ready" and capacity is None:
+            errors.append(f"{where}: 'ready' stadium requires 'capacity'")
         if capacity is not None:
             if not isinstance(capacity, (int, float)) or isinstance(capacity, bool) or capacity <= 0:
                 errors.append(f"{where}: capacity must be a positive number")
             elif status != "ready":
-                errors.append(f"{where}: capacity may be set only when status is 'ready'; use target_capacity for future capacity")
+                errors.append(f"{where}: capacity is allowed only when status is 'ready'")
+
+        target_capacity = stadium.get("target_capacity")
+        if target_capacity is not None:
+            if not isinstance(target_capacity, (int, float)) or isinstance(target_capacity, bool) or target_capacity <= 0:
+                errors.append(f"{where}: target_capacity must be a positive number")
+            if status not in {"under_construction", "planned"}:
+                errors.append(f"{where}: target_capacity is allowed only for 'under_construction' or 'planned'")
 
         completion = stadium.get("expected_completion")
         if completion is not None:
@@ -140,13 +187,6 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
                         errors.append(f"{where}: expected_completion {completion} is not in the future relative to {today:%Y-%m}")
                 except ValueError:
                     errors.append(f"{where}: invalid expected_completion month {completion!r}")
-
-
-def is_https_url(value: Any) -> bool:
-    if not isinstance(value, str):
-        return False
-    parsed = urlparse(value)
-    return parsed.scheme == "https" and bool(parsed.netloc)
 
 
 def main() -> int:
