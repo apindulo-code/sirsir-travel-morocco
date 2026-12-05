@@ -13,6 +13,8 @@ country: "Morocco"
 coordinates:
   latitude: null
   longitude: null
+  source_url: ""
+  last_verified: null # YYYY-MM-DD
 hero:
   asset_id: ""
   alt:
