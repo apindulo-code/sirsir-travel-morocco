@@ -92,11 +92,16 @@ def validate_city(path: Path, today: date, asset_ids: set[str],
         value = get_nested(data, field)
         if value is None or (isinstance(value, str) and not value.strip()):
             errors.append(f"{path}: missing required city field {field} ({description})")
-        elif field.startswith("coordinates.") and (
+        elif field == "coordinates.latitude" and (
+            not isinstance(value, (int, float)) or isinstance(value, bool)
+            or not -90 <= value <= 90
+        ):
+            errors.append(f"{path}: {field} must be between -90 and 90")
+        elif field == "coordinates.longitude" and (
             not isinstance(value, (int, float)) or isinstance(value, bool)
             or not -180 <= value <= 180
         ):
-            errors.append(f"{path}: {field} must be a valid numeric coordinate")
+            errors.append(f"{path}: {field} must be between -180 and 180")
 
     city_id = data.get("id")
     if not isinstance(city_id, str) or not city_id.strip():
