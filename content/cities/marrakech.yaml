@@ -1,0 +1,90 @@
+schema_version: 1
+id: "marrakech"
+name:
+  ar: "مراكش"
+  en: "Marrakech"
+  fr: "Marrakech"
+  es: "Marrakech"
+region: "Marrakech-Safi"
+country: "Morocco"
+# City coordinates, attractions, transit and accommodation are intentionally left unpublished
+# until each record has a verified source and review date.
+coordinates:
+  latitude: null
+  longitude: null
+hero:
+  asset_id: ""
+  alt: { ar: "", en: "", fr: "", es: "" }
+  source_url: ""
+  license: ""
+  attribution: ""
+  last_verified: null
+intro:
+  ar: ""
+  en: ""
+  fr: ""
+  es: ""
+  source_urls: []
+  last_verified: null
+highlights: []
+landmarks: []
+stadiums:
+  - id: "grand_stade_de_marrakech"
+    names:
+      ar: "الملعب الكبير بمراكش"
+      en: "Grand Stade de Marrakech"
+      fr: "Grand Stade de Marrakech"
+      es: "Gran Estadio de Marrakech"
+    city_id: "marrakech"
+    status: "under_construction"
+    operational_status: "closed_for_major_renovation"
+    current_capacity: 40500
+    target_capacity: 45860
+    target_net_capacity: 42800
+    expected_completion: "2028-12"
+    features:
+      - "phase_1_upgrade_completed_for_afcon_2025"
+      - "phase_2_removes_athletics_track"
+      - "phase_2_full_roofing"
+      - "phase_2_stand_reconfiguration"
+    transport:
+      nearest_airport: null
+      distance_to_center_km: null
+      note: "Do not publish distances or transport claims until verified."
+    source_urls:
+      - "https://www.maroc.ma/fr/actualites/le-grand-stade-de-marrakech-un-joyau-architectural-qui-fait-peau-neuve"
+      - "https://www.ammc.ma/sites/default/files/TGCC_RFA_2025.pdf"
+      - "https://sport.le360.ma/coupe-du-monde/demolition-terrassement-piste-dathletisme-disparue-en-images-lavancee-des-travaux-du-grand-stade-de_NOEHRPY7FJFBVLZTYRQXGAZNUE/"
+    last_verified: "2026-12-05"
+transport:
+  airports: []
+  rail_stations: []
+  bus_stations: []
+  urban_transport: []
+  road_access: []
+accommodation_areas: []
+food_and_experiences: []
+weather:
+  provider: "Open-Meteo"
+  forecast_days: 5
+  timezone: "auto"
+  last_verified: null
+prayer_times:
+  provider: "AlAdhan"
+  calculation_method: 21
+  last_verified: null
+map:
+  provider: "OpenStreetMap"
+  attribution_required: true
+  default_zoom: 12
+accessibility:
+  notes: []
+  source_urls: []
+  last_verified: null
+assets: []
+editorial:
+  status: "draft"
+  created_at: "2026-12-05"
+  updated_at: "2026-12-05"
+  last_verified: "2026-12-05"
+  reviewer_notes: "Stadium status is sourced; remaining city content is intentionally incomplete and must not be presented as verified."
