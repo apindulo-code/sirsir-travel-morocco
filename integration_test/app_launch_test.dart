@@ -46,8 +46,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
-      expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
-      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+      // The search section is built lazily inside the home ListView. Assert
+      // the list itself here, then verify the search section after scrolling.
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
 

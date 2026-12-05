@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   url_launcher: ^6.3.2
   flutter_map: ^8.2.1
   latlong2: ^0.10.1
@@ -35,5 +37,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/home/
+    - assets/images/banners/
+    - assets/images/destinations/
     - docs/PRIVACY_POLICY_AR.md
     - docs/TERMS_AR.md
