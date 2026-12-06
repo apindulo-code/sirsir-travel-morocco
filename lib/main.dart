@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -18,6 +19,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'travel_dashboard.dart';
+import 'theme/sirsir_theme.dart';
+import 'widgets/north_morocco_hero.dart';
+import 'widgets/home_service_sections.dart';
 
 // Supported interface languages: Arabic, English, French and Spanish.
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
@@ -217,38 +221,19 @@ class SirSirApp extends StatelessWidget {
       valueListenable: appLanguage,
       builder: (context, language, _) => MaterialApp(
       locale: Locale(language),
+      supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr'), Locale('es')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) => Directionality(
         textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         child: child ?? const SizedBox.shrink(),
       ),
       title: 'SirSir Travel Morocco',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: backgroundColor,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryRed,
-          primary: primaryRed,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: primaryRed,
-          foregroundColor: Colors.white,
-          centerTitle: false,
-          elevation: 0,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 15,
-            vertical: 16,
-          ),
-        ),
-      ),
+      theme: SirSirTheme.light,
       home: HomeScreen(),
     ));
   }
@@ -413,13 +398,13 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.language, color: Colors.white),
+                  const Icon(Icons.language, color: SirSirTheme.ink),
                   const SizedBox(width: 4),
                   Text(
                     {'ar': 'العربية', 'en': 'EN', 'fr': 'FR', 'es': 'ES'}[appLanguage.value] ?? 'العربية',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: SirSirTheme.ink, fontWeight: FontWeight.bold),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  const Icon(Icons.arrow_drop_down, color: SirSirTheme.ink),
                 ],
               ),
             ),
@@ -464,95 +449,45 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
+            const NorthMoroccoHero(),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 250,
+              child: HomeServiceGrid(
+                onFanHub: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: darkNavy.withValues(alpha: 0.16),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
+                onDiscover: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DiscoverScreen()),
+                ),
+                onBookings: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BookingsScreen()),
+                ),
+                onTransport: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RoutePlannerScreen(language: appLanguage.value),
                   ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    end: 0,
-                    top: 0,
-                    child: Icon(
-                      Icons.public,
-                      size: 104,
-                      color: Colors.white.withValues(alpha: 0.10),
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.white24),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.explore_outlined, color: Colors.white, size: 15),
-                            SizedBox(width: 6),
-                            Text(
-                              'MOROCCO • TRAVEL • 2030',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                letterSpacing: 1.0,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 17),
-                      Text(
-                        tr('اكتشف المغرب معنا'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tr('رحلتك القادمة تبدأ من هنا'),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 15,
-                          height: 1.45,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_outlined, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text(
-                            tr('من الشمال إلى الجنوب'),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
+            const SizedBox(height: 16),
+            Fan2030PromoBanner(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const NorthernDestinationsStrip(),
+            const SizedBox(height: 22),
             TravelDashboard(language: appLanguage.value),
             SizedBox(height: 22),
             Text(

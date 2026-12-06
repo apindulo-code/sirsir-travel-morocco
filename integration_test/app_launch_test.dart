@@ -26,6 +26,15 @@ Future<void> _scrollToText(
   expect(target, findsOneWidget);
 }
 
+/// Uses the Material AppBar back affordance. WidgetTester.pageBack() searches
+/// for a CupertinoNavigationBarBackButton and is not suitable for these routes.
+Future<void> _tapMaterialBack(WidgetTester tester) async {
+  final backButton = find.byType(BackButton);
+  expect(backButton, findsOneWidget);
+  await tester.tap(backButton);
+  await tester.pump(const Duration(milliseconds: 700));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -46,8 +55,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
-      expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
-      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+      // The search section is built lazily inside the home ListView. Assert
+      // the list itself here, then verify the search section after scrolling.
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
 
@@ -91,14 +101,12 @@ void main() {
 
       // Bounded pumping avoids indefinite waits from map/location frame callbacks.
       debugPrint('E2E: return from route planner to hub');
-      await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 700));
+      await _tapMaterialBack(tester);
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
 
       debugPrint('E2E: return from hub to home');
-      await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 700));
+      await _tapMaterialBack(tester);
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
 
