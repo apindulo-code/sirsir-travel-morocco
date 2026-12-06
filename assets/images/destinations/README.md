@@ -1,14 +1,17 @@
 # Destination photo assets
 
-This directory is reserved for the seven locally bundled, optimized WebP photographs listed in `../CREDITS.md`.
+The seven optimized WebP destination photographs listed in `../CREDITS.md` are committed in this directory and bundled locally by Flutter through the `assets/images/` entries in `pubspec.yaml`.
 
-Expected files:
-- `oued-laou.webp`
-- `al-hoceima.webp`
-- `stehat.webp`
-- `chefchaouen.webp`
-- `tangier.webp`
-- `tetouan.webp`
-- `asilah.webp`
+| File | Git object size |
+|---|---:|
+| `oued-laou.webp` | 194,222 bytes |
+| `al-hoceima.webp` | 179,472 bytes |
+| `stehat.webp` | 177,812 bytes |
+| `chefchaouen.webp` | 191,832 bytes |
+| `tangier.webp` | 181,580 bytes |
+| `tetouan.webp` | 179,132 bytes |
+| `asilah.webp` | 183,376 bytes |
 
-The files are not present yet because the current execution environment cannot reach Wikimedia Commons to download the binary originals. Run `python assets/scripts/upload_assets.py` from the repository root on a network-enabled computer after installing `requests` and `Pillow`, with a temporary fine-grained GitHub token limited to Contents read/write for this repository. The script downloads, converts, size-checks and uploads each actual image to the feature branch. Do not substitute generated illustrations for these destination photographs.
+All seven files are locally bundled; the app does not need to download these photographs at runtime. Their authors, source pages, and CC BY-SA 4.0 attribution details are recorded in `../CREDITS.md`.
+
+The uploader script at `../../scripts/upload_assets.py` documents the original download/conversion workflow. It is not required to build the app when these committed assets are already present.
