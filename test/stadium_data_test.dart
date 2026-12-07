@@ -14,8 +14,9 @@ void main() {
         isTrue,
       );
       expect(stadiums.every((item) => item.targetCapacity == null), isTrue);
+      expect(stadiums.first.sourceUrl, 'https://www.cg.gov.ma/fr/node/11479');
       expect(
-        stadiums.every((item) => item.sourceUrl == 'https://www.sonarges.ma/horizon-2030/'),
+        stadiums.skip(1).every((item) => item.sourceUrl == 'https://www.sonarges.ma/horizon-2030/'),
         isTrue,
       );
       expect(
