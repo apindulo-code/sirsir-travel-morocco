@@ -48,6 +48,32 @@ void main() {
       expect(validateStadiumData([verifiedCapacity], now: now), isEmpty);
     });
 
+    test('requires verification dates for confirmed nominations and capacities', () {
+      final missingDate = Stadium(
+        name: 'Undated Stadium',
+        city: 'Test City',
+        capacity: '45,000',
+        description: 'Test data',
+        targetCapacity: 45000,
+      );
+      expect(
+        validateStadiumData([missingDate], now: now),
+        contains('Target capacity requires a verification date: Undated Stadium'),
+      );
+
+      const unverifiedConfirmation = Stadium(
+        name: 'Unverified Confirmation',
+        city: 'Test City',
+        capacity: 'غير متحقق',
+        description: 'Test data',
+        status: 'confirmed',
+      );
+      expect(
+        validateStadiumData([unverifiedConfirmation], now: now),
+        contains('Confirmed nomination requires a verification date: Unverified Confirmation'),
+      );
+    });
+
     test('rejects invalid capacity and future verification dates', () {
       final invalid = Stadium(
         name: 'Invalid Stadium',
