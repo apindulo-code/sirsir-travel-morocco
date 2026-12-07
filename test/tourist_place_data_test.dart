@@ -15,6 +15,8 @@ void main() {
 
     expect(sourced, hasLength(6));
     for (final place in sourced) {
+      expect(place.imageAsset, isNotNull, reason: place.name);
+      expect(place.imageAsset!.endsWith('.webp'), isTrue, reason: place.name);
       expect(place.sourceUrl, isNotNull, reason: place.name);
       expect(Uri.tryParse(place.sourceUrl!), isNotNull, reason: place.name);
       expect(place.latitude, inInclusiveRange(-90, 90), reason: place.name);
