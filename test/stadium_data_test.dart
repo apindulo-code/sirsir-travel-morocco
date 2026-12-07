@@ -13,6 +13,11 @@ void main() {
         isTrue,
       );
       expect(stadiums.every((item) => item.targetCapacity == null), isTrue);
+      expect(stadiums.every((item) => item.nominationStatusLabel == 'مرشح'), isTrue);
+      expect(
+        stadiums.every((item) => item.operationalStatusLabel == 'قيد التحقق'),
+        isTrue,
+      );
       expect(validateStadiumData(stadiums, now: now), isEmpty);
     });
 
