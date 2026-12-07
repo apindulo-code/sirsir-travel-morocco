@@ -93,11 +93,18 @@ void main() {
       debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
       await tester.pump(const Duration(milliseconds: 400));
+      final travelToolsScrollable = find.byType(Scrollable).last;
+      await _scrollToText(
+        tester,
+        find.text('مخطط الطريق بين المدن'),
+        travelToolsScrollable,
+        swipeDistance: 280,
+      );
       expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
 
       await tester.tap(find.text('مخطط الطريق بين المدن'));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('مخطط الطريق داخل المغرب'), findsOneWidget);
+      expect(find.byType(route_planner.RoutePlannerScreen), findsOneWidget);
 
       // Bounded pumping avoids indefinite waits from map/location frame callbacks.
       debugPrint('E2E: return from route planner to hub');
