@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Download licensed Commons photos, convert to WebP, and upload to a GitHub branch.
+"""Download licensed Commons photos, convert to WebP, and upload to an explicit feature branch.
 
 Requires: python -m pip install requests pillow
-Set GITHUB_TOKEN in the environment. Token should have Contents: read/write
-access only to apindulo-code/sirsir-travel-morocco. Never paste it into this file.
+Set GITHUB_TOKEN and GITHUB_BRANCH in the environment. The script refuses to
+write to main. Use a narrowly scoped token and never paste it into this file.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import requests
 from PIL import Image, ImageOps
 
 REPO = "apindulo-code/sirsir-travel-morocco"
-BRANCH = "feature/full-app-visual-redesign-2026"
+BRANCH = os.environ.get("GITHUB_BRANCH", "").strip()
 ROOT = Path(__file__).resolve().parents[1]  # assets/
 CREDITS = ROOT / "images" / "CREDITS.md"
 DEST = ROOT / "images" / "destinations"
@@ -81,6 +81,10 @@ def upload(path: str, data: bytes, token: str, message: str):
     return response.json()["commit"]["sha"]
 
 def main():
+    if not BRANCH:
+        raise SystemExit("GITHUB_BRANCH is missing. Set an explicit feature branch; main is not allowed.")
+    if BRANCH == "main":
+        raise SystemExit("Refusing to upload image assets directly to main.")
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise SystemExit("GITHUB_TOKEN is missing. Set it as an environment variable; do not put it in the script.")
