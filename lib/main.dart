@@ -1649,9 +1649,12 @@ class CityGuideScreen extends StatelessWidget {
     final attractions = touristPlaces.where((place) => place.city == city).toList();
     return Scaffold(
       appBar: AppBar(title: Text(cityLabel(city))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
