@@ -1532,35 +1532,38 @@ class ImageCreditsScreen extends StatelessWidget {
           if (credits.isEmpty) {
             return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
           }
-          return ListView.separated(
+          return ListView(
             padding: const EdgeInsets.all(16),
-            itemCount: credits.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final item = credits[index];
-              return Card(
-                child: ListTile(
-                  title: Text(item.filename),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(item.title),
-                      Text('${tr('المصور')}: ${item.author}'),
-                      Text('${tr('الترخيص')}: ${item.license}'),
-                      Text(
-                        '${tr('تاريخ التنزيل')}: ${item.downloadDate == 'pending' ? tr('قيد التنزيل') : item.downloadDate}',
+            children: [
+              for (var index = 0; index < credits.length; index++) ...[
+                if (index > 0) const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    title: Text(credits[index].filename),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(credits[index].title),
+                        Text('${tr('المصور')}: ${credits[index].author}'),
+                        Text('${tr('الترخيص')}: ${credits[index].license}'),
+                        Text(
+                          '${tr('تاريخ التنزيل')}: ${credits[index].downloadDate == 'pending' ? tr('قيد التنزيل') : credits[index].downloadDate}',
+                        ),
+                      ],
+                    ),
+                    trailing: IconButton(
+                      tooltip: tr('المصدر'),
+                      icon: const Icon(Icons.open_in_new),
+                      onPressed: () => _openSource(
+                        context,
+                        credits[index].sourceUrl,
                       ),
-                    ],
-                  ),
-                  trailing: IconButton(
-                    tooltip: tr('المصدر'),
-                    icon: const Icon(Icons.open_in_new),
-                    onPressed: () => _openSource(context, item.sourceUrl),
+                    ),
                   ),
                 ),
-              );
-            },
+              ],
+            ],
           );
         },
       ),
