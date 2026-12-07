@@ -30,7 +30,7 @@ void main() {
         contains('Ready stadium requires a verified target capacity: Test Stadium'),
       );
 
-      const verifiedCapacity = Stadium(
+      final verifiedCapacity = Stadium(
         name: 'Ready Stadium',
         city: 'Test City',
         capacity: '42,000',
@@ -44,7 +44,7 @@ void main() {
     });
 
     test('rejects invalid capacity and future verification dates', () {
-      const invalid = Stadium(
+      final invalid = Stadium(
         name: 'Invalid Stadium',
         city: 'Test City',
         capacity: 'غير متحقق',
