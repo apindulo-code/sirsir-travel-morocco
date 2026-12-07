@@ -1480,13 +1480,13 @@ class CityGuideScreen extends StatelessWidget {
           ),
           _transportCard(
             context,
-            icon: Icons.add_road_rounded,
+            icon: Icons.route,
             title: 'الطرق السيارة ومداخلها',
             query: 'motorway access points',
           ),
           _transportCard(
             context,
-            icon: Icons.directions_boat_filled_outlined,
+            icon: Icons.directions_boat,
             title: 'الموانئ',
             query: 'ports',
           ),
