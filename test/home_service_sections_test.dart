@@ -77,9 +77,9 @@ void main() {
   });
   testWidgets('home service grid localizes all four supported languages', (tester) async {
     const cases = <(Locale, List<String>)>[
-      (Locale('en'), ['Fan Hub', 'Destinations', 'Bookings', 'Transport']),
-      (Locale('fr'), ['Espace fans', 'Destinations', 'Réservations', 'Transport']),
-      (Locale('es'), ['Zona fans', 'Destinos', 'Reservas', 'Transporte']),
+      (Locale('en'), ['Morocco 2030', 'Explore destinations', 'Tickets & bookings', 'Transport & roads']),
+      (Locale('fr'), ['Maroc 2030', 'Explorer les destinations', 'Billets et réservations', 'Transport et routes']),
+      (Locale('es'), ['Marruecos 2030', 'Explorar destinos', 'Billetes y reservas', 'Transporte y carreteras']),
     ];
 
     for (final item in cases) {
