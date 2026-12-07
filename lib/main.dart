@@ -102,7 +102,7 @@ const Map<String, List<String>> appTranslations = {
   'المدينة': ['City', 'Ville', 'Ciudad'],
   'السعة': ['Capacity', 'Capacité', 'Capacidad'],
   'معلومات': ['Information', 'Informations', 'Información'],
-  'برنامج تأهيل SONARGES نحو 2030': ['SONARGES stadium programme towards 2030', 'Programme de modernisation des stades SONARGES vers 2030', 'Programa de modernización de estadios de SONARGES hacia 2030'],
+  'برنامج تأهيل SONARGES نحو 2030': ['SONARGES stadium readiness programme towards 2030', 'Programme de préparation des stades SONARGES vers 2030', 'Programa de preparación de estadios de SONARGES hacia 2030'],
   'برنامج التأهيل الرسمي': ['Official stadium programme', 'Programme officiel de modernisation', 'Programa oficial de modernización'],
   'مرشح ضمن برنامج تأهيل SONARGES': ['Included in the SONARGES readiness programme', 'Inscrit au programme de modernisation de SONARGES', 'Incluido en el programa de preparación de SONARGES'],
   'هذه الملاعب ضمن برنامج SONARGES لتحديث البنية الرياضية استعداداً لعام 2030. لا يعني ذلك تخصيص مباريات FIFA لأي ملعب. راجع المصدر الرسمي.': ['These venues are part of SONARGES infrastructure modernisation for 2030. This does not mean FIFA match allocation to any stadium. Check the official source.', 'Ces enceintes font partie du programme de modernisation des infrastructures de SONARGES pour 2030. Cela ne signifie pas qu’un match FIFA leur a été attribué. Consultez la source officielle.', 'Estos recintos forman parte del programa de modernización de infraestructuras de SONARGES para 2030. Esto no significa que FIFA haya asignado partidos a ningún estadio. Consulta la fuente oficial.'],
@@ -154,7 +154,6 @@ const Map<String, List<String>> appTranslations = {
   'ملعب أدرار': ['Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'],
   'المركب الرياضي بفاس': ['Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'],
   'رادار ملاعب المغرب': ['Morocco Stadium Guide', 'Guide des stades du Maroc', 'Guía de estadios de Marruecos'],
-  'برنامج تأهيل SONARGES نحو 2030': ['SONARGES stadium readiness programme towards 2030', 'Programme de préparation des stades SONARGES vers 2030', 'Programa de preparación de estadios de SONARGES hacia 2030'],
   'السعة: ': ['Capacity: ', 'Capacité : ', 'Capacidad: '],
 
   'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['Live matches and alerts will require an official schedule and results data source.', 'Les matchs et alertes en direct nécessiteront une source officielle pour les calendriers et les résultats.', 'Los partidos y avisos en directo requerirán una fuente oficial de horarios y resultados.'],
