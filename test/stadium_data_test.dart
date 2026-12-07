@@ -24,8 +24,9 @@ void main() {
       );
       expect(stadiums.first.name, 'ملعب الحسن الثاني الكبير');
       expect(stadiums.every((item) => item.nominationStatusLabel == 'مرشح ضمن برنامج تأهيل SONARGES'), isTrue);
+      expect(stadiums.first.operationalStatusLabel, 'قيد الإنشاء');
       expect(
-        stadiums.every((item) => item.operationalStatusLabel == 'قيد التحقق'),
+        stadiums.skip(1).every((item) => item.operationalStatusLabel == 'قيد التحقق'),
         isTrue,
       );
       expect(validateStadiumData(stadiums, now: now), isEmpty);
