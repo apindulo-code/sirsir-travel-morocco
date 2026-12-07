@@ -108,6 +108,7 @@ const Map<String, List<String>> appTranslations = {
   'هذه الملاعب ضمن برنامج SONARGES لتحديث البنية الرياضية استعداداً لعام 2030. لا يعني ذلك تخصيص مباريات FIFA لأي ملعب. راجع المصدر الرسمي.': ['These venues are part of SONARGES infrastructure modernisation for 2030. This does not mean FIFA match allocation to any stadium. Check the official source.', 'Ces enceintes font partie du programme de modernisation des infrastructures de SONARGES pour 2030. Cela ne signifie pas qu’un match FIFA leur a été attribué. Consultez la source officielle.', 'Estos recintos forman parte del programa de modernización de infraestructuras de SONARGES para 2030. Esto no significa que FIFA haya asignado partidos a ningún estadio. Consulta la fuente oficial.'],
   'الملاعب الستة مدرجة ضمن برنامج SONARGES للطريق إلى 2030؛ ولا يعني ذلك تخصيص مباريات FIFA أو تأكيد استضافة مباراة بعينها. السعات المستهدفة قيد التحقق من المصادر الرسمية.': ['The six venues are listed in SONARGES Road to 2030. This does not confirm FIFA match allocation or hosting of any specific match. Target capacities remain subject to official verification.', 'Les six enceintes figurent dans la feuille de route SONARGES 2030. Cela ne confirme aucune attribution de match FIFA ni l’accueil d’un match précis. Les capacités cibles restent à vérifier auprès des sources officielles.', 'Los seis recintos figuran en la hoja de ruta SONARGES 2030. Esto no confirma asignaciones de partidos de FIFA ni la celebración de un partido concreto. Las capacidades objetivo siguen pendientes de verificación oficial.'],
   'المصدر الرسمي': ['Official source', 'Source officielle', 'Fuente oficial'],
+  'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['These venues are part of SONARGES Road to 2030. This page does not announce FIFA match allocation or confirm that a specific match will be hosted here.', 'Ces enceintes font partie de la feuille de route SONARGES 2030. Cette page n’annonce aucune attribution de match FIFA et ne confirme pas l’accueil d’un match précis.', 'Estos recintos forman parte de la hoja de ruta SONARGES 2030. Esta página no anuncia asignaciones de partidos FIFA ni confirma que se dispute aquí un partido concreto.'],
   'مشروع ملعب جديد في إقليم بن سليمان ضمن برنامج SONARGES للطريق إلى 2030.': ['A new stadium project in Benslimane Province under the SONARGES Road to 2030 programme.', 'Un nouveau projet de stade dans la province de Benslimane dans le cadre de la feuille de route SONARGES 2030.', 'Un nuevo proyecto de estadio en la provincia de Benslimane dentro de la hoja de ruta SONARGES 2030.'],
   'مركب رياضي بالرباط ضمن برنامج تحديث البنية الرياضية للطريق إلى 2030.': ['A sports complex in Rabat included in the 2030 infrastructure modernisation programme.', 'Un complexe sportif à Rabat inscrit au programme de modernisation des infrastructures vers 2030.', 'Un complejo deportivo en Rabat incluido en el programa de modernización de infraestructuras hacia 2030.'],
   'ملعب مراكش ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.': ['Marrakech stadium in the SONARGES programme to upgrade venues to international standards.', 'Le stade de Marrakech fait partie du programme SONARGES de mise à niveau selon les normes internationales.', 'El estadio de Marrakech forma parte del programa SONARGES para adaptar los recintos a las normas internacionales.'],
@@ -153,9 +154,9 @@ const Map<String, List<String>> appTranslations = {
   'ملعب أدرار': ['Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'],
   'المركب الرياضي بفاس': ['Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'],
   'رادار ملاعب المغرب': ['Morocco Stadium Guide', 'Guide des stades du Maroc', 'Guía de estadios de Marruecos'],
-  tr('برنامج تأهيل SONARGES نحو 2030'): ['Discover Moroccan stadiums\nand sports cities', 'Découvrez les stades marocains\net les villes sportives', 'Descubre los estadios marroquíes\ny las ciudades deportivas'],
+  'برنامج تأهيل SONARGES نحو 2030': ['SONARGES stadium readiness programme towards 2030', 'Programme de préparation des stades SONARGES vers 2030', 'Programa de preparación de estadios de SONARGES hacia 2030'],
   'السعة: ': ['Capacity: ', 'Capacité : ', 'Capacidad: '],
-  tr('الملاعب الستة مدرجة ضمن برنامج SONARGES للطريق إلى 2030؛ ولا يعني ذلك تخصيص مباريات FIFA أو تأكيد استضافة مباراة بعينها. السعات المستهدفة قيد التحقق من المصادر الرسمية.'): ['This is general demo information. Live match or stadium-status data is not currently available.', 'Ces informations sont générales et données à titre de démonstration. Aucune donnée en direct sur les matchs ou l’état des stades n’est disponible.', 'Esta información es orientativa y de demostración. Actualmente no hay datos en directo sobre partidos o el estado de los estadios.'],
+
   'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['Live matches and alerts will require an official schedule and results data source.', 'Les matchs et alertes en direct nécessiteront une source officielle pour les calendriers et les résultats.', 'Los partidos y avisos en directo requerirán una fuente oficial de horarios y resultados.'],
   'تعذر فتح الخرائط. تحقق من اتصال الإنترنت.': ['Could not open maps. Check your internet connection.', 'Impossible d’ouvrir les cartes. Vérifiez votre connexion Internet.', 'No se pudieron abrir los mapas. Comprueba tu conexión a Internet.'],
   'افتح على الخريطة': ['Open map', 'Ouvrir la carte', 'Abrir mapa'],
@@ -1981,7 +1982,7 @@ class StadiumScreen extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'دليل المدن والملاعب المرشحة لكأس العالم 2030\nمعلومات السفر والتنقل حولها',
+                    tr('برنامج تأهيل SONARGES نحو 2030'),
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -2038,7 +2039,7 @@ class StadiumScreen extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'المدن الست مدرجة ضمن المواقع المرشحة في المغرب. الاختيار النهائي للملاعب والمدن لم يُحسم بعد من FIFA. السعات قيد التحقق.',
+            tr('الملاعب الستة مدرجة ضمن برنامج SONARGES للطريق إلى 2030؛ ولا يعني ذلك تخصيص مباريات FIFA أو تأكيد استضافة مباراة بعينها. السعات المستهدفة قيد التحقق من المصادر الرسمية.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
@@ -2093,9 +2094,30 @@ class StadiumDetailsScreen extends StatelessWidget {
               stadium.lastVerified?.toIso8601String().split('T').first ?? tr('لم يتم التحقق بعد'),
             ),
             _detail(Icons.info_outline, tr('معلومات'), tr(stadium.description)),
+            if (stadium.sourceUrl != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final uri = Uri.tryParse(stadium.sourceUrl!);
+                    if (uri == null) return;
+                    final opened = await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
+                    );
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(tr('المصدر الرسمي')),
+                ),
+              ),
             SizedBox(height: 20),
             Text(
-              'هذه مدينة وملعب مرشحان ضمن عملية التقييم. لا تعتبر هذه الصفحة إعلاناً عن ملعب مستضيف نهائي أو جدول مباريات.',
+              'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.',
               style: TextStyle(color: Colors.grey),
             ),
           ],
