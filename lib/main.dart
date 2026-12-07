@@ -2068,10 +2068,10 @@ class StadiumDetailsScreen extends StatelessWidget {
             SizedBox(height: 15),
             _detail(Icons.location_city, tr('المدينة'), cityLabel(stadium.city)),
             _detail(Icons.flag_outlined, tr('حالة الترشيح'), tr(stadium.nominationStatusLabel)),
-            _detail(Icons.construction_outlined, tr('الحالة التشغيلية'), tr(stadium.operationalStatusLabel)),
+            _detail(Icons.build_outlined, tr('الحالة التشغيلية'), tr(stadium.operationalStatusLabel)),
             _detail(Icons.people, tr('السعة'), stadium.capacity),
             if (stadium.targetCapacity != null)
-              _detail(Icons.groups_2_outlined, tr('السعة المستهدفة'), stadium.targetCapacity.toString()),
+              _detail(Icons.people_outline, tr('السعة المستهدفة'), stadium.targetCapacity.toString()),
             _detail(
               Icons.verified_outlined,
               tr('آخر تحقق'),
