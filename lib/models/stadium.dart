@@ -81,6 +81,12 @@ List<String> validateStadiumData(
     if (stadium.targetCapacity != null && stadium.targetCapacity! <= 0) {
       errors.add('Target capacity must be positive for ${stadium.name}');
     }
+    if (stadium.targetCapacity != null && stadium.lastVerified == null) {
+      errors.add('Target capacity requires a verification date: ${stadium.name}');
+    }
+    if (stadium.status == 'confirmed' && stadium.lastVerified == null) {
+      errors.add('Confirmed nomination requires a verification date: ${stadium.name}');
+    }
     if (stadium.operationalStatus == 'ready' &&
         stadium.targetCapacity == null) {
       errors.add('Ready stadium requires a verified target capacity: ${stadium.name}');
