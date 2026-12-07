@@ -124,7 +124,7 @@ final List<Stadium> stadiums = [
     status: 'candidate',
     operationalStatus: 'under_construction',
     lastVerified: DateTime(2026, 12, 7),
-    sourceUrl: _sonargesRoadTo2030,
+    sourceUrl: 'https://www.cg.gov.ma/fr/node/11479',
   ),
   Stadium(
     name: 'ملعب الأمير مولاي عبد الله',
