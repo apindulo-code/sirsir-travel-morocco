@@ -84,6 +84,19 @@ const Map<String, List<String>> appTranslations = {
   'الطرق السيارة ومداخلها': ['Motorways & access points', 'Autoroutes et accès', 'Autopistas y accesos'],
   'الموانئ': ['Ports', 'Ports', 'Puertos'],
   'ابحث في الخرائط': ['Search in Maps', 'Rechercher sur Maps', 'Buscar en Maps'],
+  'المصدر': ['Source', 'Source', 'Fuente'],
+  'قصر آيت بن حدو': ['Ksar of Ait-Ben-Haddou', 'Ksar d’Aït-Ben-Haddou', 'Ksar de Ait Ben Haddou'],
+  'مدينة الصويرة العتيقة': ['Medina of Essaouira', 'Médina d’Essaouira', 'Medina de Esauira'],
+  'موقع وليلي الأثري': ['Archaeological Site of Volubilis', 'Site archéologique de Volubilis', 'Yacimiento arqueológico de Volubilis'],
+  'شلالات أوزود': ['Ouzoud Falls', 'Cascades d’Ouzoud', 'Cascadas de Ouzoud'],
+  'مرزوكة وبوابة عرق الشبي': ['Merzouga & Erg Chebbi gateway', 'Merzouga et porte d’Erg Chebbi', 'Merzouga y puerta de Erg Chebbi'],
+  'خليج الداخلة': ['Dakhla Bay', 'Baie de Dakhla', 'Bahía de Dajla'],
+  'قصر محصن من العمارة الطينية على طريق القوافل بين الصحراء ومراكش، ومدرج ضمن قائمة التراث العالمي لليونسكو.': ['A fortified earthen ksar on the former caravan route between the Sahara and Marrakesh, inscribed on the UNESCO World Heritage List.', 'Un ksar fortifié en terre sur l’ancienne route caravanière entre le Sahara et Marrakech, inscrit au patrimoine mondial de l’UNESCO.', 'Un ksar fortificado de adobe en la antigua ruta caravanera entre el Sáhara y Marrakech, inscrito en la Lista del Patrimonio Mundial de la UNESCO.'],
+  'مدينة ساحلية محصنة من القرن الثامن عشر وميناء تاريخي مدرج ضمن قائمة التراث العالمي لليونسكو.': ['An 18th-century fortified coastal town and historic port inscribed on the UNESCO World Heritage List.', 'Une ville côtière fortifiée du XVIIIe siècle et un port historique inscrits au patrimoine mondial de l’UNESCO.', 'Una ciudad costera fortificada del siglo XVIII y puerto histórico inscrito en la Lista del Patrimonio Mundial de la UNESCO.'],
+  'موقع أثري مهم في المغرب، مدرج ضمن قائمة التراث العالمي لليونسكو منذ عام 1997.': ['An important archaeological site in Morocco, inscribed on the UNESCO World Heritage List in 1997.', 'Un site archéologique important au Maroc, inscrit au patrimoine mondial de l’UNESCO en 1997.', 'Un importante yacimiento arqueológico de Marruecos, inscrito en la Lista del Patrimonio Mundial de la UNESCO en 1997.'],
+  'شلالات طبيعية في إقليم أزيلال؛ نقطة الخريطة تعريفية للمنطقة وليست مدخل الزيارة.': ['Natural waterfalls in Azilal Province; the map pin is an area reference, not the visitor entrance.', 'Des cascades naturelles dans la province d’Azilal ; le repère cartographique indique la zone, pas l’entrée des visiteurs.', 'Cascadas naturales en la provincia de Azilal; el marcador indica la zona, no la entrada de visitantes.'],
+  'قرية بوابة قرب كثبان عرق الشبي في الصحراء الشرقية؛ الإحداثيات للقرية وليست نقطة مخيم أو جولة.': ['A gateway village beside the Erg Chebbi dunes in eastern Morocco; coordinates mark the village, not a camp or tour meeting point.', 'Un village-porte près des dunes de l’Erg Chebbi dans l’est du Maroc ; les coordonnées indiquent le village, pas un camp ou un point de rendez-vous.', 'Un pueblo de acceso junto a las dunas de Erg Chebbi, en el este de Marruecos; las coordenadas señalan el pueblo, no un campamento ni un punto de encuentro.'],
+  'خليج بحري صحراوي؛ الإحداثيات مؤشر للمنطقة وليست مدخل الميناء أو نقطة نشاط.': ['A Saharan marine bay; coordinates are an area marker, not the port entrance or an activity meeting point.', 'Une baie marine saharienne ; les coordonnées indiquent la zone, pas l’entrée du port ni un point d’activité.', 'Una bahía marina sahariana; las coordenadas indican la zona, no la entrada del puerto ni un punto de actividad.'],
   'تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.': ['Search results open in Maps. The app does not provide live transport timetables.', 'Les résultats s’ouvrent dans Maps. L’application ne fournit pas d’horaires de transport en direct.', 'Los resultados se abren en Maps. La aplicación no ofrece horarios de transporte en directo.'],
   'لا توجد معالم مسجلة لهذه المدينة بعد.': ['No attractions are listed for this city yet.', 'Aucun site n’est encore répertorié pour cette ville.', 'Todavía no hay lugares registrados para esta ciudad.'],
   'أماكن سياحية وخرائط': ['Places and maps', 'Lieux touristiques et cartes', 'Lugares turísticos y mapas'],
@@ -169,7 +182,7 @@ const Map<String, List<String>> appTranslations = {
   'رادار ملاعب المغرب': ['Morocco Stadium Guide', 'Guide des stades du Maroc', 'Guía de estadios de Marruecos'],
   'السعة: ': ['Capacity: ', 'Capacité : ', 'Capacidad: '],
 
-  'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['Live matches and alerts will require an official schedule and results data source.', 'Les matchs et alertes en direct nécessiteront une source officielle pour les calendriers et les résultats.', 'Los partidos y avisos en directo requerirán una fuente oficial de horarios y resultados.'],
+  'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['These venues are part of SONARGES Road to 2030. This page does not announce FIFA match allocation or confirm that a specific match will be hosted here.', 'Ces enceintes font partie de la feuille de route SONARGES 2030. Cette page n’annonce aucune attribution de match FIFA et ne confirme pas l’accueil d’un match précis.', 'Estos recintos forman parte de la hoja de ruta SONARGES 2030. Esta página no anuncia asignaciones de partidos FIFA ni confirma que se dispute aquí un partido concreto.'],
   'تعذر فتح الخرائط. تحقق من اتصال الإنترنت.': ['Could not open maps. Check your internet connection.', 'Impossible d’ouvrir les cartes. Vérifiez votre connexion Internet.', 'No se pudieron abrir los mapas. Comprueba tu conexión a Internet.'],
   'افتح على الخريطة': ['Open map', 'Ouvrir la carte', 'Abrir mapa'],
   'هذه اقتراحات تعريفية للزيارة. تحقق من أوقات العمل وشروط الدخول قبل التنقل.': ['These are suggested places to visit. Check opening hours and entry requirements before travelling.', 'Ces lieux sont proposés à titre indicatif. Vérifiez les horaires et les conditions d’accès avant de vous déplacer.', 'Estos son lugares sugeridos para visitar. Comprueba los horarios y las condiciones de acceso antes de desplazarte.'],
@@ -195,6 +208,10 @@ String cityLabel(String city) {
     'الحسيمة': ['Al Hoceima', 'Al Hoceïma', 'Alhucemas'], 'شفشاون': ['Chefchaouen', 'Chefchaouen', 'Chauen'],
     'ورزازات': ['Ouarzazate', 'Ouarzazate', 'Ouarzazate'], 'العيون': ['Laayoune', 'Laâyoune', 'El Aaiún'],
     'بن سليمان': ['Benslimane', 'Benslimane', 'Benslimane'],
+    'آيت بن حدو': ['Aït Benhaddou', 'Aït Benhaddou', 'Ait Ben Haddou'],
+    'مولاي إدريس زرهون': ['Moulay Idriss Zerhoun', 'Moulay Idriss Zerhoun', 'Mulay Idrís Zerhoun'],
+    'أزيلال': ['Azilal', 'Azilal', 'Azilal'],
+    'مرزوكة': ['Merzouga', 'Merzouga', 'Merzouga'],
     'الداخلة': ['Dakhla', 'Dakhla', 'Dajla']
   };
   final values = names[city];
@@ -925,12 +942,14 @@ class TouristPlace {
   final String description;
   final double latitude;
   final double longitude;
+  final String? sourceUrl;
   const TouristPlace({
     required this.name,
     required this.city,
     required this.description,
     required this.latitude,
     required this.longitude,
+    this.sourceUrl,
   });
 }
 
@@ -994,6 +1013,54 @@ const List<TouristPlace> touristPlaces = [
     city: 'الدار البيضاء',
     description: 'معلمة معمارية بارزة على ساحل المحيط الأطلسي.',
     latitude: 33.6084, longitude: -7.6326,
+  ),
+  TouristPlace(
+    name: 'قصر آيت بن حدو',
+    city: 'آيت بن حدو',
+    description: 'قصر محصن من العمارة الطينية على طريق القوافل بين الصحراء ومراكش، ومدرج ضمن قائمة التراث العالمي لليونسكو.',
+    latitude: 31.04722,
+    longitude: -7.12889,
+    sourceUrl: 'https://whc.unesco.org/en/list/444/maps/',
+  ),
+  TouristPlace(
+    name: 'مدينة الصويرة العتيقة',
+    city: 'الصويرة',
+    description: 'مدينة ساحلية محصنة من القرن الثامن عشر وميناء تاريخي مدرج ضمن قائمة التراث العالمي لليونسكو.',
+    latitude: 31.51411,
+    longitude: -9.77031,
+    sourceUrl: 'https://whc.unesco.org/en/list/753/maps/',
+  ),
+  TouristPlace(
+    name: 'موقع وليلي الأثري',
+    city: 'مولاي إدريس زرهون',
+    description: 'موقع أثري مهم في المغرب، مدرج ضمن قائمة التراث العالمي لليونسكو منذ عام 1997.',
+    latitude: 34.07389,
+    longitude: -5.55694,
+    sourceUrl: 'https://whc.unesco.org/en/list/836/maps/',
+  ),
+  TouristPlace(
+    name: 'شلالات أوزود',
+    city: 'أزيلال',
+    description: 'شلالات طبيعية في إقليم أزيلال؛ نقطة الخريطة تعريفية للمنطقة وليست مدخل الزيارة.',
+    latitude: 32.0151,
+    longitude: -6.7197,
+    sourceUrl: 'https://mapcarta.com/Ouzoud_Falls',
+  ),
+  TouristPlace(
+    name: 'مرزوكة وبوابة عرق الشبي',
+    city: 'مرزوكة',
+    description: 'قرية بوابة قرب كثبان عرق الشبي في الصحراء الشرقية؛ الإحداثيات للقرية وليست نقطة مخيم أو جولة.',
+    latitude: 31.099,
+    longitude: -4.012,
+    sourceUrl: 'https://www.visitouarzazate.com/en/destinations/merzouga',
+  ),
+  TouristPlace(
+    name: 'خليج الداخلة',
+    city: 'الداخلة',
+    description: 'خليج بحري صحراوي؛ الإحداثيات مؤشر للمنطقة وليست مدخل الميناء أو نقطة نشاط.',
+    latitude: 23.75,
+    longitude: -15.8333,
+    sourceUrl: 'https://rsis.ramsar.org/RISapp/files/RISrep/MA1470RISformer_160218.pdf',
   ),
 ];
 
