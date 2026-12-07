@@ -30,7 +30,7 @@
 
 ## تشغيل المشروع
 
-يتطلب Flutter stable وDart 3.3 أو أحدث.
+يتطلب المشروع Dart 3.10.0 أو أحدث وFlutter 3.38.1 أو أحدث؛ يستخدم GitHub Actions إصدار Flutter stable 3.50.0.
 
 ```bash
 flutter pub get
