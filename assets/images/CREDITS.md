@@ -1,8 +1,8 @@
 # Northern Morocco image credits
 
-All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date for each image after a successful download. Images are resized and converted to WebP; the original author and source are retained. The resulting WebP files are distributed under the same CC BY-SA 4.0 license as the source photographs. Attribution and license links must remain available in the app or its credits screen.
+All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date for each image after a successful download. Images are resized and converted to WebP; the original author and source are retained. Each WebP remains under the source file's applicable license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
 
-License: https://creativecommons.org/licenses/by-sa/4.0/
+License references: https://creativecommons.org/licenses/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 | Output file | Commons file title | Author | License | Source page | Download date (UTC) |
 |---|---|---|---|---|---|
@@ -13,6 +13,12 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 | tangier.webp | Panoramic view from Tangier.jpg | BilalKh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panoramic_view_from_Tangier.jpg | 2026-12-05 |
 | tetouan.webp | Médina de Tétouan.jpg | Walid El Ammouri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:M%C3%A9dina_de_T%C3%A9touan.jpg | 2026-12-05 |
 | asilah.webp | The Old Medina of Asilah.jpg | RACHID BAYA | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Old_Medina_of_Asilah.jpg | 2026-12-05 |
+| ait-benhaddou.webp | Aidbenhaddou.jpg | CarLaq | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aidbenhaddou.jpg | pending |
+| essaouira.webp | Essaouira morocco.jpg | Haythem El Bougrini | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Essaouira_morocco.jpg | pending |
+| erg-chebbi.webp | Erg Chebbi, Sahara Desert Morocco.jpg | cattan2011 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Erg_Chebbi,_Sahara_Desert_Morocco.jpg | pending |
+| volubilis.webp | The Roman Ruins of Volubilis - Morocco.jpg | Mustang Joe | CC0 1.0 | https://commons.wikimedia.org/wiki/File:The_Roman_Ruins_of_Volubilis_-_Morocco.jpg | pending |
+| ouzoud-falls.webp | Ouzoud Falls, Morocco, 20250126 1235 7438.jpg | Jakub Hałun | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Falls,_Morocco,_20250126_1235_7438.jpg | pending |
+| dakhla-lagoon.webp | FortecolorWestsaharaIII-30.jpg | Trincerone | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FortecolorWestsaharaIII-30.jpg | pending |
 
 ## Conversion and attribution record
 
