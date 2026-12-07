@@ -1,21 +1,26 @@
-/// Shared source of truth for the Moroccan stadium guide and the 2030 visitor hub.
+/// Shared source of truth for the six SONARGES Road to 2030 stadium projects.
 class Stadium {
   final String name;
   final String city;
+
+  /// Display text remains explicit when no capacity has been officially verified.
   final String capacity;
   final String description;
 
-  /// FIFA/hosting nomination state; independent from the venue's physical state.
+  /// Programme/nomination state; independent from physical readiness.
   final String status;
 
-  /// Physical readiness state. Unknown values remain explicitly pending verification.
+  /// Physical readiness state, based only on the cited source.
   final String operationalStatus;
 
-  /// Officially sourced target capacity, in spectators. Null means not verified.
+  /// Officially sourced target capacity, in spectators. Null means unverified.
   final int? targetCapacity;
 
-  /// Date on which the source data was last checked; null means not yet verified.
+  /// Date on which this record was checked against its source.
   final DateTime? lastVerified;
+
+  /// Primary official source for programme membership and project status.
+  final String? sourceUrl;
 
   const Stadium({
     required this.name,
@@ -26,12 +31,13 @@ class Stadium {
     this.operationalStatus = 'verification_pending',
     this.targetCapacity,
     this.lastVerified,
+    this.sourceUrl,
   });
 
   String get nominationStatusLabel => switch (status) {
-        'candidate' => 'مرشح',
+        'candidate' => 'مرشح ضمن برنامج تأهيل SONARGES',
         'confirmed' => 'مؤكد',
-        'rejected' => 'مرفوض',
+        'rejected' => 'مستبعد',
         _ => 'قيد التحقق',
       };
 
@@ -81,6 +87,13 @@ List<String> validateStadiumData(
     if (stadium.targetCapacity != null && stadium.targetCapacity! <= 0) {
       errors.add('Target capacity must be positive for ${stadium.name}');
     }
+    if (stadium.status == 'candidate' &&
+        (stadium.sourceUrl == null || stadium.sourceUrl!.isEmpty)) {
+      errors.add('Candidate stadium requires a source URL: ${stadium.name}');
+    }
+    if (stadium.status == 'candidate' && stadium.lastVerified == null) {
+      errors.add('Candidate stadium requires a verification date: ${stadium.name}');
+    }
     if (stadium.targetCapacity != null && stadium.lastVerified == null) {
       errors.add('Target capacity requires a verification date: ${stadium.name}');
     }
@@ -100,41 +113,57 @@ List<String> validateStadiumData(
   return errors;
 }
 
-const List<Stadium> stadiums = [
+const _sonargesRoadTo2030 = 'https://www.sonarges.ma/horizon-2030/';
+
+final List<Stadium> stadiums = [
   Stadium(
-    name: 'ملعب ابن بطوطة',
-    city: 'طنجة',
+    name: 'ملعب الحسن الثاني الكبير',
+    city: 'بن سليمان',
     capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب كبير بمدينة طنجة، يحتضن مباريات كرة القدم.',
-  ),
-  Stadium(
-    name: 'مركب محمد الخامس',
-    city: 'الدار البيضاء',
-    capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'من أشهر الملاعب المغربية في مدينة الدار البيضاء.',
+    description: 'مشروع ملعب جديد في إقليم بن سليمان ضمن برنامج SONARGES للطريق إلى 2030.',
+    status: 'candidate',
+    operationalStatus: 'under_construction',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
   ),
   Stadium(
     name: 'ملعب الأمير مولاي عبد الله',
     city: 'الرباط',
     capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي رئيسي بالعاصمة الرباط.',
+    description: 'مركب رياضي بالرباط ضمن برنامج تحديث البنية الرياضية للطريق إلى 2030.',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
   ),
   Stadium(
     name: 'الملعب الكبير لمراكش',
     city: 'مراكش',
     capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة مراكش.',
+    description: 'ملعب مراكش ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
   ),
   Stadium(
-    name: 'ملعب أدرار',
+    name: 'الملعب الكبير لطنجة',
+    city: 'طنجة',
+    capacity: 'قيد التحقق من المصدر الرسمي',
+    description: 'ملعب طنجة ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
+  ),
+  Stadium(
+    name: 'الملعب الكبير لأكادير',
     city: 'أكادير',
     capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة أكادير.',
+    description: 'ملعب أكادير ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
   ),
   Stadium(
     name: 'المركب الرياضي بفاس',
     city: 'فاس',
     capacity: 'قيد التحقق من المصدر الرسمي',
-    description: 'ملعب رياضي بمدينة فاس.',
+    description: 'المركب الرياضي بفاس ضمن برنامج SONARGES للتحديث والتشغيل.',
+    lastVerified: DateTime(2026, 12, 7),
+    sourceUrl: _sonargesRoadTo2030,
   ),
 ];
