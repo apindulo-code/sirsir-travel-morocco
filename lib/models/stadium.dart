@@ -27,6 +27,22 @@ class Stadium {
     this.targetCapacity,
     this.lastVerified,
   });
+
+  String get nominationStatusLabel => switch (status) {
+        'candidate' => 'مرشح',
+        'confirmed' => 'مؤكد',
+        'rejected' => 'مرفوض',
+        _ => 'قيد التحقق',
+      };
+
+  String get operationalStatusLabel => switch (operationalStatus) {
+        'ready' => 'جاهز',
+        'operational' => 'قيد التشغيل',
+        'under_construction' => 'قيد الإنشاء',
+        'renovation' => 'قيد التجديد',
+        'planned' => 'مخطط',
+        _ => 'قيد التحقق',
+      };
 }
 
 const _validStadiumStatuses = <String>{
