@@ -74,6 +74,7 @@ const Map<String, List<String>> appTranslations = {
   'ملاعب المغرب': ['Moroccan stadiums', 'Stades du Maroc', 'Estadios de Marruecos'],
   'اكتشف المغرب': ['Discover Morocco', 'Découvrir le Maroc', 'Descubre Marruecos'],
   'دليل المدينة': ['City guide', 'Guide de la ville', 'Guía de la ciudad'],
+  'المعالم السياحية': ['Tourist attractions', 'Sites touristiques', 'Atracciones turísticas'],
   'المعالم المسجلة في التطبيق': ['Attractions listed in the app', 'Sites répertoriés dans l’application', 'Lugares incluidos en la aplicación'],
   'النقل والوصول': ['Transport & arrival', 'Transport et accès', 'Transporte y llegada'],
   'محطات القطار': ['Train stations', 'Gares ferroviaires', 'Estaciones de tren'],
