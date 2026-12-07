@@ -2,8 +2,9 @@
 """Download licensed Commons photos, convert to WebP, and upload to an explicit feature branch.
 
 Requires: python -m pip install requests pillow
-Set GITHUB_TOKEN and GITHUB_BRANCH in the environment. The script refuses to
-write to main. Use a narrowly scoped token and never paste it into this file.
+Set GITHUB_TOKEN and GITHUB_BRANCH in the environment. Optionally set
+ASSET_FILTER to a comma-separated list of output filenames. The script refuses
+to write to main. Use a narrowly scoped token and never paste it into this file.
 """
 from __future__ import annotations
 
