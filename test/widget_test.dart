@@ -57,7 +57,7 @@ void main() {
       const MaterialApp(home: Fan2030HubScreen(language: 'ar')),
     );
     expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
-    expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+    expect(find.text('ملعب الحسن الثاني الكبير'), findsOneWidget);
 
     await tester.tap(find.text('عبارات مفيدة'));
     await tester.pumpAndSettle();
