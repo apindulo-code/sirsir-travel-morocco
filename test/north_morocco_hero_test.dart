@@ -126,4 +126,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('northern Morocco hero localizes for English and Spanish', (tester) async {
+    await tester.pumpWidget(
+      _testApp(const Locale('en'), const NorthMoroccoHero()),
+    );
+    expect(find.text('Where the sea meets the forest'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _testApp(const Locale('es'), const NorthMoroccoHero()),
+    );
+    expect(find.text('Donde el mar se encuentra con el bosque'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
