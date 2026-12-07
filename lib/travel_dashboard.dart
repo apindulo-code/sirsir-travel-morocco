@@ -8,6 +8,17 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+/// Weather and prayer data are travel-sensitive: never show an old cache as current.
+/// Prayer times also expire at the device's local date boundary.
+bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
+  final age = now.difference(savedAt);
+  return !age.isNegative &&
+      age <= const Duration(hours: 6) &&
+      savedAt.year == now.year &&
+      savedAt.month == now.month &&
+      savedAt.day == now.day;
+}
+
 class TravelDashboard extends StatefulWidget {
   const TravelDashboard({super.key, this.language = 'ar'});
 
@@ -356,6 +367,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         return false;
       }
       final cachedAt = DateTime.fromMillisecondsSinceEpoch(savedAt);
+      if (!isTravelWeatherCacheFresh(cachedAt, DateTime.now())) {
+        return false;
+      }
       setState(() {
         weather = cachedWeather;
         prayer = cachedPrayer;
