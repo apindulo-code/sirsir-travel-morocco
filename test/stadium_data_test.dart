@@ -8,8 +8,9 @@ void main() {
     test('candidate status remains independent from operational status', () {
       expect(stadiums, hasLength(6));
       expect(stadiums.every((item) => item.status == 'candidate'), isTrue);
+      expect(stadiums.first.operationalStatus, 'under_construction');
       expect(
-        stadiums.every((item) => item.operationalStatus == 'verification_pending'),
+        stadiums.skip(1).every((item) => item.operationalStatus == 'verification_pending'),
         isTrue,
       );
       expect(stadiums.every((item) => item.targetCapacity == null), isTrue);
@@ -31,7 +32,7 @@ void main() {
     });
 
     test('ready stadium requires a positive target capacity', () {
-      const missingCapacity = Stadium(
+      final missingCapacity = Stadium(
         name: 'Test Stadium',
         city: 'Test City',
         capacity: 'غير متحقق',
