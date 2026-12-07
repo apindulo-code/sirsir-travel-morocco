@@ -40,5 +40,6 @@ flutter:
     - assets/images/home/
     - assets/images/banners/
     - assets/images/destinations/
+    - assets/images/CREDITS.md
     - docs/PRIVACY_POLICY_AR.md
     - docs/TERMS_AR.md
