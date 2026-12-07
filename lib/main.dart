@@ -1555,27 +1555,37 @@ class ImageCreditsScreen extends StatelessWidget {
                 for (var index = 0; index < credits.length; index++) ...[
                   if (index > 0) const SizedBox(height: 8),
                   Card(
-                    child: ListTile(
-                      title: Text(credits[index].filename),
-                      subtitle: Column(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  credits[index].filename,
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: tr('المصدر'),
+                                icon: const Icon(Icons.open_in_new),
+                                onPressed: () => _openSource(
+                                  context,
+                                  credits[index].sourceUrl,
+                                ),
+                              ),
+                            ],
+                          ),
                           Text(credits[index].title),
+                          const SizedBox(height: 4),
                           Text('${tr('المصور')}: ${credits[index].author}'),
                           Text('${tr('الترخيص')}: ${credits[index].license}'),
                           Text(
                             '${tr('تاريخ التنزيل')}: ${credits[index].downloadDate == 'pending' ? tr('قيد التنزيل') : credits[index].downloadDate}',
                           ),
                         ],
-                      ),
-                      trailing: IconButton(
-                        tooltip: tr('المصدر'),
-                        icon: const Icon(Icons.open_in_new),
-                        onPressed: () => _openSource(
-                          context,
-                          credits[index].sourceUrl,
-                        ),
                       ),
                     ),
                   ),
