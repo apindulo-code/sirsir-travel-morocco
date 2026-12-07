@@ -1251,9 +1251,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
@@ -1548,38 +1551,40 @@ class ImageCreditsScreen extends StatelessWidget {
           if (credits.isEmpty) {
             return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
           }
-          return ListView(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              for (var index = 0; index < credits.length; index++) ...[
-                if (index > 0) const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    title: Text(credits[index].filename),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(credits[index].title),
-                        Text('${tr('المصور')}: ${credits[index].author}'),
-                        Text('${tr('الترخيص')}: ${credits[index].license}'),
-                        Text(
-                          '${tr('تاريخ التنزيل')}: ${credits[index].downloadDate == 'pending' ? tr('قيد التنزيل') : credits[index].downloadDate}',
+            child: Column(
+              children: [
+                for (var index = 0; index < credits.length; index++) ...[
+                  if (index > 0) const SizedBox(height: 8),
+                  Card(
+                    child: ListTile(
+                      title: Text(credits[index].filename),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(credits[index].title),
+                          Text('${tr('المصور')}: ${credits[index].author}'),
+                          Text('${tr('الترخيص')}: ${credits[index].license}'),
+                          Text(
+                            '${tr('تاريخ التنزيل')}: ${credits[index].downloadDate == 'pending' ? tr('قيد التنزيل') : credits[index].downloadDate}',
+                          ),
+                        ],
+                      ),
+                      trailing: IconButton(
+                        tooltip: tr('المصدر'),
+                        icon: const Icon(Icons.open_in_new),
+                        onPressed: () => _openSource(
+                          context,
+                          credits[index].sourceUrl,
                         ),
-                      ],
-                    ),
-                    trailing: IconButton(
-                      tooltip: tr('المصدر'),
-                      icon: const Icon(Icons.open_in_new),
-                      onPressed: () => _openSource(
-                        context,
-                        credits[index].sourceUrl,
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
@@ -1773,7 +1778,9 @@ class CityGuideScreen extends StatelessWidget {
             tr('تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.'),
             style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
