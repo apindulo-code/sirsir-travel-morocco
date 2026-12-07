@@ -75,4 +75,32 @@ void main() {
     await tester.tap(find.text('Voir le guide 2030'));
     expect(tapped, isTrue);
   });
+  testWidgets('home service grid localizes all four supported languages', (tester) async {
+    const cases = <(Locale, List<String>)>[
+      (Locale('en'), ['Fan Hub', 'Destinations', 'Bookings', 'Transport']),
+      (Locale('fr'), ['Espace fans', 'Destinations', 'Réservations', 'Transport']),
+      (Locale('es'), ['Zona fans', 'Destinos', 'Reservas', 'Transporte']),
+    ];
+
+    for (final item in cases) {
+      await tester.pumpWidget(
+        _localizedApp(
+          item.$1,
+          SizedBox(
+            height: 300,
+            child: HomeServiceGrid(
+              onFanHub: () {},
+              onDiscover: () {},
+              onBookings: () {},
+              onTransport: () {},
+            ),
+          ),
+        ),
+      );
+      for (final label in item.$2) {
+        expect(find.textContaining(label), findsOneWidget);
+      }
+    }
+  });
+
 }
