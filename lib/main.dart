@@ -953,6 +953,7 @@ class TouristPlace {
   final double latitude;
   final double longitude;
   final String? sourceUrl;
+  final String? imageAsset;
   const TouristPlace({
     required this.name,
     required this.city,
@@ -960,6 +961,7 @@ class TouristPlace {
     required this.latitude,
     required this.longitude,
     this.sourceUrl,
+    this.imageAsset,
   });
 }
 
@@ -967,12 +969,14 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'المدينة العتيقة',
     city: 'تطوان',
+    imageAsset: 'assets/images/destinations/tetouan.webp',
     description: 'أزقة تاريخية وأسواق تقليدية، وهي جزء من التراث العالمي لليونسكو.',
     latitude: 35.5711, longitude: -5.3724,
   ),
   TouristPlace(
     name: 'قصبة شفشاون',
     city: 'شفشاون',
+    imageAsset: 'assets/images/destinations/chefchaouen.webp',
     description: 'قصبة تاريخية وحديقة هادئة في قلب المدينة الزرقاء.',
     latitude: 35.1688, longitude: -5.2636,
   ),
@@ -1027,6 +1031,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'قصر آيت بن حدو',
     city: 'آيت بن حدو',
+    imageAsset: 'assets/images/destinations/ait-benhaddou.webp',
     description: 'قصر محصن من العمارة الطينية على طريق القوافل بين الصحراء ومراكش، ومدرج ضمن قائمة التراث العالمي لليونسكو.',
     latitude: 31.04722,
     longitude: -7.12889,
@@ -1035,6 +1040,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'مدينة الصويرة العتيقة',
     city: 'الصويرة',
+    imageAsset: 'assets/images/destinations/essaouira.webp',
     description: 'مدينة ساحلية محصنة من القرن الثامن عشر وميناء تاريخي مدرج ضمن قائمة التراث العالمي لليونسكو.',
     latitude: 31.51411,
     longitude: -9.77031,
@@ -1043,6 +1049,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'موقع وليلي الأثري',
     city: 'مولاي إدريس زرهون',
+    imageAsset: 'assets/images/destinations/volubilis.webp',
     description: 'موقع أثري مهم في المغرب، مدرج ضمن قائمة التراث العالمي لليونسكو منذ عام 1997.',
     latitude: 34.07389,
     longitude: -5.55694,
@@ -1051,6 +1058,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'شلالات أوزود',
     city: 'أزيلال',
+    imageAsset: 'assets/images/destinations/ouzoud-falls.webp',
     description: 'شلالات طبيعية في إقليم أزيلال؛ نقطة الخريطة تعريفية للمنطقة وليست مدخل الزيارة.',
     latitude: 32.0151,
     longitude: -6.7197,
@@ -1059,6 +1067,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'مرزوكة وبوابة عرق الشبي',
     city: 'مرزوكة',
+    imageAsset: 'assets/images/destinations/erg-chebbi.webp',
     description: 'قرية بوابة قرب كثبان عرق الشبي في الصحراء الشرقية؛ الإحداثيات للقرية وليست نقطة مخيم أو جولة.',
     latitude: 31.099,
     longitude: -4.012,
@@ -1067,6 +1076,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'خليج الداخلة',
     city: 'الداخلة',
+    imageAsset: 'assets/images/destinations/dakhla-lagoon.webp',
     description: 'خليج بحري صحراوي؛ الإحداثيات مؤشر للمنطقة وليست مدخل الميناء أو نقطة نشاط.',
     latitude: 23.75,
     longitude: -15.8333,
@@ -1320,22 +1330,44 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               ),
                               child: Stack(
                                 children: [
-                                  const PositionedDirectional(
-                                    end: 8,
-                                    bottom: 4,
-                                    child: Icon(
-                                      Icons.landscape_outlined,
-                                      size: 78,
-                                      color: Color(0x33FFFFFF),
+                                  if (place.imageAsset != null)
+                                    Positioned.fill(
+                                      child: Image.asset(
+                                        place.imageAsset!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Center(
+                                          child: Icon(
+                                            place.icon,
+                                            size: 46,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  const Center(
-                                    child: Icon(
-                                      Icons.place_rounded,
-                                      size: 46,
-                                      color: Colors.white,
+                                  if (place.imageAsset != null)
+                                    Positioned.fill(
+                                      child: Container(
+                                        color: Colors.black.withValues(alpha: 0.14),
+                                      ),
                                     ),
-                                  ),
+                                  if (place.imageAsset == null)
+                                    const PositionedDirectional(
+                                      end: 8,
+                                      bottom: 4,
+                                      child: Icon(
+                                        Icons.landscape_outlined,
+                                        size: 78,
+                                        color: Color(0x33FFFFFF),
+                                      ),
+                                    ),
+                                  if (place.imageAsset == null)
+                                    const Center(
+                                      child: Icon(
+                                        Icons.place_rounded,
+                                        size: 46,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                                   PositionedDirectional(
                                     top: 6,
                                     end: 6,
@@ -1644,7 +1676,21 @@ class CityGuideScreen extends StatelessWidget {
             ...attractions.map(
               (place) => Card(
                 child: ListTile(
-                  leading: const Icon(Icons.place_outlined, color: primaryRed),
+                  leading: place.imageAsset == null
+                      ? const Icon(Icons.place_outlined, color: primaryRed)
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            place.imageAsset!,
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.place_outlined,
+                              color: primaryRed,
+                            ),
+                          ),
+                        ),
                   title: Text(tr(place.name)),
                   subtitle: Text(tr(place.description)),
                   trailing: place.sourceUrl == null
