@@ -81,6 +81,8 @@ const Map<String, List<String>> appTranslations = {
   'المطارات': ['Airports', 'Aéroports', 'Aeropuertos'],
   'محطات الحافلات': ['Bus stations', 'Gares routières', 'Estaciones de autobuses'],
   'مواقف سيارات الأجرة': ['Taxi ranks', 'Stations de taxis', 'Paradas de taxi'],
+  'الطرق السيارة ومداخلها': ['Motorways & access points', 'Autoroutes et accès', 'Autopistas y accesos'],
+  'الموانئ': ['Ports', 'Ports', 'Puertos'],
   'ابحث في الخرائط': ['Search in Maps', 'Rechercher sur Maps', 'Buscar en Maps'],
   'تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.': ['Search results open in Maps. The app does not provide live transport timetables.', 'Les résultats s’ouvrent dans Maps. L’application ne fournit pas d’horaires de transport en direct.', 'Los resultados se abren en Maps. La aplicación no ofrece horarios de transporte en directo.'],
   'لا توجد معالم مسجلة لهذه المدينة بعد.': ['No attractions are listed for this city yet.', 'Aucun site n’est encore répertorié pour cette ville.', 'Todavía no hay lugares registrados para esta ciudad.'],
@@ -1122,17 +1124,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }
   }
 
-  Future<void> _openMap(BuildContext context, TouristPlace place) async {
-    final query = Uri.encodeComponent('${place.name} ${place.city} المغرب');
-    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('تعذر فتح الخرائط. تحقق من اتصال الإنترنت.'))),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1486,6 +1477,18 @@ class CityGuideScreen extends StatelessWidget {
             icon: Icons.local_taxi_rounded,
             title: 'مواقف سيارات الأجرة',
             query: 'taxi ranks',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.add_road_rounded,
+            title: 'الطرق السيارة ومداخلها',
+            query: 'motorway access points',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.directions_boat_filled_outlined,
+            title: 'الموانئ',
+            query: 'ports',
           ),
           const SizedBox(height: 10),
           Text(
