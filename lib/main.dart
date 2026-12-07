@@ -1415,6 +1415,20 @@ class CityGuideScreen extends StatelessWidget {
 
   const CityGuideScreen({super.key, required this.city});
 
+  Future<void> _openSource(BuildContext context, String sourceUrl) async {
+    final uri = Uri.tryParse(sourceUrl);
+    if (uri == null) return;
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+      );
+    }
+  }
+
   Future<void> _openMapSearch(BuildContext context, String term) async {
     final query = Uri.encodeComponent('$term ${cityLabel(city)} Morocco');
     final uri = Uri.parse(
@@ -1507,7 +1521,13 @@ class CityGuideScreen extends StatelessWidget {
                   leading: const Icon(Icons.place_outlined, color: primaryRed),
                   title: Text(tr(place.name)),
                   subtitle: Text(tr(place.description)),
-                  trailing: const Icon(Icons.map_outlined),
+                  trailing: place.sourceUrl == null
+                      ? const Icon(Icons.map_outlined)
+                      : IconButton(
+                          tooltip: tr('المصدر'),
+                          icon: const Icon(Icons.open_in_new),
+                          onPressed: () => _openSource(context, place.sourceUrl!),
+                        ),
                   onTap: () => _openMapSearch(
                     context,
                     '${place.name} ${cityLabel(city)}',
