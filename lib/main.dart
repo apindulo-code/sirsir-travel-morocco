@@ -43,7 +43,7 @@ const Map<String, List<String>> appTranslations = {
   'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.': ['Account services are temporarily unavailable. You can still use travel information and maps as a guest. Please check Firebase settings and your internet connection.', 'Les services de compte sont temporairement indisponibles. Vous pouvez toujours consulter les informations de voyage et les cartes en tant qu’invité. Vérifiez les paramètres Firebase et votre connexion Internet.', 'Los servicios de cuenta no están disponibles temporalmente. Aún puedes consultar la información de viaje y los mapas como invitado. Comprueba la configuración de Firebase y tu conexión a Internet.'],
   'مخطط الطريق بين المدن': ['Intercity route planner', 'Planificateur d’itinéraires entre villes', 'Planificador de rutas entre ciudades'],
   'المفضلة': ['Favorites', 'Favoris', 'Favoritos'],
-  'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a place to open its map.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez un lieu pour ouvrir sa carte.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige un lugar para abrir su mapa.'],
+  'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مدينة لعرض المعالم وخيارات الوصول.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a city to explore attractions and arrival options.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez une ville pour découvrir les sites et les accès.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige una ciudad para explorar lugares y opciones de llegada.'],
   'لا توجد أماكن مفضلة بعد': ['No saved places yet', 'Aucun lieu enregistré pour le moment', 'Aún no hay lugares guardados'],
   'إزالة من المفضلة': ['Remove from favorites', 'Retirer des favoris', 'Quitar de favoritos'],
   'تعذر حفظ التغيير. حاول مرة أخرى.': ['Could not save the change. Please try again.', 'Impossible d’enregistrer la modification. Veuillez réessayer.', 'No se pudo guardar el cambio. Inténtalo de nuevo.'],
@@ -73,6 +73,16 @@ const Map<String, List<String>> appTranslations = {
   'رادار الملاعب': ['Stadium guide', 'Guide des stades', 'Guía de estadios'],
   'ملاعب المغرب': ['Moroccan stadiums', 'Stades du Maroc', 'Estadios de Marruecos'],
   'اكتشف المغرب': ['Discover Morocco', 'Découvrir le Maroc', 'Descubre Marruecos'],
+  'دليل المدينة': ['City guide', 'Guide de la ville', 'Guía de la ciudad'],
+  'المعالم المسجلة في التطبيق': ['Attractions listed in the app', 'Sites répertoriés dans l’application', 'Lugares incluidos en la aplicación'],
+  'النقل والوصول': ['Transport & arrival', 'Transport et accès', 'Transporte y llegada'],
+  'محطات القطار': ['Train stations', 'Gares ferroviaires', 'Estaciones de tren'],
+  'المطارات': ['Airports', 'Aéroports', 'Aeropuertos'],
+  'محطات الحافلات': ['Bus stations', 'Gares routières', 'Estaciones de autobuses'],
+  'مواقف سيارات الأجرة': ['Taxi ranks', 'Stations de taxis', 'Paradas de taxi'],
+  'ابحث في الخرائط': ['Search in Maps', 'Rechercher sur Maps', 'Buscar en Maps'],
+  'تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.': ['Search results open in Maps. The app does not provide live transport timetables.', 'Les résultats s’ouvrent dans Maps. L’application ne fournit pas d’horaires de transport en direct.', 'Los resultados se abren en Maps. La aplicación no ofrece horarios de transporte en directo.'],
+  'لا توجد معالم مسجلة لهذه المدينة بعد.': ['No attractions are listed for this city yet.', 'Aucun site n’est encore répertorié pour cette ville.', 'Todavía no hay lugares registrados para esta ciudad.'],
   'أماكن سياحية وخرائط': ['Places and maps', 'Lieux touristiques et cartes', 'Lugares turísticos y mapas'],
   'الحجز الرسمي للتذاكر': ['Official ticket booking', 'Réservation officielle des billets', 'Reserva oficial de billetes'],
   'انتقل إلى المنصات الرسمية للتحقق من المواعيد والأسعار وإتمام الدفع بأمان.': ['Visit official platforms to check schedules and prices and pay securely.', 'Consultez les plateformes officielles pour vérifier les horaires et les prix et payer en toute sécurité.', 'Visita las plataformas oficiales para consultar horarios y precios y pagar de forma segura.'],
@@ -1157,7 +1167,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 const Icon(Icons.explore_outlined, color: Colors.white, size: 34),
                 const SizedBox(height: 12),
                 Text(
-                  tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.'),
+                  tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مدينة لعرض المعالم وخيارات الوصول.'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 19,
@@ -1212,7 +1222,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: InkWell(
-                      onTap: () => _openMap(context, place),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CityGuideScreen(city: place.city),
+                        ),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -1307,7 +1322,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   ),
                                   const Spacer(),
                                   Text(
-                                    tr('افتح على الخريطة'),
+                                    tr('دليل المدينة'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1335,6 +1350,152 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 }
 
 // -------------------- INTERACTIVE MOROCCO MAP --------------------
+
+class CityGuideScreen extends StatelessWidget {
+  final String city;
+
+  const CityGuideScreen({super.key, required this.city});
+
+  Future<void> _openMapSearch(BuildContext context, String term) async {
+    final query = Uri.encodeComponent('$term ${cityLabel(city)} Morocco');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$query',
+    );
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الخرائط. تحقق من اتصال الإنترنت.'))),
+      );
+    }
+  }
+
+  Widget _transportCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String query,
+  }) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon, color: primaryRed),
+        title: Text(tr(title)),
+        subtitle: Text(tr('ابحث في الخرائط')),
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () => _openMapSearch(context, query),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final attractions = touristPlaces.where((place) => place.city == city).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(cityLabel(city))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.location_city, color: Colors.white, size: 34),
+                const SizedBox(height: 12),
+                Text(
+                  cityLabel(city),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tr('المعالم المسجلة في التطبيق'),
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            tr('المعالم السياحية'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          if (attractions.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tr('لا توجد معالم مسجلة لهذه المدينة بعد.')),
+              ),
+            )
+          else
+            ...attractions.map(
+              (place) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.place_outlined, color: primaryRed),
+                  title: Text(tr(place.name)),
+                  subtitle: Text(tr(place.description)),
+                  trailing: const Icon(Icons.map_outlined),
+                  onTap: () => _openMapSearch(
+                    context,
+                    '${place.name} ${cityLabel(city)}',
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 18),
+          Text(
+            tr('النقل والوصول'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          _transportCard(
+            context,
+            icon: Icons.train_rounded,
+            title: 'محطات القطار',
+            query: 'train stations',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.flight_rounded,
+            title: 'المطارات',
+            query: 'airports',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.directions_bus_rounded,
+            title: 'محطات الحافلات',
+            query: 'bus stations',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.local_taxi_rounded,
+            title: 'مواقف سيارات الأجرة',
+            query: 'taxi ranks',
+          ),
+          const SizedBox(height: 10),
+          Text(
+            tr('تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.'),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class MoroccoMapScreen extends StatelessWidget {
   const MoroccoMapScreen({super.key});
