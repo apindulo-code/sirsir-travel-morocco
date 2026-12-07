@@ -18,6 +18,8 @@ void main() {
     expect(find.text('المطارات'), findsOneWidget);
     expect(find.text('محطات الحافلات'), findsOneWidget);
     expect(find.text('مواقف سيارات الأجرة'), findsOneWidget);
+    expect(find.text('الطرق السيارة ومداخلها'), findsOneWidget);
+    expect(find.text('الموانئ'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -31,6 +33,8 @@ void main() {
     expect(find.text('Airports'), findsOneWidget);
     expect(find.text('Bus stations'), findsOneWidget);
     expect(find.text('Taxi ranks'), findsOneWidget);
+    expect(find.text('Motorways & access points'), findsOneWidget);
+    expect(find.text('Ports'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
