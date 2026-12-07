@@ -963,6 +963,22 @@ class TouristPlace {
     this.sourceUrl,
     this.imageAsset,
   });
+
+  IconData get icon {
+    if (name.contains('قصبة') || name.contains('قصر')) {
+      return Icons.account_balance_rounded;
+    }
+    if (name.contains('شلال') || name.contains('خليج') || name.contains('رأس الماء')) {
+      return Icons.water_rounded;
+    }
+    if (name.contains('مغارة')) {
+      return Icons.landscape_rounded;
+    }
+    if (name.contains('مدينة') || name.contains('مركب')) {
+      return Icons.location_city_rounded;
+    }
+    return Icons.place_rounded;
+  }
 }
 
 const List<TouristPlace> touristPlaces = [
