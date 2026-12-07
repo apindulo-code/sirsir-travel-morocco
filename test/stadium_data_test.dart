@@ -13,7 +13,16 @@ void main() {
         isTrue,
       );
       expect(stadiums.every((item) => item.targetCapacity == null), isTrue);
-      expect(stadiums.every((item) => item.nominationStatusLabel == 'مرشح'), isTrue);
+      expect(
+        stadiums.every((item) => item.sourceUrl == 'https://www.sonarges.ma/horizon-2030/'),
+        isTrue,
+      );
+      expect(
+        stadiums.every((item) => item.lastVerified == DateTime(2026, 12, 7)),
+        isTrue,
+      );
+      expect(stadiums.first.name, 'ملعب الحسن الثاني الكبير');
+      expect(stadiums.every((item) => item.nominationStatusLabel == 'مرشح ضمن برنامج تأهيل SONARGES'), isTrue);
       expect(
         stadiums.every((item) => item.operationalStatusLabel == 'قيد التحقق'),
         isTrue,
@@ -29,6 +38,8 @@ void main() {
         description: 'Test data',
         status: 'candidate',
         operationalStatus: 'ready',
+        lastVerified: DateTime(2026, 12, 5),
+        sourceUrl: 'https://www.sonarges.ma/horizon-2030/',
       );
       expect(
         validateStadiumData([missingCapacity], now: now),
@@ -44,6 +55,7 @@ void main() {
         operationalStatus: 'ready',
         targetCapacity: 42000,
         lastVerified: DateTime(2026, 12, 5),
+        sourceUrl: 'https://www.sonarges.ma/horizon-2030/',
       );
       expect(validateStadiumData([verifiedCapacity], now: now), isEmpty);
     });
@@ -55,6 +67,7 @@ void main() {
         capacity: '45,000',
         description: 'Test data',
         targetCapacity: 45000,
+        sourceUrl: 'https://www.sonarges.ma/horizon-2030/',
       );
       expect(
         validateStadiumData([missingDate], now: now),
@@ -82,6 +95,7 @@ void main() {
         description: 'Test data',
         targetCapacity: -1,
         lastVerified: DateTime(2026, 12, 8),
+        sourceUrl: 'https://www.sonarges.ma/horizon-2030/',
       );
       expect(
         validateStadiumData([invalid], now: now),
