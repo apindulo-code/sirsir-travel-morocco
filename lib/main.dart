@@ -1251,12 +1251,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
