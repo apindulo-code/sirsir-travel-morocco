@@ -23,6 +23,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('city guide handles a pending local photo asset safely', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CityGuideScreen(city: 'مرزوكة')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('مرزوكة وبوابة عرق الشبي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('city guide transport labels follow the selected language', (tester) async {
     appLanguage.value = 'en';
     await tester.pumpWidget(
