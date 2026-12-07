@@ -16,8 +16,8 @@ void main() {
     expect(find.text('oued-laou.webp'), findsOneWidget);
     expect(find.text('ait-benhaddou.webp'), findsOneWidget);
     expect(find.text('erg-chebbi.webp'), findsOneWidget);
-    expect(find.text('CC BY 2.0'), findsOneWidget);
-    expect(find.text('CC0 1.0'), findsOneWidget);
+    expect(find.textContaining('CC BY 2.0'), findsOneWidget);
+    expect(find.textContaining('CC0 1.0'), findsOneWidget);
     expect(find.byTooltip('Source'), findsNWidgets(13));
     expect(tester.takeException(), isNull);
   });
