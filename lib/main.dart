@@ -85,6 +85,12 @@ const Map<String, List<String>> appTranslations = {
   'الموانئ': ['Ports', 'Ports', 'Puertos'],
   'ابحث في الخرائط': ['Search in Maps', 'Rechercher sur Maps', 'Buscar en Maps'],
   'المصدر': ['Source', 'Source', 'Fuente'],
+  'حقوق الصور ومصادرها': ['Image credits & sources', 'Crédits et sources des images', 'Créditos y fuentes de imágenes'],
+  'المصور': ['Photographer / author', 'Photographe / auteur', 'Fotógrafo / autor'],
+  'الترخيص': ['License', 'Licence', 'Licencia'],
+  'تاريخ التنزيل': ['Download date', 'Date de téléchargement', 'Fecha de descarga'],
+  'قيد التنزيل': ['Pending download', 'Téléchargement en attente', 'Descarga pendiente'],
+  'تعذر تحميل سجل حقوق الصور.': ['Could not load the image credits register.', 'Impossible de charger le registre des crédits photo.', 'No se pudo cargar el registro de créditos de imágenes.'],
   'قصر آيت بن حدو': ['Ksar of Ait-Ben-Haddou', 'Ksar d’Aït-Ben-Haddou', 'Ksar de Ait Ben Haddou'],
   'مدينة الصويرة العتيقة': ['Medina of Essaouira', 'Médina d’Essaouira', 'Medina de Esauira'],
   'موقع وليلي الأثري': ['Archaeological Site of Volubilis', 'Site archéologique de Volubilis', 'Yacimiento arqueológico de Volubilis'],
@@ -1209,6 +1215,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               MaterialPageRoute(builder: (_) => const FavoritesScreen()),
             ).then((_) => _loadFavorites()),
           ),
+          IconButton(
+            tooltip: tr('حقوق الصور ومصادرها'),
+            icon: const Icon(Icons.copyright),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ImageCreditsScreen()),
+            ),
+          ),
         ],
       ),
       body: ListView(
@@ -1413,6 +1427,114 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 }
 
 // -------------------- INTERACTIVE MOROCCO MAP --------------------
+
+class ImageCredit {
+  final String filename;
+  final String title;
+  final String author;
+  final String license;
+  final String sourceUrl;
+  final String downloadDate;
+
+  const ImageCredit({
+    required this.filename,
+    required this.title,
+    required this.author,
+    required this.license,
+    required this.sourceUrl,
+    required this.downloadDate,
+  });
+}
+
+List<ImageCredit> _parseImageCredits(String markdown) {
+  final credits = <ImageCredit>[];
+  for (final line in markdown.split('\n')) {
+    if (!line.startsWith('|') || line.startsWith('|---')) continue;
+    final columns = line.split('|').map((value) => value.trim()).toList();
+    if (columns.length < 8 || !columns[1].endsWith('.webp')) continue;
+    credits.add(
+      ImageCredit(
+        filename: columns[1],
+        title: columns[2],
+        author: columns[3],
+        license: columns[4],
+        sourceUrl: columns[5],
+        downloadDate: columns[6],
+      ),
+    );
+  }
+  return credits;
+}
+
+class ImageCreditsScreen extends StatelessWidget {
+  const ImageCreditsScreen({super.key});
+
+  Future<void> _openSource(BuildContext context, String sourceUrl) async {
+    final uri = Uri.tryParse(sourceUrl);
+    if (uri == null) return;
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('حقوق الصور ومصادرها'))),
+      body: FutureBuilder<String>(
+        future: DefaultAssetBundle.of(context).loadString('assets/images/CREDITS.md'),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
+          }
+          final credits = _parseImageCredits(snapshot.data!);
+          if (credits.isEmpty) {
+            return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: credits.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final item = credits[index];
+              return Card(
+                child: ListTile(
+                  title: Text(item.filename),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(item.title),
+                      Text('${tr('المصور')}: ${item.author}'),
+                      Text('${tr('الترخيص')}: ${item.license}'),
+                      Text(
+                        '${tr('تاريخ التنزيل')}: ${item.downloadDate == 'pending' ? tr('قيد التنزيل') : item.downloadDate}',
+                      ),
+                    ],
+                  ),
+                  trailing: IconButton(
+                    tooltip: tr('المصدر'),
+                    icon: const Icon(Icons.open_in_new),
+                    onPressed: () => _openSource(context, item.sourceUrl),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
 
 class CityGuideScreen extends StatelessWidget {
   final String city;
