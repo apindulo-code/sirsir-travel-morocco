@@ -174,9 +174,17 @@ void main() {
       );
       await tester.pumpAndSettle();
       for (var index = 0; index < canonicalNames.length; index++) {
-        // ListView(children: ...) eagerly builds its six stadium cards, so
-        // localization can be asserted directly without depending on a
-        // Scrollable being mounted by TabBarView during the test.
+        final stadiumFinder = find.byKey(
+          ValueKey('stadium-name-${canonicalNames[index]}'),
+        );
+        await tester.scrollUntilVisible(
+          stadiumFinder,
+          240,
+          scrollable: find.descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          ),
+        );
         expect(
           find.text(entry.value[index]),
           findsOneWidget,
