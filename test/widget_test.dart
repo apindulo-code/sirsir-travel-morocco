@@ -177,16 +177,14 @@ void main() {
         final stadiumFinder = find.byKey(
           ValueKey('stadium-name-${canonicalNames[index]}'),
         );
-        final stadiumScrollable = find.descendant(
-          of: find.byKey(const ValueKey('stadiums_list')),
-          matching: find.byType(Scrollable),
-        );
-        await tester.scrollUntilVisible(
-          stadiumFinder,
-          240,
-          scrollable: stadiumScrollable,
-        );
-        await tester.pumpAndSettle();
+        final stadiumList = find.byKey(const ValueKey('stadiums_list'));
+        expect(stadiumList, findsOneWidget);
+        for (var attempt = 0;
+            attempt < 12 && stadiumFinder.evaluate().isEmpty;
+            attempt++) {
+          await tester.drag(stadiumList, const Offset(0, -280));
+          await tester.pumpAndSettle();
+        }
         expect(
           stadiumFinder,
           findsOneWidget,
