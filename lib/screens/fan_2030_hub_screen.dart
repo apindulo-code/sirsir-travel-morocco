@@ -153,10 +153,12 @@ class Fan2030HubScreen extends StatelessWidget {
   }
 
   Widget _buildStadiums(BuildContext context, Color navy, Color red) {
-    return ListView(
-      key: const ValueKey('stadiums_list'),
+    return SingleChildScrollView(
+      key: const ValueKey('stadiums_scroll_view'),
       padding: const EdgeInsets.all(16),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         _hero(
           navy,
           red,
@@ -197,9 +199,9 @@ class Fan2030HubScreen extends StatelessWidget {
               ),
             )),
       ],
+      ),
     );
   }
-
   Widget _buildPhrasebook(Color navy, Color red) {
     return ListView(
       padding: const EdgeInsets.all(16),

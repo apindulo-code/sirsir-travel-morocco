@@ -177,14 +177,12 @@ void main() {
         final stadiumFinder = find.byKey(
           ValueKey('stadium-name-${canonicalNames[index]}'),
         );
-        final stadiumList = find.byKey(const ValueKey('stadiums_list'));
-        expect(stadiumList, findsOneWidget);
-        for (var attempt = 0;
-            attempt < 12 && stadiumFinder.evaluate().isEmpty;
-            attempt++) {
-          await tester.drag(stadiumList, const Offset(0, -280));
-          await tester.pumpAndSettle();
-        }
+        expect(
+          find.byKey(const ValueKey('stadiums_scroll_view')),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(stadiumFinder);
+        await tester.pumpAndSettle();
         expect(
           stadiumFinder,
           findsOneWidget,
