@@ -177,13 +177,17 @@ void main() {
         final stadiumFinder = find.byKey(
           ValueKey('stadium-name-${canonicalNames[index]}'),
         );
-        await tester.scrollUntilVisible(
+        final stadiumList = find.byType(ListView).first;
+        for (var attempt = 0;
+            attempt < 8 && stadiumFinder.evaluate().isEmpty;
+            attempt++) {
+          await tester.drag(stadiumList, const Offset(0, -240));
+          await tester.pumpAndSettle();
+        }
+        expect(
           stadiumFinder,
-          240,
-          scrollable: find.descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          ),
+          findsOneWidget,
+          reason: 'Could not scroll to the stadium card in the current locale',
         );
         expect(
           find.text(entry.value[index]),
