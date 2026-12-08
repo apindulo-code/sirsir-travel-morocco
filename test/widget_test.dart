@@ -177,13 +177,16 @@ void main() {
         final stadiumFinder = find.byKey(
           ValueKey('stadium-name-${canonicalNames[index]}'),
         );
-        final stadiumList = find.byType(ListView).first;
-        for (var attempt = 0;
-            attempt < 8 && stadiumFinder.evaluate().isEmpty;
-            attempt++) {
-          await tester.drag(stadiumList, const Offset(0, -240));
-          await tester.pumpAndSettle();
-        }
+        final stadiumScrollable = find.descendant(
+          of: find.byKey(const ValueKey('stadiums_list')),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          stadiumFinder,
+          240,
+          scrollable: stadiumScrollable,
+        );
+        await tester.pumpAndSettle();
         expect(
           stadiumFinder,
           findsOneWidget,
@@ -195,6 +198,36 @@ void main() {
           reason: 'Missing ${entry.key} stadium label: ${entry.value[index]}',
         );
       }
+    }
+  });
+
+
+  testWidgets('six licensed destination photos render in discovery and city guides', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const destinations = <String, String>{
+      'آيت بن حدو': 'assets/images/destinations/ait_benhaddou.jpg',
+      'الصويرة': 'assets/images/destinations/essaouira.jpg',
+      'مرزوكة': 'assets/images/destinations/merzouga.jpg',
+      'مولاي إدريس زرهون': 'assets/images/destinations/volubilis.jpg',
+      'أزيلال': 'assets/images/destinations/ouzoud.jpg',
+      'الداخلة': 'assets/images/destinations/dakhla.jpg',
+    };
+    bool hasAsset(String path) => find.byWidgetPredicate((widget) {
+      return widget is Image && widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == path;
+    }).evaluate().isNotEmpty;
+
+    await tester.pumpWidget(const MaterialApp(home: DiscoverScreen()));
+    await tester.pumpAndSettle();
+    for (final path in destinations.values) {
+      expect(hasAsset(path), isTrue, reason: 'Missing discovery image: $path');
+    }
+
+    for (final entry in destinations.entries) {
+      await tester.pumpWidget(MaterialApp(home: CityGuideScreen(city: entry.key)));
+      await tester.pumpAndSettle();
+      expect(hasAsset(entry.value), isTrue,
+          reason: 'City guide ${entry.key} did not render ${entry.value}');
     }
   });
 

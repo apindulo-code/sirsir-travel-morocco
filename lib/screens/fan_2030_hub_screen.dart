@@ -154,6 +154,7 @@ class Fan2030HubScreen extends StatelessWidget {
 
   Widget _buildStadiums(BuildContext context, Color navy, Color red) {
     return ListView(
+      key: const ValueKey('stadiums_list'),
       padding: const EdgeInsets.all(16),
       children: [
         _hero(

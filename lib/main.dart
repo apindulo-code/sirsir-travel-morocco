@@ -1047,7 +1047,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'قصر آيت بن حدو',
     city: 'آيت بن حدو',
-    imageAsset: 'assets/images/destinations/ait-benhaddou.webp',
+    imageAsset: 'assets/images/destinations/ait_benhaddou.jpg',
     description: 'قصر محصن من العمارة الطينية على طريق القوافل بين الصحراء ومراكش، ومدرج ضمن قائمة التراث العالمي لليونسكو.',
     latitude: 31.04722,
     longitude: -7.12889,
@@ -1056,7 +1056,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'مدينة الصويرة العتيقة',
     city: 'الصويرة',
-    imageAsset: 'assets/images/destinations/essaouira.webp',
+    imageAsset: 'assets/images/destinations/essaouira.jpg',
     description: 'مدينة ساحلية محصنة من القرن الثامن عشر وميناء تاريخي مدرج ضمن قائمة التراث العالمي لليونسكو.',
     latitude: 31.51411,
     longitude: -9.77031,
@@ -1065,7 +1065,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'موقع وليلي الأثري',
     city: 'مولاي إدريس زرهون',
-    imageAsset: 'assets/images/destinations/volubilis.webp',
+    imageAsset: 'assets/images/destinations/volubilis.jpg',
     description: 'موقع أثري مهم في المغرب، مدرج ضمن قائمة التراث العالمي لليونسكو منذ عام 1997.',
     latitude: 34.07389,
     longitude: -5.55694,
@@ -1074,7 +1074,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'شلالات أوزود',
     city: 'أزيلال',
-    imageAsset: 'assets/images/destinations/ouzoud-falls.webp',
+    imageAsset: 'assets/images/destinations/ouzoud.jpg',
     description: 'شلالات طبيعية في إقليم أزيلال؛ نقطة الخريطة تعريفية للمنطقة وليست مدخل الزيارة.',
     latitude: 32.0151,
     longitude: -6.7197,
@@ -1083,7 +1083,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'مرزوكة وبوابة عرق الشبي',
     city: 'مرزوكة',
-    imageAsset: 'assets/images/destinations/erg-chebbi.webp',
+    imageAsset: 'assets/images/destinations/merzouga.jpg',
     description: 'قرية بوابة قرب كثبان عرق الشبي في الصحراء الشرقية؛ الإحداثيات للقرية وليست نقطة مخيم أو جولة.',
     latitude: 31.099,
     longitude: -4.012,
@@ -1092,7 +1092,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'خليج الداخلة',
     city: 'الداخلة',
-    imageAsset: 'assets/images/destinations/dakhla-lagoon.webp',
+    imageAsset: 'assets/images/destinations/dakhla.jpg',
     description: 'خليج بحري صحراوي؛ الإحداثيات مؤشر للمنطقة وليست مدخل الميناء أو نقطة نشاط.',
     latitude: 23.75,
     longitude: -15.8333,
