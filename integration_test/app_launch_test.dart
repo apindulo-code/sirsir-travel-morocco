@@ -76,7 +76,7 @@ void main() {
       await tester.tap(find.text('مركز المشجعين 2030'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
-      expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+      expect(find.byKey(const ValueKey('stadium-name-ملعب الحسن الثاني الكبير')), findsOneWidget);
 
       debugPrint('E2E: verify Darija phrasebook');
       await tester.tap(find.text('عبارات مفيدة'));
