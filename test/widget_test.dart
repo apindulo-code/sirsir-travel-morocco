@@ -174,7 +174,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       for (var index = 0; index < canonicalNames.length; index++) {
-        final stadiumKey = ValueKey('stadium-name-${canonicalNames[index]}');
         // ListView(children: ...) eagerly builds its six stadium cards, so
         // localization can be asserted directly without depending on a
         // Scrollable being mounted by TabBarView during the test.
