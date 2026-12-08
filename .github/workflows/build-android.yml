@@ -126,6 +126,25 @@ jobs:
           print('Android app label set to SirSir Travel Morocco')
           PY
 
+      - name: Use side-by-side validation application ID for manual builds
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Expected android/app/build.gradle.kts")
+          source = gradle.read_text()
+          original = 'applicationId = "ma.sirsirtravel.morocco"'
+          replacement = 'applicationId = "ma.sirsirtravel.morocco.validation"'
+          if source.count(original) != 1:
+              raise SystemExit(f"Expected one base applicationId, found {source.count(original)}")
+          gradle.write_text(source.replace(original, replacement, 1))
+          print("Validation package ID set to ma.sirsirtravel.morocco.validation; namespace and frozen app ID remain unchanged.")
+          PY
+
       - name: Pin AndroidX Glance to stable 1.2.0 across all Android modules
         shell: bash
         run: |
