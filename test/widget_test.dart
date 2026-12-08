@@ -123,4 +123,52 @@ void main() {
     );
     expect(find.text('¿Dónde está el estadio?'), findsOneWidget);
   });
+
+  testWidgets('all six current stadium records have localized names in every supported language', (tester) async {
+    const expected = <String, List<String>>{
+      'ar': [
+        'ملعب الحسن الثاني الكبير',
+        'ملعب الأمير مولاي عبد الله',
+        'الملعب الكبير لمراكش',
+        'الملعب الكبير لطنجة',
+        'الملعب الكبير لأكادير',
+        'المركب الرياضي بفاس',
+      ],
+      'en': [
+        'Grand Stade Hassan II',
+        'Prince Moulay Abdellah Stadium',
+        'Marrakech Grand Stadium',
+        'Tangier Grand Stadium',
+        'Agadir Grand Stadium',
+        'Fez Sports Complex',
+      ],
+      'fr': [
+        'Grand Stade Hassan II',
+        'Stade du Prince Moulay Abdellah',
+        'Grand Stade de Marrakech',
+        'Grand Stade de Tanger',
+        'Grand Stade d’Agadir',
+        'Complexe sportif de Fès',
+      ],
+      'es': [
+        'Gran Estadio Hassan II',
+        'Estadio Príncipe Moulay Abdellah',
+        'Gran Estadio de Marrakech',
+        'Gran Estadio de Tánger',
+        'Gran Estadio de Agadir',
+        'Complejo deportivo de Fez',
+      ],
+    };
+
+    for (final entry in expected.entries) {
+      await tester.pumpWidget(
+        MaterialApp(home: Fan2030HubScreen(language: entry.key)),
+      );
+      await tester.pumpAndSettle();
+      for (final label in entry.value) {
+        expect(find.text(label), findsOneWidget, reason: 'Missing ${entry.key} stadium label: $label');
+      }
+    }
+  });
+
 }
