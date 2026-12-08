@@ -125,6 +125,14 @@ void main() {
   });
 
   testWidgets('all six current stadium records have localized names in every supported language', (tester) async {
+    const canonicalNames = [
+      'ملعب الحسن الثاني الكبير',
+      'ملعب الأمير مولاي عبد الله',
+      'الملعب الكبير لمراكش',
+      'الملعب الكبير لطنجة',
+      'الملعب الكبير لأكادير',
+      'المركب الرياضي بفاس',
+    ];
     const expected = <String, List<String>>{
       'ar': [
         'ملعب الحسن الثاني الكبير',
@@ -165,8 +173,19 @@ void main() {
         MaterialApp(home: Fan2030HubScreen(language: entry.key)),
       );
       await tester.pumpAndSettle();
-      for (final label in entry.value) {
-        expect(find.text(label), findsOneWidget, reason: 'Missing ${entry.key} stadium label: $label');
+      for (var index = 0; index < canonicalNames.length; index++) {
+        final stadiumKey = ValueKey('stadium-name-${canonicalNames[index]}');
+        await tester.scrollUntilVisible(
+          find.byKey(stadiumKey),
+          220,
+          scrollable: find.byType(ListView).first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(entry.value[index]),
+          findsOneWidget,
+          reason: 'Missing ${entry.key} stadium label: ${entry.value[index]}',
+        );
       }
     }
   });
