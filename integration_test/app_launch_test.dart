@@ -93,14 +93,18 @@ void main() {
       debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
       await tester.pump(const Duration(milliseconds: 400));
-      final routePlannerButton = find.byKey(
-        const ValueKey('route_planner_button'),
+      final travelToolsList = find.byKey(
+        const ValueKey('fan_hub_travel_tools_list'),
       );
-      expect(routePlannerButton, findsOneWidget);
-      await tester.ensureVisible(routePlannerButton);
+      final routePlannerTile = find.byKey(
+        const ValueKey('fan_hub_route_planner_tile'),
+      );
+      expect(travelToolsList, findsOneWidget);
+      expect(routePlannerTile, findsOneWidget);
+      await tester.ensureVisible(routePlannerTile);
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(routePlannerButton);
+      await tester.tap(routePlannerTile);
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(route_planner.RoutePlannerScreen), findsOneWidget);
 

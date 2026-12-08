@@ -245,6 +245,7 @@ class Fan2030HubScreen extends StatelessWidget {
 
   Widget _buildTravelTools(BuildContext context, Color navy, Color red) {
     return ListView(
+      key: const ValueKey('fan_hub_travel_tools_list'),
       padding: const EdgeInsets.all(16),
       children: [
         _hero(
@@ -262,6 +263,7 @@ class Fan2030HubScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
+            key: const ValueKey('fan_hub_route_planner_tile'),
             leading: CircleAvatar(backgroundColor: const Color(0xFFFFE8EC), child: Icon(Icons.alt_route, color: red)),
             title: Text(_t('مخطط الطريق بين المدن', 'Intercity route planner', 'Planificateur interurbain', 'Planificador entre ciudades')),
             subtitle: Text(_t('اعرض مساراً إرشادياً بين المدن المغربية.', 'View an indicative route between Moroccan cities.', 'Consultez un itinéraire indicatif entre les villes marocaines.', 'Consulta una ruta orientativa entre ciudades marroquíes.')),
