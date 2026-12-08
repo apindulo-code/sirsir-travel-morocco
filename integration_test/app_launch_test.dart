@@ -93,16 +93,14 @@ void main() {
       debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
       await tester.pump(const Duration(milliseconds: 400));
-      final travelToolsScrollable = find.byType(Scrollable).last;
-      await _scrollToText(
-        tester,
-        find.text('مخطط الطريق بين المدن'),
-        travelToolsScrollable,
-        swipeDistance: 280,
+      final routePlannerButton = find.byKey(
+        const ValueKey('route_planner_button'),
       );
-      expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
+      expect(routePlannerButton, findsOneWidget);
+      await tester.ensureVisible(routePlannerButton);
+      await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text('مخطط الطريق بين المدن'));
+      await tester.tap(routePlannerButton);
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(route_planner.RoutePlannerScreen), findsOneWidget);
 

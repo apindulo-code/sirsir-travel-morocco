@@ -717,6 +717,7 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
+                key: const ValueKey('route_planner_button'),
                 icon: const Icon(Icons.alt_route),
                 label: Text(tr('مخطط الطريق بين المدن')),
                 style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
