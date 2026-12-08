@@ -20,6 +20,13 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | ouzoud-falls.webp | Ouzoud Falls, Morocco, 20250126 1235 7438.jpg | Jakub Hałun | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Falls,_Morocco,_20250126_1235_7438.jpg | pending |
 | dakhla-lagoon.webp | FortecolorWestsaharaIII-30.jpg | Trincerone | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FortecolorWestsaharaIII-30.jpg | pending |
 
+| ait_benhaddou.jpg | Kasbah Ait Ben Haddou.jpg | Abdel Charaf | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_Ait_Ben_Haddou.jpg | 2026-12-08 |
+| essaouira.jpg | Essaouira beach.jpg | Uploadmo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Essaouira_beach.jpg | 2026-12-08 |
+| merzouga.jpg | Dunes-Merzouga-Erg Chebi.JPG | Nomadz | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dunes-Merzouga-Erg_Chebi.JPG | 2026-12-08 |
+| volubilis.jpg | Volubilis,Morocco.jpg | Marcin Sochacki (Wanted) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Volubilis,Morocco.jpg | 2026-12-08 |
+| ouzoud.jpg | Ouzoud_Waterfall.jpg | Antony Stanley | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Waterfall.jpg | 2026-12-08 |
+| dakhla.jpg | Kitesurfing in Dakhla, Western Sahara.JPG | Lärchenholz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kitesurfing_in_Dakhla,_Western_Sahara.JPG | 2026-12-08 |
+
 ## Conversion and attribution record
 
 The uploader script converts each downloaded source to optimized WebP (maximum 1600 px on the longest edge; target 5–200 KB), records the execution date, and uploads the binary to the feature branch. The script does not read, print, or modify application secrets or AI endpoint settings. Changes made: resized and converted from the Commons source to WebP; no compositing or content edits.
