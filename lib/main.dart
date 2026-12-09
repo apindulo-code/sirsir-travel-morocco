@@ -1425,6 +1425,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                         color: Colors.white,
                                       ),
                                     ),
+                                  if (place.imageAsset != null)
+                                    PositionedDirectional(
+                                      bottom: 8,
+                                      end: 8,
+                                      child: ImageCreditInfoButton(
+                                        assetPath: place.imageAsset!,
+                                      ),
+                                    ),
                                   PositionedDirectional(
                                     top: 6,
                                     end: 6,
@@ -1486,13 +1494,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       ),
                                     ],
                                   ),
-                                  if (place.imageAsset != null) ...[
-                                    const SizedBox(height: 5),
-                                    ImageCreditInfoButton(
-                                      assetPath: place.imageAsset!,
-                                      showLabel: true,
-                                    ),
-                                  ],
                                   const Spacer(),
                                   Text(
                                     tr('دليل المدينة'),
