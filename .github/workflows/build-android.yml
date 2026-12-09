@@ -546,6 +546,15 @@ jobs:
           # Run a checked-in Bash script to avoid nested-shell quoting issues.
           script: bash scripts/ci/firebase_auth_emulator_smoke.sh
 
+      - name: Upload visual screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-visual-screenshots-${{ github.run_number }}
+          path: build/screenshots/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Capture emulator diagnostics after launch-test failure
         if: ${{ failure() && steps.emulator_smoke.outcome == 'failure' }}
         timeout-minutes: 3
