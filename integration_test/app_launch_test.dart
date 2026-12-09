@@ -74,7 +74,9 @@ void main() {
 
       debugPrint('E2E: open 2030 hub');
       await tester.tap(find.text('مركز المشجعين 2030'));
-      await tester.pump(const Duration(milliseconds: 500));
+      // Wait for the MaterialPageRoute transition and first hub frame instead
+      // of assuming a single 500 ms pump is sufficient on every emulator.
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
       expect(find.byKey(const ValueKey('stadium-name-ملعب الحسن الثاني الكبير')), findsOneWidget);
 
