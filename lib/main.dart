@@ -22,6 +22,7 @@ import 'travel_dashboard.dart';
 import 'theme/sirsir_theme.dart';
 import 'widgets/north_morocco_hero.dart';
 import 'widgets/home_service_sections.dart';
+import 'widgets/image_credit_info_button.dart';
 
 // Supported interface languages: Arabic, English, French and Spanish.
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
@@ -1366,6 +1367,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                         color: Colors.black.withValues(alpha: 0.14),
                                       ),
                                     ),
+                                  if (place.imageAsset != null)
+                                    PositionedDirectional(
+                                      top: 6,
+                                      start: 6,
+                                      child: ImageCreditInfoButton(
+                                        assetPath: place.imageAsset!,
+                                      ),
+                                    ),
                                   if (place.imageAsset == null)
                                     const PositionedDirectional(
                                       end: 8,
@@ -1499,7 +1508,7 @@ List<ImageCredit> _parseImageCredits(String markdown) {
   for (final line in markdown.split('\n')) {
     if (!line.startsWith('|') || line.startsWith('|---')) continue;
     final columns = line.split('|').map((value) => value.trim()).toList();
-    if (columns.length < 8 || !columns[1].endsWith('.webp')) continue;
+    if (columns.length < 8 || !(columns[1].endsWith('.webp') || columns[1].endsWith('.jpg') || columns[1].endsWith('.jpeg'))) continue;
     credits.add(
       ImageCredit(
         filename: columns[1],
@@ -1714,15 +1723,29 @@ class CityGuideScreen extends StatelessWidget {
                       ? const Icon(Icons.place_outlined, color: primaryRed)
                       : ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            place.imageAsset!,
-                            width: 52,
-                            height: 52,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.place_outlined,
-                              color: primaryRed,
-                            ),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  place.imageAsset!,
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.place_outlined,
+                                    color: primaryRed,
+                                  ),
+                                ),
+                              ),
+                              PositionedDirectional(
+                                top: 0,
+                                end: 0,
+                                child: ImageCreditInfoButton(
+                                  assetPath: place.imageAsset!,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                   title: Text(tr(place.name)),
