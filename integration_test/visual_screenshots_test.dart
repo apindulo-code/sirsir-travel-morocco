@@ -12,7 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await binding.convertFlutterSurfaceToImage();
 
-    await tester.pumpWidget(const MaterialApp(locale: const Locale('ar'), theme: SirSirTheme.light, home: app.DiscoverScreen()));
+    await tester.pumpWidget(MaterialApp(locale: const Locale('ar'), theme: SirSirTheme.light, home: app.DiscoverScreen()));
     await tester.pumpAndSettle(const Duration(seconds: 2));
     expect(find.byType(app.DiscoverScreen), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
