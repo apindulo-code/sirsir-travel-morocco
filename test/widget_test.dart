@@ -216,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Antony Stanley'), findsOneWidget);
     expect(find.text('CC BY-SA 2.0'), findsOneWidget);
-    expect(find.text('Ouzoud_Waterfall.jpg'), findsOneWidget);
+    expect(find.text('ouzoud.jpg'), findsOneWidget);
   });
 
   testWidgets('six licensed destination photos render in discovery and city guides', (tester) async {
