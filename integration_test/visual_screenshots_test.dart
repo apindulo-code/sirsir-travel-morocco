@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,13 +15,52 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await binding.convertFlutterSurfaceToImage();
 
-    await tester.pumpWidget(MaterialApp(locale: const Locale('ar'), theme: SirSirTheme.light, home: app.DiscoverScreen()));
-    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        theme: SirSirTheme.light,
+        home: const app.DiscoverScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final discoverContext = tester.element(find.byType(app.DiscoverScreen));
+    final destinationAssets = app.touristPlaces
+        .map((place) => place.imageAsset)
+        .whereType<String>()
+        .toSet();
+    expect(destinationAssets.length, 13);
+
+    // Decode and precache every locally bundled destination photo before
+    // capturing the emulator surface. This prevents a blank first-frame
+    // screenshot while Flutter's asset image streams are still resolving.
+    await tester.runAsync(() async {
+      for (final assetPath in destinationAssets) {
+        final data = await rootBundle.load(assetPath);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, greaterThan(0));
+        expect(frame.image.height, greaterThan(0));
+        frame.image.dispose();
+        codec.dispose();
+        await precacheImage(AssetImage(assetPath), discoverContext);
+      }
+    });
+    await tester.pumpAndSettle();
     expect(find.byType(app.DiscoverScreen), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
       widget is Image && widget.image is AssetImage &&
       (widget.image as AssetImage).assetName.endsWith('.jpg')), findsWidgets);
-    await binding.takeScreenshot('01-discover-six-destinations');
+    await binding.takeScreenshot('01-discover-top');
+
+    final discoverList = find.byType(ListView).first;
+    await tester.drag(discoverList, const Offset(0, -620));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('02-discover-middle');
+
+    await tester.drag(discoverList, const Offset(0, -1800));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('03-discover-six-new-photos');
 
     await tester.pumpWidget(
       MaterialApp(
@@ -38,10 +80,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(find.text('بيانات المسافر'), findsOneWidget);
     expect(find.text('الاسم الكامل'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
-    await binding.takeScreenshot('02-booking-screen');
+    await binding.takeScreenshot('04-booking-screen');
   });
 }
