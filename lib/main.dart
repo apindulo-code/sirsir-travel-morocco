@@ -1387,20 +1387,28 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 ),
                               ),
                               child: Stack(
+                                fit: StackFit.expand,
                                 children: [
                                   if (place.imageAsset != null)
-                                    Positioned.fill(
-                                      child: Image.asset(
-                                        place.imageAsset!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Center(
+                                    Image.asset(
+                                      place.imageAsset!,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                      errorBuilder: (context, error, stackTrace) {
+                                        debugPrint(
+                                          'Destination image failed to load '
+                                          '(${place.imageAsset}): $error',
+                                        );
+                                        return Center(
                                           child: Icon(
                                             place.icon,
                                             size: 46,
                                             color: Colors.white,
                                           ),
-                                        ),
-                                      ),
+                                        );
+                                      },
                                     ),
                                   if (place.imageAsset != null)
                                     Positioned.fill(
