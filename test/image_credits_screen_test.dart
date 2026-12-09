@@ -18,7 +18,7 @@ void main() {
     expect(find.text('erg-chebbi.webp'), findsOneWidget);
     expect(find.textContaining('CC BY 2.0'), findsOneWidget);
     expect(find.textContaining('CC0 1.0'), findsOneWidget);
-    expect(find.byTooltip('Source'), findsNWidgets(13));
+    expect(find.byTooltip('Source'), findsNWidgets(19));
     expect(tester.takeException(), isNull);
   });
 }
