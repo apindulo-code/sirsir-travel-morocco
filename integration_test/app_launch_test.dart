@@ -77,10 +77,13 @@ void main() {
       await tester.ensureVisible(fanHubTitle);
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(fanHubTitle);
-      // Wait for the MaterialPageRoute transition and first hub frame instead
-      // of assuming a single 500 ms pump is sufficient on every emulator.
-      await tester.pumpAndSettle(const Duration(milliseconds: 100));
-      expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
+      // Use a bounded wait: this route can contain widgets that schedule
+      // frames continuously, so pumpAndSettle is not reliable here.
+      final fanHubHeading = find.text('مركز المشجعين والزوار 2030');
+      for (var attempt = 0; attempt < 10 && fanHubHeading.evaluate().isEmpty; attempt++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(fanHubHeading, findsOneWidget);
       expect(find.byKey(const ValueKey('stadium-name-ملعب الحسن الثاني الكبير')), findsOneWidget);
 
       debugPrint('E2E: verify Darija phrasebook');
