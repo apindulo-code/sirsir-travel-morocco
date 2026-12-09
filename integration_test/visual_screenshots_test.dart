@@ -53,14 +53,28 @@ void main() {
       (widget.image as AssetImage).assetName.endsWith('.jpg')), findsWidgets);
     await binding.takeScreenshot('01-discover-top');
 
-    final discoverList = find.byType(ListView).first;
+    final discoverList = find.byType(Scrollable).first;
     await tester.drag(discoverList, const Offset(0, -620));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('02-discover-middle');
 
-    await tester.drag(discoverList, const Offset(0, -1800));
+    // Capture the six central/southern destination photos explicitly instead
+    // of relying on a fixed scroll distance that can stop before their cards.
+    await tester.scrollUntilVisible(
+      find.text('قصر آيت بن حدو'),
+      500,
+      scrollable: discoverList,
+    );
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('03-discover-six-new-photos');
+    await binding.takeScreenshot('03-discover-southern-photos-top');
+
+    await tester.scrollUntilVisible(
+      find.text('خليج الداخلة'),
+      500,
+      scrollable: discoverList,
+    );
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('04-discover-southern-photos-bottom');
 
     await tester.pumpWidget(
       MaterialApp(
@@ -84,6 +98,6 @@ void main() {
     expect(find.text('بيانات المسافر'), findsOneWidget);
     expect(find.text('الاسم الكامل'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
-    await binding.takeScreenshot('04-booking-screen');
+    await binding.takeScreenshot('05-booking-screen');
   });
 }
