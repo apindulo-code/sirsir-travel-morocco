@@ -1337,8 +1337,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ? 3
                       : (constraints.maxWidth < 380 ? 1 : 2));
               final cardHeight = columns == 1
-                  ? (320.0 + ((textScale - 1) * 160)).clamp(320.0, 480.0).toDouble()
-                  : 270.0;
+                  ? (270.0 + ((textScale - 1) * 120)).clamp(270.0, 390.0).toDouble()
+                  : 224.0;
+              final imageHeight = columns == 1 ? 158.0 : 122.0;
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -1375,8 +1376,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            flex: 5,
+                          SizedBox(
+                            height: imageHeight,
                             child: Container(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
@@ -1459,54 +1460,52 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               ),
                             ),
                           ),
-                          Expanded(
-                            flex: 5,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    tr(place.name),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr(place.name),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.location_on_outlined,
-                                          size: 13, color: primaryRed),
-                                      const SizedBox(width: 3),
-                                      Expanded(
-                                        child: Text(
-                                          cityLabel(place.city),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: Colors.grey.shade700,
-                                            fontSize: 11,
-                                          ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(Icons.location_on_outlined,
+                                        size: 13, color: primaryRed),
+                                    const SizedBox(width: 3),
+                                    Expanded(
+                                      child: Text(
+                                        cityLabel(place.city),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.grey.shade700,
+                                          fontSize: 11,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    tr('دليل المدينة'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: primaryRed,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: 7),
+                                Text(
+                                  tr('دليل المدينة'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: primaryRed,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
