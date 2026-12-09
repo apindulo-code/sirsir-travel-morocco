@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
+import 'package:sirsir_travel_morocco/theme/sirsir_theme.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -11,7 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await binding.convertFlutterSurfaceToImage();
 
-    await tester.pumpWidget(const MaterialApp(locale: const Locale('ar'), home: app.DiscoverScreen()));
+    await tester.pumpWidget(const MaterialApp(locale: const Locale('ar'), theme: SirSirTheme.light, home: app.DiscoverScreen()));
     await tester.pumpAndSettle(const Duration(seconds: 2));
     expect(find.byType(app.DiscoverScreen), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
@@ -22,6 +23,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('ar'),
+        theme: SirSirTheme.light,
         home: app.BookingScreen(
           trip: const app.Trip(
             company: 'CTM',
