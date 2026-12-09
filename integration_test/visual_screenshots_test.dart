@@ -11,7 +11,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await binding.convertFlutterSurfaceToImage();
 
-    await tester.pumpWidget(const MaterialApp(home: app.DiscoverScreen()));
+    await tester.pumpWidget(const MaterialApp(locale: const Locale('ar'), home: app.DiscoverScreen()));
     await tester.pumpAndSettle(const Duration(seconds: 2));
     expect(find.byType(app.DiscoverScreen), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
@@ -21,6 +21,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
         home: app.BookingScreen(
           trip: const app.Trip(
             company: 'CTM',
