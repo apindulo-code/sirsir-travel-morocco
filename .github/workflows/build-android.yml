@@ -358,8 +358,34 @@ jobs:
 
       - name: Build debug APK for pull requests and manual validation
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-        timeout-minutes: 20
-        run: flutter build apk --debug
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          set -uo pipefail
+          log_file="$(mktemp)"
+          for attempt in 1 2 3 4; do
+            echo "Debug APK build attempt ${attempt}/4"
+            if flutter build apk --debug 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+
+            # Retry only transient repository/network failures. Deterministic
+            # compilation or source errors fail immediately and remain visible.
+            if ! grep -Eqi 'HTTP[[:space:]]*429|status code 429|Too Many Requests|HTTP[[:space:]]*5[0-9][0-9]|status code 5[0-9][0-9]|Connection reset|Read timed out|Temporary failure|Could not (GET|HEAD) resource' "$log_file"; then
+              echo "Build failed without a recognized transient dependency/network error; not retrying."
+              exit 1
+            fi
+
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((15 * (2 ** (attempt - 1))))
+              echo "Transient Maven/repository failure detected; retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Debug APK build exhausted all 4 attempts."
+          exit 1
 
       - name: Upload debug APK
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
