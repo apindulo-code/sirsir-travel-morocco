@@ -48,9 +48,16 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(find.byType(app.DiscoverScreen), findsOneWidget);
+    final tetouanImage = find.byWidgetPredicate((widget) =>
+      widget is Image && widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName ==
+          'assets/images/destinations/tetouan.webp');
+    expect(tetouanImage, findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
       widget is Image && widget.image is AssetImage &&
       (widget.image as AssetImage).assetName.endsWith('.jpg')), findsWidgets);
+    await tester.ensureVisible(tetouanImage);
+    await tester.pumpAndSettle();
     await binding.takeScreenshot('01-discover-top');
 
     final discoverList = find.byType(Scrollable).first;
@@ -60,8 +67,13 @@ void main() {
 
     // Capture the six central/southern destination photos explicitly instead
     // of relying on a fixed scroll distance that can stop before their cards.
+    final aitBenhaddouImage = find.byWidgetPredicate((widget) =>
+      widget is Image && widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName ==
+          'assets/images/destinations/ait_benhaddou.jpg');
+    expect(aitBenhaddouImage, findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('قصر آيت بن حدو'),
+      aitBenhaddouImage,
       500,
       scrollable: discoverList,
     );
