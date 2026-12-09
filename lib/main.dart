@@ -1337,8 +1337,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ? 3
                       : (constraints.maxWidth < 380 ? 1 : 2));
               final cardHeight = columns == 1
-                  ? (270.0 + ((textScale - 1) * 130)).clamp(270.0, 420.0).toDouble()
-                  : 220.0;
+                  ? (300.0 + ((textScale - 1) * 150)).clamp(300.0, 440.0).toDouble()
+                  : 260.0;
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -1452,7 +1452,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             ),
                           ),
                           Expanded(
-                            flex: 4,
+                            flex: 5,
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
                               child: Column(
