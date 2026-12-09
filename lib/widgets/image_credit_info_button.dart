@@ -9,9 +9,11 @@ class ImageCreditInfoButton extends StatelessWidget {
   const ImageCreditInfoButton({
     super.key,
     required this.assetPath,
+    this.showLabel = false,
   });
 
   final String assetPath;
+  final bool showLabel;
 
   String _label(String language, String ar, String en, String fr, String es) {
     switch (language) {
@@ -91,6 +93,26 @@ class ImageCreditInfoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
+    final label = _label(
+      language,
+      'حقوق الصورة',
+      'Photo credits',
+      'Crédits photo',
+      'Créditos de la foto',
+    );
+    if (showLabel) {
+      return TextButton.icon(
+        onPressed: () => _showCredit(context),
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: Colors.blueGrey.shade700,
+        ),
+        icon: const Icon(Icons.info_outline_rounded, size: 15),
+        label: Text(label, style: const TextStyle(fontSize: 10)),
+      );
+    }
     return Material(
       color: Colors.black.withValues(alpha: 0.58),
       shape: const CircleBorder(),
@@ -100,7 +122,7 @@ class ImageCreditInfoButton extends StatelessWidget {
         child: IconButton(
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
-          tooltip: _label(language, 'حقوق الصورة', 'Photo credits', 'Crédits photo', 'Créditos de la foto'),
+          tooltip: label,
           icon: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 18),
           onPressed: () => _showCredit(context),
         ),
