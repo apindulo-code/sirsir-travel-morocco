@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
+import 'package:sirsir_travel_morocco/widgets/image_credit_info_button.dart';
 
 void main() {
   test('Arabic is the default application language', () {
@@ -197,6 +198,26 @@ void main() {
     }
   });
 
+
+
+  testWidgets('JPG destination photo credits open in a dialog instead of overlaying the image', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: ImageCreditInfoButton(
+              assetPath: 'assets/images/destinations/ouzoud.jpg',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Antony Stanley'), findsOneWidget);
+    expect(find.text('CC BY-SA 2.0'), findsOneWidget);
+    expect(find.text('Ouzoud_Waterfall.jpg'), findsOneWidget);
+  });
 
   testWidgets('six licensed destination photos render in discovery and city guides', (tester) async {
     SharedPreferences.setMockInitialValues({});
