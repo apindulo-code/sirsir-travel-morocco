@@ -2183,8 +2183,12 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
           SizedBox(height: 16),
           Text(
-            'ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            tr('ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.'),
+            style: TextStyle(
+              color: Colors.grey.shade800,
+              fontSize: 12,
+              height: 1.45,
+            ),
           ),
           SizedBox(height: 20),
           SizedBox(
