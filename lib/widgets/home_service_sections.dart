@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'image_credit_info_button.dart';
 
 /// Photo-led service entry points. All imagery is bundled locally so the
 /// home screen remains complete when the device is offline.
@@ -105,6 +106,11 @@ class _ServiceTile extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => ColoredBox(color: item.tint),
             ),
+            PositionedDirectional(
+              top: 8,
+              end: 8,
+              child: ImageCreditInfoButton(assetPath: item.image),
+            ),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -198,6 +204,13 @@ class Fan2030PromoBanner extends StatelessWidget {
                 'assets/images/destinations/tangier.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+            const PositionedDirectional(
+              top: 8,
+              end: 8,
+              child: ImageCreditInfoButton(
+                assetPath: 'assets/images/destinations/tangier.webp',
               ),
             ),
             Container(
