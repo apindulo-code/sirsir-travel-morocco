@@ -88,5 +88,6 @@ timeout --signal=TERM --kill-after=10s 8m \
     2>&1 | tee "$DIAGNOSTICS/visual-screenshots.log"
 test -s build/screenshots/01-discover-top.png
 test -s build/screenshots/02-discover-middle.png
-test -s build/screenshots/03-discover-six-new-photos.png
-test -s build/screenshots/04-booking-screen.png
+test -s build/screenshots/03-discover-southern-photos-top.png
+test -s build/screenshots/04-discover-southern-photos-bottom.png
+test -s build/screenshots/05-booking-screen.png
