@@ -55,6 +55,10 @@ void main() {
     await binding.takeScreenshot('07-weather');
 
     final prayerHeading = find.text('مواقيت الصلاة');
+    // Wait for live weather/prayer providers, with a bounded timeout.
+    for (var attempt = 0; attempt < 20 && prayerHeading.evaluate().isEmpty; attempt++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
     expect(prayerHeading, findsOneWidget);
     await tester.ensureVisible(prayerHeading);
     await tester.pump(const Duration(milliseconds: 400));
