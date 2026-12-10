@@ -28,7 +28,7 @@ async function openScreen(name, width, height) {
   page.on('console', message => {
     const text = message.text();
     if (message.type() === 'error') report.browserErrors.push({ screen: name, message: text });
-    if (/RenderFlex overflowed|A RenderBox was not laid out|Failed to load asset|Unable to load asset/i.test(text)) {
+    if (/RenderFlex overflowed|A RenderBox was not laid out|Failed to load asset|Unable to load asset|Destination image failed to load/i.test(text)) {
       report.overflowWarnings.push({ screen: name, message: text });
     }
   });
@@ -71,6 +71,7 @@ try {
   }
 
   // Move down to the southern destinations and capture the card containing Aït Benhaddou.
+  await discover.mouse.move(720, 720);
   await discover.mouse.wheel(0, 1050);
   await discover.waitForTimeout(900);
   await discover.screenshot({ path: `${output}/discover-lower-destinations.png`, fullPage: false });
