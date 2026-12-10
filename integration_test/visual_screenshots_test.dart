@@ -42,7 +42,12 @@ void main() {
     await binding.takeScreenshot('05-city-guide');
 
     await tester.pumpWidget(
-      localizedApp(const dashboard.TravelDashboard(language: 'ar'), 'ar'),
+      localizedApp(
+        const SingleChildScrollView(
+          child: dashboard.TravelDashboard(language: 'ar'),
+        ),
+        'ar',
+      ),
     );
     // Weather/prayer requests are network-backed; capture the deterministic
     // loading/current layout without waiting indefinitely for network streams.
