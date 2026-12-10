@@ -54,6 +54,12 @@ try {
   for (const asset of [
     'ait_benhaddou.jpg',
     'tetouan.webp',
+    'hassan_ii_mosque.jpg',
+    'hassan_tower.jpg',
+    'jemaa_elfna.jpg',
+    'hercules_caves.jpeg',
+    'cabo_negro.jpg',
+    'ras_el_maa.jpg',
   ]) {
     const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
     const response = await discover.request.get(url);
@@ -69,6 +75,19 @@ try {
       throw new Error(`Destination image asset missing or invalid: ${JSON.stringify(item)}`);
     }
   }
+
+  // Capture the full Discover grid so the complete set of destination cards
+  // (including all six newly connected photos) is present in the artifact.
+  await discover.screenshot({
+    path: `${output}/discover-all-destinations.png`,
+    fullPage: true,
+  });
+  report.screens.push({
+    name: 'discover-all-destinations',
+    viewport: { width: 1440, height: 1000 },
+    fullPage: true,
+    screenshot: `${output}/discover-all-destinations.png`,
+  });
 
   // Move down to the southern destinations and capture the card containing Aït Benhaddou.
   await discover.mouse.move(720, 720);
