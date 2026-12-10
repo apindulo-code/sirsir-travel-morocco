@@ -279,7 +279,10 @@ const Color darkNavy = Color(0xFF17243A);
 const Color backgroundColor = Color(0xFFF5F6FA);
 
 class SirSirApp extends StatelessWidget {
-  const SirSirApp({super.key});
+  const SirSirApp({super.key, this.useMockData = false});
+
+  /// Enables deterministic offline fixtures for automated UI and integration tests.
+  final bool useMockData;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +303,7 @@ class SirSirApp extends StatelessWidget {
       title: 'SirSir Travel Morocco',
       debugShowCheckedModeBanner: false,
       theme: SirSirTheme.light,
-      home: HomeScreen(),
+      home: HomeScreen(useMockData: useMockData),
     ));
   }
 }
@@ -431,7 +434,9 @@ const List<Trip> sampleTrips = [
 // -------------------- HOME --------------------
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.useMockData = false});
+
+  final bool useMockData;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -558,7 +563,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 22),
             const NorthernDestinationsStrip(),
             const SizedBox(height: 22),
-            TravelDashboard(language: appLanguage.value),
+            TravelDashboard(language: appLanguage.value, useMockData: widget.useMockData),
             SizedBox(height: 22),
             Text(
               tr('ابحث عن رحلتك'),

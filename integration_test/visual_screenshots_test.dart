@@ -28,7 +28,7 @@ void main() {
       home: home,
     );
 
-    await tester.pumpWidget(localizedApp(const app.HomeScreen(), 'ar'));
+    await tester.pumpWidget(localizedApp(const app.HomeScreen(useMockData: true), 'ar'));
     // Home contains an intentionally repeating dashboard animation; use
     // bounded frame pumping rather than pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 900));
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(
       localizedApp(
         const SingleChildScrollView(
-          child: dashboard.TravelDashboard(language: 'ar'),
+          child: dashboard.TravelDashboard(language: 'ar', useMockData: true),
         ),
         'ar',
       ),

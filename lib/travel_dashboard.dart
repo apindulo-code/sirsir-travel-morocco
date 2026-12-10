@@ -20,9 +20,17 @@ bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
 }
 
 class TravelDashboard extends StatefulWidget {
-  const TravelDashboard({super.key, this.language = 'ar'});
+  const TravelDashboard({
+    super.key,
+    this.language = 'ar',
+    this.useMockData = false,
+  });
 
   final String language;
+
+  /// Uses local deterministic fixtures and performs no network/plugin calls.
+  /// This is intended for automated UI, golden and integration tests only.
+  final bool useMockData;
   @override
   State<TravelDashboard> createState() => _TravelDashboardState();
 }
@@ -162,6 +170,51 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       vsync: this,
       duration: const Duration(seconds: 22),
     )..repeat();
+    if (widget.useMockData) {
+      // Keep visual tests deterministic and independent from weather, prayer,
+      // marine, news, location, Firebase and home-widget services.
+      final today = DateTime.now();
+      weather = {
+        'current': {
+          'temperature_2m': 23,
+          'relative_humidity_2m': 54,
+          'precipitation': 0,
+          'weather_code': 1,
+          'wind_speed_10m': 12,
+          'pressure_msl': 1014,
+        },
+        'daily': {
+          'time': List.generate(
+            5,
+            (index) => today.add(Duration(days: index)).toIso8601String().substring(0, 10),
+          ),
+          'weather_code': [1, 2, 0, 3, 1],
+          'temperature_2m_min': [15, 16, 14, 15, 16],
+          'temperature_2m_max': [24, 25, 23, 24, 25],
+          'precipitation_probability_max': [5, 10, 0, 15, 5],
+          'wind_speed_10m_max': [18, 20, 16, 22, 19],
+          'pressure_msl_mean': [1014, 1013, 1015, 1012, 1014],
+        },
+      };
+      prayer = {
+        'timings': {
+          'Fajr': '05:30',
+          'Dhuhr': '12:20',
+          'Asr': '15:30',
+          'Maghrib': '18:05',
+          'Isha': '19:25',
+        },
+      };
+      sea = {
+        'current': {'wave_height': 0.6, 'wave_period': 8},
+        'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
+      };
+      dataUpdatedAt = today;
+      loading = false;
+      headlines = [];
+      return;
+    }
+
     // Restore the last selected city. The user can still request GPS manually.
     WidgetsBinding.instance.addPostFrameCallback((_) { _restoreCity(); _loadNews(); });
   }

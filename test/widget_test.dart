@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('the home screen renders its first frame', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const SirSirApp());
+    await tester.pumpWidget(const SirSirApp(useMockData: true));
     await tester.pumpAndSettle();
     expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
     expect(find.byKey(const ValueKey('home_list')), findsOneWidget);
