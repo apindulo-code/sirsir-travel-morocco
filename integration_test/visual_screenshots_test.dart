@@ -71,6 +71,7 @@ void main() {
   });
 
   testWidgets('capture discovery destinations and booking screens', (tester) async {
+    app.appLanguage.value = 'ar';
     SharedPreferences.setMockInitialValues({});
     await binding.convertFlutterSurfaceToImage();
 
