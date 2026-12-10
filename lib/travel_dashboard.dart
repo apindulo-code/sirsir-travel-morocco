@@ -748,13 +748,27 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                     Text(day, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                     Icon(_weatherIcon((d['weather_code'] as List)[i]), color: const Color(0xFF087E78), size: 30),
                     Text('$min°  /  $max°', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.water_drop, size: 12, color: Colors.blue),
-                      Text(' $rain%', style: const TextStyle(fontSize: 10)),
-                      const SizedBox(width: 7),
-                      const Icon(Icons.air, size: 12, color: Colors.blueGrey),
-                      Text(' $wind', style: const TextStyle(fontSize: 10)),
-                    ]),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.water_drop, size: 12, color: Colors.blue),
+                            Text(' $rain%', style: const TextStyle(fontSize: 10)),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.air, size: 12, color: Colors.blueGrey),
+                            Text(' $wind', style: const TextStyle(fontSize: 10)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ]),
                 );
               },

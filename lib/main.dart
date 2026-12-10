@@ -2105,22 +2105,49 @@ class TripCard extends StatelessWidget {
             ),
             const Divider(height: 25),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _timeColumn(tr('الانطلاق'), trip.departure),
-                Icon(Icons.arrow_forward, color: Colors.grey),
-                _timeColumn(tr('الوصول'), trip.arrival),
-              ],
-            ),
-            SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: Text(trip.type)),
-                FilledButton(
-                  onPressed: onBook,
-                  child: Text(tr('متابعة الحجز')),
+                Expanded(
+                  child: _timeColumn(tr('الانطلاق'), trip.departure),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Icon(Icons.arrow_forward, color: Colors.grey),
+                ),
+                Expanded(
+                  child: _timeColumn(tr('الوصول'), trip.arrival),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final tripType = Text(
+                  trip.type,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                );
+                final bookingButton = FilledButton(
+                  onPressed: onBook,
+                  child: Text(tr('متابعة الحجز')),
+                );
+                if (constraints.maxWidth < 340) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      tripType,
+                      const SizedBox(height: 8),
+                      bookingButton,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: tripType),
+                    const SizedBox(width: 8),
+                    bookingButton,
+                  ],
+                );
+              },
             ),
           ],
         ),
