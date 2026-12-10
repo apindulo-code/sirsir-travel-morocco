@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
+import 'package:sirsir_travel_morocco/data/tourist_places_data.dart';
 import 'package:sirsir_travel_morocco/theme/sirsir_theme.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
 import 'package:sirsir_travel_morocco/screens/hajj_umrah_screen.dart';
@@ -101,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final discoverContext = tester.element(find.byType(app.DiscoverScreen));
-    final destinationAssets = app.touristPlaces
+    final destinationAssets = touristPlaces
         .map((place) => place.imageAsset)
         .whereType<String>()
         .toSet();
