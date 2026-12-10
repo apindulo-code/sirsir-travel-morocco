@@ -56,14 +56,23 @@ const List<TouristPlace> touristPlaces = [
     sourceUrl: 'https://mapcarta.com/Tangier',
   ),
   TouristPlace(
+    name: 'الرأس الأسود',
+    city: 'طنجة',
+    imageAsset: 'assets/images/destinations/cabo_negro.jpg',
+    description: 'منطقة ساحلية معروفة بشاطئها وإطلالاتها على البحر الأبيض المتوسط.',
+    latitude: 35.6597, longitude: -5.2858,
+  ),
+  TouristPlace(
     name: 'رأس الماء',
     city: 'شفشاون',
+    imageAsset: 'assets/images/destinations/ras_el_maa.jpg',
     description: 'منطقة طبيعية معروفة بمياهها الجارية وإطلالاتها الجبلية.',
     latitude: 35.1752, longitude: -5.2608,
   ),
   TouristPlace(
     name: 'مغارة هرقل',
     city: 'طنجة',
+    imageAsset: 'assets/images/destinations/hercules_caves.jpeg',
     description: 'مغارة ساحلية شهيرة قرب رأس سبارطيل.',
     latitude: 35.7595, longitude: -5.9372,
   ),
@@ -76,12 +85,14 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'ساحة جامع الفنا',
     city: 'مراكش',
+    imageAsset: 'assets/images/destinations/jemaa_elfna.jpg',
     description: 'ساحة نابضة بالحياة قرب أسواق المدينة العتيقة.',
     latitude: 31.6258, longitude: -7.9891,
   ),
   TouristPlace(
     name: 'صومعة حسان',
     city: 'الرباط',
+    imageAsset: 'assets/images/destinations/hassan_tower.jpg',
     description: 'معلمة تاريخية بارزة بجوار ضريح محمد الخامس.',
     latitude: 34.0242, longitude: -6.8229 
   ),
@@ -100,6 +111,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'مسجد الحسن الثاني',
     city: 'الدار البيضاء',
+    imageAsset: 'assets/images/destinations/hassan_ii_mosque.jpg',
     description: 'معلمة معمارية بارزة على ساحل المحيط الأطلسي.',
     latitude: 33.6084, longitude: -7.6326,
   ),
