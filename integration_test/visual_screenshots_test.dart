@@ -7,6 +7,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
 import 'package:sirsir_travel_morocco/theme/sirsir_theme.dart';
+import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
+import 'package:sirsir_travel_morocco/screens/hajj_umrah_screen.dart';
 import 'package:sirsir_travel_morocco/travel_dashboard.dart' as dashboard;
 
 void main() {
@@ -43,8 +45,11 @@ void main() {
 
     await tester.pumpWidget(
       localizedApp(
-        const SingleChildScrollView(
-          child: dashboard.TravelDashboard(language: 'ar', useMockData: true),
+        Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: dashboard.TravelDashboard(language: 'ar', useMockData: true),
+          ),
         ),
         'ar',
       ),
@@ -52,6 +57,8 @@ void main() {
     // Weather/prayer requests are network-backed; capture the deterministic
     // loading/current layout without waiting indefinitely for network streams.
     await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('الطقس الآن'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await binding.takeScreenshot('07-weather');
 
     final prayerHeading = find.text('مواقيت الصلاة');
@@ -179,6 +186,35 @@ void main() {
     expect(find.text('بيانات المسافر'), findsOneWidget);
     expect(find.text('الاسم الكامل'), findsOneWidget);
     expect(find.text('رقم الهاتف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await binding.takeScreenshot('05-booking-screen');
+  });
+
+  testWidgets('capture offline 2030 hub and Hajj guidance screens', (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        theme: SirSirTheme.light,
+        home: const Fan2030HubScreen(language: 'ar'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await binding.takeScreenshot('09-fan-hub-2030');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        theme: SirSirTheme.light,
+        home: const HajjUmrahScreen(language: 'ar'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('فضاء الحج والعمرة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await binding.takeScreenshot('10-hajj-umrah');
   });
 }

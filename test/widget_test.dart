@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
 import 'package:sirsir_travel_morocco/widgets/image_credit_info_button.dart';
+import 'package:sirsir_travel_morocco/travel_dashboard.dart';
 
 void main() {
   test('Arabic is the default application language', () {
@@ -246,6 +247,74 @@ void main() {
       expect(hasAsset(entry.value), isTrue,
           reason: 'City guide ${entry.key} did not render ${entry.value}');
     }
+  });
+
+  testWidgets('booking form avoids overflow on a narrow phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 800),
+          textScaler: TextScaler.linear(1.4),
+        ),
+        child: MaterialApp(
+          home: BookingScreen(
+            trip: const Trip(
+              company: 'CTM',
+              origin: 'طنجة',
+              destination: 'الدار البيضاء',
+              departure: '08:30',
+              arrival: '13:30',
+              price: 140,
+              type: 'حافلة عادية',
+            ),
+            travelDate: DateTime(2026, 12, 15),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('بيانات المسافر'), findsOneWidget);
+    expect(find.text('الاسم الكامل'), findsOneWidget);
+    expect(find.text('رقم الهاتف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mock weather and prayer dashboard fits a narrow viewport without overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 900),
+          textScaler: TextScaler.linear(1.2),
+        ),
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: TravelDashboard(language: 'ar', useMockData: true),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('الطقس الآن'), findsOneWidget);
+    expect(find.text('توقعات خمسة أيام'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('مواقيت الصلاة'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('مواقيت الصلاة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
 }

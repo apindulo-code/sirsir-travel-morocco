@@ -169,7 +169,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     ticker = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 22),
-    )..repeat();
+    );
+    if (!widget.useMockData) ticker.repeat();
     if (widget.useMockData) {
       // Keep visual tests deterministic and independent from weather, prayer,
       // marine, news, location, Firebase and home-widget services.
@@ -221,7 +222,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   @override
   void didUpdateWidget(covariant TravelDashboard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.language != widget.language) _loadNews();
+    if (!widget.useMockData && oldWidget.language != widget.language) {
+      _loadNews();
+    }
   }
 
   @override
@@ -611,8 +614,31 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final md=sea?['daily'] as Map<String,dynamic>?;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Card(color:const Color(0xFF17243A),child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
-        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
-        Row(children:[Expanded(child:DropdownButton<String>(value:city,isExpanded:true,dropdownColor:Colors.white,underline:const SizedBox.shrink(),style:const TextStyle(color:Colors.white),items:cities.keys.map((n)=>DropdownMenuItem(value:n,child:Text(_cityName(n),style:const TextStyle(color:Colors.black)))).toList(),onChanged:loading?null:(v){if(v!=null)_loadCity(v);})),OutlinedButton.icon(onPressed:loading?null:_gps,icon:const Icon(Icons.my_location),label:Text(_tr('موقعي')),style:OutlinedButton.styleFrom(foregroundColor:Colors.white))]),
+        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
+        Row(children:[
+          Expanded(child:DropdownButton<String>(
+            value:city,
+            isExpanded:true,
+            dropdownColor:Colors.white,
+            underline:const SizedBox.shrink(),
+            style:const TextStyle(color:Colors.white),
+            selectedItemBuilder:(context)=>cities.keys.map((name)=>Align(
+              alignment:AlignmentDirectional.centerStart,
+              child:Text(_cityName(name),style:const TextStyle(color:Colors.white)),
+            )).toList(),
+            items:cities.keys.map((n)=>DropdownMenuItem(
+              value:n,
+              child:Text(_cityName(n),style:const TextStyle(color:Colors.black)),
+            )).toList(),
+            onChanged:loading||widget.useMockData?null:(v){if(v!=null)_loadCity(v);},
+          )),
+          OutlinedButton.icon(
+            onPressed:loading||widget.useMockData?null:_gps,
+            icon:const Icon(Icons.my_location),
+            label:Text(_tr('موقعي')),
+            style:OutlinedButton.styleFrom(foregroundColor:Colors.white),
+          ),
+        ]),
         Align(alignment:Alignment.centerRight,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
