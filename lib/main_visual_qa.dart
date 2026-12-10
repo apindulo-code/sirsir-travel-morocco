@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'main.dart' as app;
 import 'theme/sirsir_theme.dart';
@@ -9,7 +8,6 @@ import 'theme/sirsir_theme.dart';
 /// It opens the real production widgets with network-backed services disabled.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences.setMockInitialValues(<String, Object>{});
   app.appLanguage.value = 'ar';
   app.firebaseReady = false;
 
