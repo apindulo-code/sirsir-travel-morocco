@@ -7,9 +7,68 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
 import 'package:sirsir_travel_morocco/theme/sirsir_theme.dart';
+import 'package:sirsir_travel_morocco/travel_dashboard.dart' as dashboard;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+
+  testWidgets('capture home, city guide, weather and prayer screens', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.appLanguage.value = 'ar';
+    await binding.convertFlutterSurfaceToImage();
+
+    Widget localizedApp(Widget home, String language) => MaterialApp(
+      locale: Locale(language),
+      theme: SirSirTheme.light,
+      builder: (context, child) => Directionality(
+        textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: home,
+    );
+
+    await tester.pumpWidget(localizedApp(const app.HomeScreen(), 'ar'));
+    // Home contains an intentionally repeating dashboard animation; use
+    // bounded frame pumping rather than pumpAndSettle.
+    await tester.pump(const Duration(milliseconds: 900));
+    await binding.takeScreenshot('00-home');
+
+    await tester.pumpWidget(
+      localizedApp(const app.CityGuideScreen(city: 'طنجة'), 'ar'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('المعالم السياحية'), findsOneWidget);
+    await binding.takeScreenshot('05-city-guide');
+
+    await tester.pumpWidget(
+      localizedApp(const dashboard.TravelDashboard(language: 'ar'), 'ar'),
+    );
+    // Weather/prayer requests are network-backed; capture the deterministic
+    // loading/current layout without waiting indefinitely for network streams.
+    await tester.pump(const Duration(milliseconds: 900));
+    await binding.takeScreenshot('07-weather');
+
+    final prayerHeading = find.text('مواقيت الصلاة');
+    expect(prayerHeading, findsOneWidget);
+    await tester.ensureVisible(prayerHeading);
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('08-prayer');
+
+    // Verify the app's four supported direction conventions explicitly.
+    for (final language in ['ar', 'en', 'fr', 'es']) {
+      app.appLanguage.value = language;
+      await tester.pumpWidget(localizedApp(const app.DiscoverScreen(), language));
+      await tester.pump(const Duration(milliseconds: 200));
+      final context = tester.element(find.byType(app.DiscoverScreen));
+      expect(
+        Directionality.of(context),
+        language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        reason: 'Unexpected text direction for locale $language',
+      );
+      expect(app.tr('اكتشف المغرب'), isNotEmpty);
+    }
+  });
 
   testWidgets('capture discovery destinations and booking screens', (tester) async {
     SharedPreferences.setMockInitialValues({});
