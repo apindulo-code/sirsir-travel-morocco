@@ -66,8 +66,8 @@ jobs:
               else:
                   repository = f"maven {{ url '{mirror}' }}"
               source, count = re.subn(
-                  r"(?m)^(\\s*)mavenCentral\\(\\)\\s*$",
-                  lambda match: match.group(1) + repository + "\\n" + match.group(1) + "mavenCentral()",
+                  r"(?m)^(\s*)mavenCentral\(\)\s*$",
+                  lambda match: match.group(1) + repository + "\n" + match.group(1) + "mavenCentral()",
                   source,
               )
               if count:
@@ -87,7 +87,7 @@ jobs:
               content = path.read_text()
               if mirror not in content:
                   raise SystemExit(f"Google Maven Central mirror was not inserted into {path}")
-          print("\\n".join(updated))
+          print("\n".join(updated))
           print("Google-hosted Maven Central mirror configured in Gradle settings and root build repositories.")
           PY
 
