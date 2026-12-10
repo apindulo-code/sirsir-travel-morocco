@@ -724,7 +724,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ]),
           ),
           SizedBox(
-            height: 154,
+            height: 168,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: (d['time'] as List).length,
