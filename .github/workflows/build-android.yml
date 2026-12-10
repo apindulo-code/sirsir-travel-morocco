@@ -39,6 +39,58 @@ jobs:
       - name: Generate Flutter platform files
         run: flutter create --platforms=android,web --project-name=sirsir_travel_morocco .
 
+      - name: Prefer Google-hosted Maven Central mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          files = [
+              Path("android/settings.gradle.kts"),
+              Path("android/settings.gradle"),
+              Path("android/build.gradle.kts"),
+              Path("android/build.gradle"),
+          ]
+          updated = []
+          for path in files:
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              if mirror in source:
+                  continue
+              if path.suffix == ".kts":
+                  repository = f'maven {{ url = uri("{mirror}") }}'
+              else:
+                  repository = f"maven {{ url '{mirror}' }}"
+              source, count = re.subn(
+                  r"(?m)^(\\s*)mavenCentral\\(\\)\\s*$",
+                  lambda match: match.group(1) + repository + "\\n" + match.group(1) + "mavenCentral()",
+                  source,
+              )
+              if count:
+                  path.write_text(source)
+                  updated.append(f"{path}: {count} repository block(s)")
+          required = [
+              Path("android/settings.gradle.kts"),
+              Path("android/settings.gradle"),
+              Path("android/build.gradle.kts"),
+              Path("android/build.gradle"),
+          ]
+          settings = next((p for p in required[:2] if p.exists()), None)
+          root_build = next((p for p in required[2:] if p.exists()), None)
+          if settings is None or root_build is None:
+              raise SystemExit("Generated Gradle settings/root build file is missing")
+          for path in (settings, root_build):
+              content = path.read_text()
+              if mirror not in content:
+                  raise SystemExit(f"Google Maven Central mirror was not inserted into {path}")
+          print("\\n".join(updated))
+          print("Google-hosted Maven Central mirror configured in Gradle settings and root build repositories.")
+          PY
+
       - name: Set up Java 17 for Android builds
         uses: actions/setup-java@v6
         with:
