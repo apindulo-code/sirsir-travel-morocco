@@ -435,6 +435,37 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Build ABI-split validation APKs
+        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        timeout-minutes: 25
+        run: flutter build apk --release --split-per-abi --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
+
+      - name: Record ABI-split APK sizes and checksums
+        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="build/abi-apk-metadata.txt"
+          : > "$output"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            test -s "$apk"
+            printf 'FILE=%s\n' "$(basename "$apk")" | tee -a "$output"
+            printf 'BYTES=%s\n' "$(stat -c '%s' "$apk")" | tee -a "$output"
+            sha256sum "$apk" | tee -a "$output"
+          done
+          test "$(grep -c '^FILE=' "$output")" -ge 3
+
+      - name: Upload ABI-split validation APKs
+        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-travel-morocco-abi-split-apks
+          path: |
+            build/app/outputs/flutter-apk/app-*-release.apk
+            build/abi-apk-metadata.txt
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build release APK
         if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         timeout-minutes: 20
