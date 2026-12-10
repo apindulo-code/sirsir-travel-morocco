@@ -608,7 +608,6 @@ jobs:
 
       - name: Upload visual screenshots
         if: ${{ false }}
-        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-visual-screenshots-${{ github.run_number }}
