@@ -313,7 +313,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 FilledButton.icon(
                   onPressed: _busy ? null : () async {
                     await AuthService().signOut();
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     Navigator.pop(context);
                   },
                   icon: const Icon(Icons.logout),
