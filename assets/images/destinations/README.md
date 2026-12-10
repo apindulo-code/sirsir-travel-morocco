@@ -1,17 +1,55 @@
 # Destination photo assets
 
-The seven optimized WebP destination photographs listed in `../CREDITS.md` are committed in this directory and bundled locally by Flutter through the `assets/images/` entries in `pubspec.yaml`.
+All photographs in this directory are bundled locally by Flutter through the
+`assets/images/` declaration in `pubspec.yaml`. The app does not need to
+download these destination photographs at runtime.
 
-| File | Git object size |
-|---|---:|
-| `oued-laou.webp` | 194,222 bytes |
-| `al-hoceima.webp` | 179,472 bytes |
-| `stehat.webp` | 177,812 bytes |
-| `chefchaouen.webp` | 191,832 bytes |
-| `tangier.webp` | 181,580 bytes |
-| `tetouan.webp` | 179,132 bytes |
-| `asilah.webp` | 183,376 bytes |
+## Optimized WebP destination photos
 
-All seven files are locally bundled; the app does not need to download these photographs at runtime. Their authors, source pages, and CC BY-SA 4.0 attribution details are recorded in `../CREDITS.md`.
+| File |
+|---|
+| `oued-laou.webp` |
+| `al-hoceima.webp` |
+| `stehat.webp` |
+| `chefchaouen.webp` |
+| `tangier.webp` |
+| `tetouan.webp` |
+| `asilah.webp` |
 
-The uploader script at `../../scripts/upload_assets.py` documents the original download/conversion workflow. It is not required to build the app when these committed assets are already present.
+## JPEG destination photos
+
+| File | Destination |
+|---|---|
+| `ait_benhaddou.jpg` | Aït Benhaddou |
+| `essaouira.jpg` | Essaouira |
+| `volubilis.jpg` | Volubilis |
+| `ouzoud.jpg` | Ouzoud Falls |
+| `merzouga.jpg` | Merzouga / Erg Chebbi |
+| `dakhla.jpg` | Dakhla Bay |
+| `hassan_ii_mosque.jpg` | Hassan II Mosque, Casablanca |
+| `hassan_tower.jpg` | Hassan Tower, Rabat |
+| `jemaa_elfna.jpg` | Jemaa el-Fnaa, Marrakech |
+| `cabo_negro.jpg` | Cabo Negro |
+| `ras_el_maa.jpg` | Ras El Maa, Chefchaouen |
+
+## JPEG (extended) destination photos
+
+| File | Destination |
+|---|---|
+| `hercules_caves.jpeg` | Hercules Caves, Tangier |
+
+## Asset integrity and attribution
+
+The destination asset integrity test loads and decodes every listed image from
+Flutter's asset bundle. It also verifies the six newly connected destination
+records against their exact asset paths.
+
+Photographer/author, source-page and license details are maintained in
+[`../CREDITS.md`](../CREDITS.md). That register currently contains attribution
+records for the assets whose source metadata has been documented. Do not infer
+or add author/license details for other files without verifying their original
+source.
+
+The uploader/conversion workflow is documented in
+[`../../scripts/upload_assets.py`](../../scripts/upload_assets.py); it is not
+required to build the app when the committed assets are present.
