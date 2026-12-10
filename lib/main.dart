@@ -1170,10 +1170,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 itemBuilder: (context, index) {
                   final place = touristPlaces[index];
                   const backgrounds = <List<Color>>[
-                    [const Color(0xFF173B57), const Color(0xFF3D7185)],
-                    [const Color(0xFF744A3A), const Color(0xFFC18A58)],
-                    [const Color(0xFF285B50), const Color(0xFF77A58A)],
-                    [const Color(0xFF3D466F), const Color(0xFF7B83B4)],
+                    [Color(0xFF173B57), Color(0xFF3D7185)],
+                    [Color(0xFF744A3A), Color(0xFFC18A58)],
+                    [Color(0xFF285B50), Color(0xFF77A58A)],
+                    [Color(0xFF3D466F), Color(0xFF7B83B4)],
                   ];
                   final colors = backgrounds[index % backgrounds.length];
                   return Card(
