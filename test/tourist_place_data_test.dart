@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sirsir_travel_morocco/main.dart';
+import 'package:sirsir_travel_morocco/data/tourist_places_data.dart';
 
 void main() {
   test('national destination records have valid coordinates and source links', () {
