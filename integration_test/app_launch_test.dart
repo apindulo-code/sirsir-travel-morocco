@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
 import 'package:sirsir_travel_morocco/screens/route_planner_screen.dart' as route_planner;
 
