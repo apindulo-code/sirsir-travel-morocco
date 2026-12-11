@@ -1,6 +1,6 @@
 # Morocco destination image credits
 
-All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date for each image after a successful download. Images are resized and converted to WebP; the original author and source are retained. Each WebP remains under the source file's applicable license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
+All destination photographs below are sourced from Wikimedia Commons. The uploader records the UTC import date after a successful download. Images are resized and optimized in their committed format (JPEG or WebP); the original author and source are retained. Each image remains under the applicable source license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
 
 License references: https://creativecommons.org/licenses/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
