@@ -72,6 +72,18 @@ class Fan2030HubScreen extends StatelessWidget {
     return names[stadium.name]?[language] ?? stadium.name;
   }
 
+  String _statusName(Stadium stadium) {
+    if (stadium.status == 'candidate') {
+      return _t(
+        'مرشح ضمن برنامج SONARGES',
+        'Candidate in the SONARGES programme',
+        'Candidat au programme SONARGES',
+        'Candidato al programa SONARGES',
+      );
+    }
+    return stadium.status;
+  }
+
   String _cityName(Stadium stadium) {
     const names = <String, Map<String, String>>{
       'بن سليمان': {'en': 'Ben Slimane', 'fr': 'Benslimane', 'es': 'Ben Slimane'},
@@ -191,7 +203,7 @@ class Fan2030HubScreen extends StatelessWidget {
                 ),
                 title: Text(_stadiumName(stadium), key: ValueKey('stadium-name-${stadium.name}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(
-                  '${_cityName(stadium)} • ${stadium.nominationStatusLabel}',
+                  '${_cityName(stadium)} • ${_statusName(stadium)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
