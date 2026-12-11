@@ -13,6 +13,7 @@ Future<void> main() async {
 
   final screen = Uri.base.queryParameters['screen'] ?? 'discover';
   final Widget home = switch (screen) {
+    'home' => app.HomeScreen(useMockData: true),
     'booking' => app.BookingScreen(
         trip: app.sampleTrips.first,
         travelDate: DateTime(2026, 12, 15),
