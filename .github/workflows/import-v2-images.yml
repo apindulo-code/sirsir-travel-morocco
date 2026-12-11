@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sirsir-v2-image-import-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   import-images:
     runs-on: ubuntu-24.04
@@ -31,10 +35,10 @@ jobs:
           from PIL import Image, ImageOps
 
           images = {
-              "bab_boujloud.jpg": ("https://upload.wikimedia.org/wikipedia/commons/8/85/Fes_Bab_Bou_Jeloud_2011.jpg", "851074e1b4000eab8a7c602132bc1e21d9d6147f"),
-              "cap_spartel.jpg": ("https://upload.wikimedia.org/wikipedia/commons/e/e8/Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG", "e8ad781f26d4feca4ae9dd935c04338ed78a3414"),
-              "kasbah_agadir.jpg": ("https://upload.wikimedia.org/wikipedia/commons/5/56/Kasbah_of_Agadir_Oufella.jpg", "56d4c3601cf8bb21a7541bce932b0b77f85b258e"),
-              "merzouga.jpg": ("https://upload.wikimedia.org/wikipedia/commons/d/da/Atardecer_Sahara.jpg", "da741f3e003b2bbced57ca43df7e6cab129db02d"),
+              "bab_boujloud.jpg": ("https://upload.wikimedia.org/wikipedia/commons/5/5d/Fes_Bab_Bou_Jeloud_2011.jpg", "851074e1b4000eab8a7c602132bc1e21d9d6147f"),
+              "cap_spartel.jpg": ("https://upload.wikimedia.org/wikipedia/commons/7/71/Faro_del_cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_01.JPG", "e8ad781f26d4feca4ae9dd935c04338ed78a3414"),
+              "kasbah_agadir.jpg": ("https://upload.wikimedia.org/wikipedia/commons/b/b8/Kasbah_of_Agadir_Oufella.jpg", "56d4c3601cf8bb21a7541bce932b0b77f85b258e"),
+              "merzouga.jpg": ("https://upload.wikimedia.org/wikipedia/commons/4/47/Atardecer_Sahara.jpg", "da741f3e003b2bbced57ca43df7e6cab129db02d"),
           }
           destination = Path("assets/images/destinations")
           destination.mkdir(parents=True, exist_ok=True)
@@ -48,10 +52,15 @@ jobs:
                       with urlopen(request, timeout=90) as response:
                           raw = response.read()
                       break
-                  except (HTTPError, URLError) as error:
-                      print(f"Download retry {attempt + 1}/8 for {output}: {error}")
+                  except HTTPError as error:
+                      if error.code not in (429, 500, 502, 503, 504) or attempt == 7:
+                          raise
+                      print(f"Temporary HTTP {error.code}; retry {attempt + 1}/8 for {output}")
+                      sleep(min(60, 5 * (attempt + 1)))
+                  except URLError as error:
                       if attempt == 7:
                           raise
+                      print(f"Temporary URL error; retry {attempt + 1}/8 for {output}: {error}")
                       sleep(min(60, 5 * (attempt + 1)))
               import hashlib
               actual_sha1 = hashlib.sha1(raw).hexdigest()
