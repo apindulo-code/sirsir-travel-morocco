@@ -79,6 +79,7 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'رأس سبارطيل',
     city: 'طنجة',
+    imageAsset: 'assets/images/destinations/cap_spartel.jpg',
     description: 'منطقة ساحلية تطل على المحيط الأطلسي ومضيق جبل طارق.',
     latitude: 35.7917, longitude: -5.9230,
   ),
@@ -99,12 +100,14 @@ const List<TouristPlace> touristPlaces = [
   TouristPlace(
     name: 'باب بوجلود',
     city: 'فاس',
+    imageAsset: 'assets/images/destinations/bab_boujloud.jpg',
     description: 'بوابة شهيرة تؤدي إلى أزقة فاس البالي التاريخية.',
     latitude: 34.0616, longitude: -4.9857,
   ),
   TouristPlace(
     name: 'قصبة أكادير أوفلا',
     city: 'أكادير',
+    imageAsset: 'assets/images/destinations/kasbah_agadir.jpg',
     description: 'موقع مرتفع يوفر إطلالة واسعة على مدينة أكادير والخليج.',
     latitude: 30.4278, longitude: -9.6240,
   ),
