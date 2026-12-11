@@ -1,8 +1,8 @@
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart' as app;
 import 'package:sirsir_travel_morocco/screens/route_planner_screen.dart' as route_planner;
 
@@ -26,28 +26,36 @@ Future<void> _scrollToText(
   expect(target, findsOneWidget);
 }
 
+/// Uses the Material AppBar back affordance. WidgetTester.pageBack() searches
+/// for a CupertinoNavigationBarBackButton and is not suitable for these routes.
+Future<void> _tapMaterialBack(WidgetTester tester) async {
+  final backButton = find.byType(BackButton);
+  expect(backButton, findsOneWidget);
+  await tester.tap(backButton);
+  await tester.pump(const Duration(milliseconds: 700));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'SirSir home, visitor discovery and 2030 fan hub work as one journey',
     (tester) async {
-      debugPrint('E2E: launch app');
-      final originalFlutterErrorHandler = FlutterError.onError;
-      final originalPlatformErrorHandler = ui.PlatformDispatcher.instance.onError;
-      try {
-        await app.main();
-      } finally {
-        // app.main installs global handlers for runtime diagnostics. Restore the
-        // test binding handlers so integration_test can observe later failures.
-        FlutterError.onError = originalFlutterErrorHandler;
-        ui.PlatformDispatcher.instance.onError = originalPlatformErrorHandler;
-      }
+      debugPrint('E2E: launch app in deterministic guest mode');
+      // Do not invoke app.main() from a widget test: that startup path waits on
+      // native background/plugin channels and Firebase initialization, which
+      // can deadlock the test binding. The dedicated phone-auth test below
+      // exercises Firebase Auth Emulator independently.
+      SharedPreferences.setMockInitialValues({});
+      app.appLanguage.value = 'ar';
+      app.firebaseReady = false;
+      await tester.pumpWidget(const app.SirSirApp(useMockData: true));
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
-      expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
-      expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+      expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+      // The search section is built lazily inside the home ListView. Assert
+      // the list itself here, then verify the search section after scrolling.
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
 
@@ -63,10 +71,18 @@ void main() {
       );
 
       debugPrint('E2E: open 2030 hub');
-      await tester.tap(find.text('مركز المشجعين 2030'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
-      expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+      final fanHubTitle = find.text('مركز المشجعين 2030');
+      await tester.ensureVisible(fanHubTitle);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.tap(fanHubTitle);
+      // Use a bounded wait: this route can contain widgets that schedule
+      // frames continuously, so pumpAndSettle is not reliable here.
+      final fanHubHeading = find.text('مركز المشجعين والزوار 2030');
+      for (var attempt = 0; attempt < 10 && fanHubHeading.evaluate().isEmpty; attempt++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(fanHubHeading, findsOneWidget);
+      expect(find.byKey(const ValueKey('stadium-name-ملعب الحسن الثاني الكبير')), findsOneWidget);
 
       debugPrint('E2E: verify Darija phrasebook');
       await tester.tap(find.text('عبارات مفيدة'));
@@ -83,22 +99,29 @@ void main() {
       debugPrint('E2E: open travel tools and route planner');
       await tester.tap(find.text('التنقل'));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('مخطط الطريق بين المدن'), findsOneWidget);
+      final travelToolsList = find.byKey(
+        const ValueKey('fan_hub_travel_tools_list'),
+      );
+      final routePlannerTile = find.byKey(
+        const ValueKey('fan_hub_route_planner_tile'),
+      );
+      expect(travelToolsList, findsOneWidget);
+      expect(routePlannerTile, findsOneWidget);
+      await tester.ensureVisible(routePlannerTile);
+      await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text('مخطط الطريق بين المدن'));
+      await tester.tap(routePlannerTile);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('مخطط الطريق داخل المغرب'), findsOneWidget);
+      expect(find.byType(route_planner.RoutePlannerScreen), findsOneWidget);
 
       // Bounded pumping avoids indefinite waits from map/location frame callbacks.
       debugPrint('E2E: return from route planner to hub');
-      await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 700));
+      await _tapMaterialBack(tester);
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
 
       debugPrint('E2E: return from hub to home');
-      await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 700));
+      await _tapMaterialBack(tester);
       expect(find.byType(route_planner.RoutePlannerScreen), findsNothing);
       expect(find.byType(app.HomeScreen), findsOneWidget);
 

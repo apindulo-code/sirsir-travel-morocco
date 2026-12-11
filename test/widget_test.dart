@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
+import 'package:sirsir_travel_morocco/widgets/image_credit_info_button.dart';
+import 'package:sirsir_travel_morocco/travel_dashboard.dart';
 
 void main() {
   test('Arabic is the default application language', () {
@@ -17,9 +19,10 @@ void main() {
 
   testWidgets('the home screen renders its first frame', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const SirSirApp());
-    expect(find.text('اكتشف المغرب معنا'), findsOneWidget);
-    expect(find.text('ابحث عن رحلتك'), findsOneWidget);
+    await tester.pumpWidget(const SirSirApp(useMockData: true));
+    await tester.pumpAndSettle();
+    expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_list')), findsOneWidget);
   });
 
 
@@ -56,7 +59,7 @@ void main() {
       const MaterialApp(home: Fan2030HubScreen(language: 'ar')),
     );
     expect(find.text('مركز المشجعين والزوار 2030'), findsOneWidget);
-    expect(find.text('ملعب ابن بطوطة'), findsOneWidget);
+    expect(find.text('ملعب الحسن الثاني الكبير'), findsOneWidget);
 
     await tester.tap(find.text('عبارات مفيدة'));
     await tester.pumpAndSettle();
@@ -122,4 +125,196 @@ void main() {
     );
     expect(find.text('¿Dónde está el estadio?'), findsOneWidget);
   });
+
+  testWidgets('all six current stadium records have localized names in every supported language', (tester) async {
+    const canonicalNames = [
+      'ملعب الحسن الثاني الكبير',
+      'ملعب الأمير مولاي عبد الله',
+      'الملعب الكبير لمراكش',
+      'الملعب الكبير لطنجة',
+      'الملعب الكبير لأكادير',
+      'المركب الرياضي بفاس',
+    ];
+    const expected = <String, List<String>>{
+      'ar': [
+        'ملعب الحسن الثاني الكبير',
+        'ملعب الأمير مولاي عبد الله',
+        'الملعب الكبير لمراكش',
+        'الملعب الكبير لطنجة',
+        'الملعب الكبير لأكادير',
+        'المركب الرياضي بفاس',
+      ],
+      'en': [
+        'Grand Stade Hassan II',
+        'Prince Moulay Abdellah Stadium',
+        'Marrakech Grand Stadium',
+        'Tangier Grand Stadium',
+        'Agadir Grand Stadium',
+        'Fez Sports Complex',
+      ],
+      'fr': [
+        'Grand Stade Hassan II',
+        'Stade du Prince Moulay Abdellah',
+        'Grand Stade de Marrakech',
+        'Grand Stade de Tanger',
+        'Grand Stade d’Agadir',
+        'Complexe sportif de Fès',
+      ],
+      'es': [
+        'Gran Estadio Hassan II',
+        'Estadio Príncipe Moulay Abdellah',
+        'Gran Estadio de Marrakech',
+        'Gran Estadio de Tánger',
+        'Gran Estadio de Agadir',
+        'Complejo deportivo de Fez',
+      ],
+    };
+
+    for (final entry in expected.entries) {
+      await tester.pumpWidget(
+        MaterialApp(home: Fan2030HubScreen(language: entry.key)),
+      );
+      await tester.pumpAndSettle();
+      for (var index = 0; index < canonicalNames.length; index++) {
+        final stadiumFinder = find.byKey(
+          ValueKey('stadium-name-${canonicalNames[index]}'),
+        );
+        expect(
+          find.byKey(const ValueKey('stadiums_scroll_view')),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(stadiumFinder);
+        await tester.pumpAndSettle();
+        expect(
+          stadiumFinder,
+          findsOneWidget,
+          reason: 'Could not scroll to the stadium card in the current locale',
+        );
+        expect(
+          find.text(entry.value[index]),
+          findsOneWidget,
+          reason: 'Missing ${entry.key} stadium label: ${entry.value[index]}',
+        );
+      }
+    }
+  });
+
+
+
+  testWidgets('JPG destination photo credits open in a dialog instead of overlaying the image', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: ImageCreditInfoButton(
+              assetPath: 'assets/images/destinations/ouzoud.jpg',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Antony Stanley'), findsOneWidget);
+    expect(find.text('CC BY-SA 2.0'), findsOneWidget);
+    expect(find.text('ouzoud.jpg'), findsOneWidget);
+  });
+
+  testWidgets('six licensed destination photos render in discovery and city guides', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const destinations = <String, String>{
+      'آيت بن حدو': 'assets/images/destinations/ait_benhaddou.jpg',
+      'الصويرة': 'assets/images/destinations/essaouira.jpg',
+      'مرزوكة': 'assets/images/destinations/merzouga.jpg',
+      'مولاي إدريس زرهون': 'assets/images/destinations/volubilis.jpg',
+      'أزيلال': 'assets/images/destinations/ouzoud.jpg',
+      'الداخلة': 'assets/images/destinations/dakhla.jpg',
+    };
+    bool hasAsset(String path) => find.byWidgetPredicate((widget) {
+      return widget is Image && widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == path;
+    }).evaluate().isNotEmpty;
+
+    await tester.pumpWidget(const MaterialApp(home: DiscoverScreen()));
+    await tester.pumpAndSettle();
+    for (final path in destinations.values) {
+      expect(hasAsset(path), isTrue, reason: 'Missing discovery image: $path');
+    }
+
+    for (final entry in destinations.entries) {
+      await tester.pumpWidget(MaterialApp(home: CityGuideScreen(city: entry.key)));
+      await tester.pumpAndSettle();
+      expect(hasAsset(entry.value), isTrue,
+          reason: 'City guide ${entry.key} did not render ${entry.value}');
+    }
+  });
+
+  testWidgets('booking form avoids overflow on a narrow phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 800),
+          textScaler: TextScaler.linear(1.4),
+        ),
+        child: MaterialApp(
+          home: BookingScreen(
+            trip: const Trip(
+              company: 'CTM',
+              origin: 'طنجة',
+              destination: 'الدار البيضاء',
+              departure: '08:30',
+              arrival: '13:30',
+              price: 140,
+              type: 'حافلة عادية',
+            ),
+            travelDate: DateTime(2026, 12, 15),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('بيانات المسافر'), findsOneWidget);
+    expect(find.text('الاسم الكامل'), findsOneWidget);
+    expect(find.text('رقم الهاتف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mock weather and prayer dashboard fits a narrow viewport without overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 900),
+          textScaler: TextScaler.linear(1.2),
+        ),
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: TravelDashboard(language: 'ar', useMockData: true),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('الطقس الآن'), findsOneWidget);
+    expect(find.text('توقعات خمسة أيام'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('مواقيت الصلاة'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('مواقيت الصلاة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -10,6 +11,8 @@ import 'screens/route_planner_screen.dart';
 import 'screens/hajj_umrah_screen.dart';
 import 'screens/fan_2030_hub_screen.dart';
 import 'models/stadium.dart';
+import 'models/tourist_place.dart';
+import 'data/tourist_places_data.dart';
 import 'services/firestore_service.dart';
 import 'services/favorites_service.dart';
 import 'services/background_service.dart';
@@ -18,6 +21,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'travel_dashboard.dart';
+import 'theme/sirsir_theme.dart';
+import 'widgets/north_morocco_hero.dart';
+import 'widgets/home_service_sections.dart';
+import 'widgets/image_credit_info_button.dart';
 
 // Supported interface languages: Arabic, English, French and Spanish.
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
@@ -39,7 +46,7 @@ const Map<String, List<String>> appTranslations = {
   'خدمة الحسابات غير متاحة حالياً. يمكنك استخدام معلومات السفر والخرائط كضيف. يرجى التحقق من إعدادات Firebase واتصال الإنترنت.': ['Account services are temporarily unavailable. You can still use travel information and maps as a guest. Please check Firebase settings and your internet connection.', 'Les services de compte sont temporairement indisponibles. Vous pouvez toujours consulter les informations de voyage et les cartes en tant qu’invité. Vérifiez les paramètres Firebase et votre connexion Internet.', 'Los servicios de cuenta no están disponibles temporalmente. Aún puedes consultar la información de viaje y los mapas como invitado. Comprueba la configuración de Firebase y tu conexión a Internet.'],
   'مخطط الطريق بين المدن': ['Intercity route planner', 'Planificateur d’itinéraires entre villes', 'Planificador de rutas entre ciudades'],
   'المفضلة': ['Favorites', 'Favoris', 'Favoritos'],
-  'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a place to open its map.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez un lieu pour ouvrir sa carte.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige un lugar para abrir su mapa.'],
+  'وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مدينة لعرض المعالم وخيارات الوصول.': ['Moroccan destinations worth visiting 🇲🇦\nChoose a city to explore attractions and arrival options.', 'Des destinations marocaines à visiter 🇲🇦\nChoisissez une ville pour découvrir les sites et les accès.', 'Destinos marroquíes que merecen una visita 🇲🇦\nElige una ciudad para explorar lugares y opciones de llegada.'],
   'لا توجد أماكن مفضلة بعد': ['No saved places yet', 'Aucun lieu enregistré pour le moment', 'Aún no hay lugares guardados'],
   'إزالة من المفضلة': ['Remove from favorites', 'Retirer des favoris', 'Quitar de favoritos'],
   'تعذر حفظ التغيير. حاول مرة أخرى.': ['Could not save the change. Please try again.', 'Impossible d’enregistrer la modification. Veuillez réessayer.', 'No se pudo guardar el cambio. Inténtalo de nuevo.'],
@@ -69,6 +76,38 @@ const Map<String, List<String>> appTranslations = {
   'رادار الملاعب': ['Stadium guide', 'Guide des stades', 'Guía de estadios'],
   'ملاعب المغرب': ['Moroccan stadiums', 'Stades du Maroc', 'Estadios de Marruecos'],
   'اكتشف المغرب': ['Discover Morocco', 'Découvrir le Maroc', 'Descubre Marruecos'],
+  'دليل المدينة': ['City guide', 'Guide de la ville', 'Guía de la ciudad'],
+  'المعالم السياحية': ['Tourist attractions', 'Sites touristiques', 'Atracciones turísticas'],
+  'المعالم المسجلة في التطبيق': ['Attractions listed in the app', 'Sites répertoriés dans l’application', 'Lugares incluidos en la aplicación'],
+  'النقل والوصول': ['Transport & arrival', 'Transport et accès', 'Transporte y llegada'],
+  'محطات القطار': ['Train stations', 'Gares ferroviaires', 'Estaciones de tren'],
+  'المطارات': ['Airports', 'Aéroports', 'Aeropuertos'],
+  'محطات الحافلات': ['Bus stations', 'Gares routières', 'Estaciones de autobuses'],
+  'مواقف سيارات الأجرة': ['Taxi ranks', 'Stations de taxis', 'Paradas de taxi'],
+  'الطرق السيارة ومداخلها': ['Motorways & access points', 'Autoroutes et accès', 'Autopistas y accesos'],
+  'الموانئ': ['Ports', 'Ports', 'Puertos'],
+  'ابحث في الخرائط': ['Search in Maps', 'Rechercher sur Maps', 'Buscar en Maps'],
+  'المصدر': ['Source', 'Source', 'Fuente'],
+  'حقوق الصور ومصادرها': ['Image credits & sources', 'Crédits et sources des images', 'Créditos y fuentes de imágenes'],
+  'المصور': ['Photographer / author', 'Photographe / auteur', 'Fotógrafo / autor'],
+  'الترخيص': ['License', 'Licence', 'Licencia'],
+  'تاريخ التنزيل': ['Download date', 'Date de téléchargement', 'Fecha de descarga'],
+  'قيد التنزيل': ['Pending download', 'Téléchargement en attente', 'Descarga pendiente'],
+  'تعذر تحميل سجل حقوق الصور.': ['Could not load the image credits register.', 'Impossible de charger le registre des crédits photo.', 'No se pudo cargar el registro de créditos de imágenes.'],
+  'قصر آيت بن حدو': ['Ksar of Ait-Ben-Haddou', 'Ksar d’Aït-Ben-Haddou', 'Ksar de Ait Ben Haddou'],
+  'مدينة الصويرة العتيقة': ['Medina of Essaouira', 'Médina d’Essaouira', 'Medina de Esauira'],
+  'موقع وليلي الأثري': ['Archaeological Site of Volubilis', 'Site archéologique de Volubilis', 'Yacimiento arqueológico de Volubilis'],
+  'شلالات أوزود': ['Ouzoud Falls', 'Cascades d’Ouzoud', 'Cascadas de Ouzoud'],
+  'مرزوكة وبوابة عرق الشبي': ['Merzouga & Erg Chebbi gateway', 'Merzouga et porte d’Erg Chebbi', 'Merzouga y puerta de Erg Chebbi'],
+  'خليج الداخلة': ['Dakhla Bay', 'Baie de Dakhla', 'Bahía de Dajla'],
+  'قصر محصن من العمارة الطينية على طريق القوافل بين الصحراء ومراكش، ومدرج ضمن قائمة التراث العالمي لليونسكو.': ['A fortified earthen ksar on the former caravan route between the Sahara and Marrakesh, inscribed on the UNESCO World Heritage List.', 'Un ksar fortifié en terre sur l’ancienne route caravanière entre le Sahara et Marrakech, inscrit au patrimoine mondial de l’UNESCO.', 'Un ksar fortificado de adobe en la antigua ruta caravanera entre el Sáhara y Marrakech, inscrito en la Lista del Patrimonio Mundial de la UNESCO.'],
+  'مدينة ساحلية محصنة من القرن الثامن عشر وميناء تاريخي مدرج ضمن قائمة التراث العالمي لليونسكو.': ['An 18th-century fortified coastal town and historic port inscribed on the UNESCO World Heritage List.', 'Une ville côtière fortifiée du XVIIIe siècle et un port historique inscrits au patrimoine mondial de l’UNESCO.', 'Una ciudad costera fortificada del siglo XVIII y puerto histórico inscrito en la Lista del Patrimonio Mundial de la UNESCO.'],
+  'موقع أثري مهم في المغرب، مدرج ضمن قائمة التراث العالمي لليونسكو منذ عام 1997.': ['An important archaeological site in Morocco, inscribed on the UNESCO World Heritage List in 1997.', 'Un site archéologique important au Maroc, inscrit au patrimoine mondial de l’UNESCO en 1997.', 'Un importante yacimiento arqueológico de Marruecos, inscrito en la Lista del Patrimonio Mundial de la UNESCO en 1997.'],
+  'شلالات طبيعية في إقليم أزيلال؛ نقطة الخريطة تعريفية للمنطقة وليست مدخل الزيارة.': ['Natural waterfalls in Azilal Province; the map pin is an area reference, not the visitor entrance.', 'Des cascades naturelles dans la province d’Azilal ; le repère cartographique indique la zone, pas l’entrée des visiteurs.', 'Cascadas naturales en la provincia de Azilal; el marcador indica la zona, no la entrada de visitantes.'],
+  'قرية بوابة قرب كثبان عرق الشبي في الصحراء الشرقية؛ الإحداثيات للقرية وليست نقطة مخيم أو جولة.': ['A gateway village beside the Erg Chebbi dunes in eastern Morocco; coordinates mark the village, not a camp or tour meeting point.', 'Un village-porte près des dunes de l’Erg Chebbi dans l’est du Maroc ; les coordonnées indiquent le village, pas un camp ou un point de rendez-vous.', 'Un pueblo de acceso junto a las dunas de Erg Chebbi, en el este de Marruecos; las coordenadas señalan el pueblo, no un campamento ni un punto de encuentro.'],
+  'خليج بحري صحراوي؛ الإحداثيات مؤشر للمنطقة وليست مدخل الميناء أو نقطة نشاط.': ['A Saharan marine bay; coordinates are an area marker, not the port entrance or an activity meeting point.', 'Une baie marine saharienne ; les coordonnées indiquent la zone, pas l’entrée du port ni un point d’activité.', 'Una bahía marina sahariana; las coordenadas indican la zona, no la entrada del puerto ni un punto de actividad.'],
+  'تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.': ['Search results open in Maps. The app does not provide live transport timetables.', 'Les résultats s’ouvrent dans Maps. L’application ne fournit pas d’horaires de transport en direct.', 'Los resultados se abren en Maps. La aplicación no ofrece horarios de transporte en directo.'],
+  'لا توجد معالم مسجلة لهذه المدينة بعد.': ['No attractions are listed for this city yet.', 'Aucun site n’est encore répertorié pour cette ville.', 'Todavía no hay lugares registrados para esta ciudad.'],
   'أماكن سياحية وخرائط': ['Places and maps', 'Lieux touristiques et cartes', 'Lugares turísticos y mapas'],
   'الحجز الرسمي للتذاكر': ['Official ticket booking', 'Réservation officielle des billets', 'Reserva oficial de billetes'],
   'انتقل إلى المنصات الرسمية للتحقق من المواعيد والأسعار وإتمام الدفع بأمان.': ['Visit official platforms to check schedules and prices and pay securely.', 'Consultez les plateformes officielles pour vérifier les horaires et les prix et payer en toute sécurité.', 'Visita las plataformas oficiales para consultar horarios y precios y pagar de forma segura.'],
@@ -98,6 +137,33 @@ const Map<String, List<String>> appTranslations = {
   'المدينة': ['City', 'Ville', 'Ciudad'],
   'السعة': ['Capacity', 'Capacité', 'Capacidad'],
   'معلومات': ['Information', 'Informations', 'Información'],
+  'برنامج تأهيل SONARGES نحو 2030': ['SONARGES stadium readiness programme towards 2030', 'Programme de préparation des stades SONARGES vers 2030', 'Programa de preparación de estadios de SONARGES hacia 2030'],
+  'برنامج التأهيل الرسمي': ['Official stadium programme', 'Programme officiel de modernisation', 'Programa oficial de modernización'],
+  'مرشح ضمن برنامج تأهيل SONARGES': ['Included in the SONARGES readiness programme', 'Inscrit au programme de modernisation de SONARGES', 'Incluido en el programa de preparación de SONARGES'],
+  'هذه الملاعب ضمن برنامج SONARGES لتحديث البنية الرياضية استعداداً لعام 2030. لا يعني ذلك تخصيص مباريات FIFA لأي ملعب. راجع المصدر الرسمي.': ['These venues are part of SONARGES infrastructure modernisation for 2030. This does not mean FIFA match allocation to any stadium. Check the official source.', 'Ces enceintes font partie du programme de modernisation des infrastructures de SONARGES pour 2030. Cela ne signifie pas qu’un match FIFA leur a été attribué. Consultez la source officielle.', 'Estos recintos forman parte del programa de modernización de infraestructuras de SONARGES para 2030. Esto no significa que FIFA haya asignado partidos a ningún estadio. Consulta la fuente oficial.'],
+  'الملاعب الستة مدرجة ضمن برنامج SONARGES للطريق إلى 2030؛ ولا يعني ذلك تخصيص مباريات FIFA أو تأكيد استضافة مباراة بعينها. السعات المستهدفة قيد التحقق من المصادر الرسمية.': ['The six venues are listed in SONARGES Road to 2030. This does not confirm FIFA match allocation or hosting of any specific match. Target capacities remain subject to official verification.', 'Les six enceintes figurent dans la feuille de route SONARGES 2030. Cela ne confirme aucune attribution de match FIFA ni l’accueil d’un match précis. Les capacités cibles restent à vérifier auprès des sources officielles.', 'Los seis recintos figuran en la hoja de ruta SONARGES 2030. Esto no confirma asignaciones de partidos de FIFA ni la celebración de un partido concreto. Las capacidades objetivo siguen pendientes de verificación oficial.'],
+  'المصدر الرسمي': ['Official source', 'Source officielle', 'Fuente oficial'],
+
+  'مشروع ملعب جديد في إقليم بن سليمان ضمن برنامج SONARGES للطريق إلى 2030.': ['A new stadium project in Benslimane Province under the SONARGES Road to 2030 programme.', 'Un nouveau projet de stade dans la province de Benslimane dans le cadre de la feuille de route SONARGES 2030.', 'Un nuevo proyecto de estadio en la provincia de Benslimane dentro de la hoja de ruta SONARGES 2030.'],
+  'مركب رياضي بالرباط ضمن برنامج تحديث البنية الرياضية للطريق إلى 2030.': ['A sports complex in Rabat included in the 2030 infrastructure modernisation programme.', 'Un complexe sportif à Rabat inscrit au programme de modernisation des infrastructures vers 2030.', 'Un complejo deportivo en Rabat incluido en el programa de modernización de infraestructuras hacia 2030.'],
+  'ملعب مراكش ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.': ['Marrakech stadium in the SONARGES programme to upgrade venues to international standards.', 'Le stade de Marrakech fait partie du programme SONARGES de mise à niveau selon les normes internationales.', 'El estadio de Marrakech forma parte del programa SONARGES para adaptar los recintos a las normas internacionales.'],
+  'ملعب طنجة ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.': ['Tangier stadium in the SONARGES programme to upgrade venues to international standards.', 'Le stade de Tanger fait partie du programme SONARGES de mise à niveau selon les normes internationales.', 'El estadio de Tánger forma parte del programa SONARGES para adaptar los recintos a las normas internacionales.'],
+  'ملعب أكادير ضمن برنامج SONARGES لتحديث الملاعب وفق المعايير الدولية.': ['Agadir stadium in the SONARGES programme to upgrade venues to international standards.', 'Le stade d’Agadir fait partie du programme SONARGES de mise à niveau selon les normes internationales.', 'El estadio de Agadir forma parte del programa SONARGES para adaptar los recintos a las normas internacionales.'],
+  'المركب الرياضي بفاس ضمن برنامج SONARGES للتحديث والتشغيل.': ['The Fez sports complex is included in the SONARGES modernisation and operation programme.', 'Le complexe sportif de Fès est inclus dans le programme de modernisation et d’exploitation de SONARGES.', 'El complejo deportivo de Fez está incluido en el programa de modernización y gestión de SONARGES.'],
+  'حالة الترشيح': ['Nomination status', 'Statut de candidature', 'Estado de candidatura'],
+  'مرشح': ['Candidate', 'Candidat', 'Candidato'],
+  'مؤكد': ['Confirmed', 'Confirmé', 'Confirmado'],
+  'مرفوض': ['Rejected', 'Rejeté', 'Rechazado'],
+  'الحالة التشغيلية': ['Operational status', 'État opérationnel', 'Estado operativo'],
+  'جاهز': ['Ready', 'Prêt', 'Listo'],
+  'قيد التشغيل': ['Operational', 'En service', 'En funcionamiento'],
+  'قيد الإنشاء': ['Under construction', 'En construction', 'En construcción'],
+  'قيد التجديد': ['Under renovation', 'En rénovation', 'En renovación'],
+  'مخطط': ['Planned', 'Prévu', 'Planificado'],
+  'قيد التحقق': ['Pending verification', 'En attente de vérification', 'Pendiente de verificación'],
+  'السعة المستهدفة': ['Target capacity', 'Capacité cible', 'Capacidad prevista'],
+  'آخر تحقق': ['Last verified', 'Dernière vérification', 'Última verificación'],
+  'لم يتم التحقق بعد': ['Not verified yet', 'Pas encore vérifié', 'Aún no verificado'],
 
   'الرحلات المتاحة': ['Available trips', 'Trajets disponibles', 'Viajes disponibles'],
   'تاريخ السفر: ': ['Travel date: ', 'Date du voyage : ', 'Fecha del viaje: '],
@@ -115,16 +181,17 @@ const Map<String, List<String>> appTranslations = {
   'هذا ليس تذكرة نقل رسمية ولا يؤكد مقعداً لدى الشركة.': ['This is not an official transport ticket and does not confirm a seat with the operator.', 'Ceci n’est pas un billet officiel et ne confirme aucune place auprès du transporteur.', 'Esto no es un billete oficial ni confirma un asiento con la compañía.'],
   'المرجع: ': ['Reference: ', 'Référence : ', 'Referencia: '],
   'ملعب ابن بطوطة': ['Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'],
-  'مركب محمد الخامس': ['Mohammed V Stadium', 'Complexe Mohammed V', 'Estadio Mohammed V'],
+  'ملعب الحسن الثاني الكبير': ['Grand Stade Hassan II', 'Grand Stade Hassan II', 'Gran Estadio Hassan II'],
+  'الملعب الكبير لطنجة': ['Grand Stade de Tanger', 'Grand Stade de Tanger', 'Gran Estadio de Tánger'],
+  'الملعب الكبير لأكادير': ['Grand Stade d’Agadir', 'Grand Stade d’Agadir', 'Gran Estadio de Agadir'],
   'ملعب الأمير مولاي عبد الله': ['Prince Moulay Abdellah Stadium', 'Stade du Prince Moulay Abdellah', 'Estadio Príncipe Moulay Abdellah'],
   'الملعب الكبير لمراكش': ['Marrakech Grand Stadium', 'Grand Stade de Marrakech', 'Gran Estadio de Marrakech'],
   'ملعب أدرار': ['Adrar Stadium', 'Stade Adrar', 'Estadio Adrar'],
   'المركب الرياضي بفاس': ['Fez Sports Complex', 'Complexe sportif de Fès', 'Complejo deportivo de Fez'],
   'رادار ملاعب المغرب': ['Morocco Stadium Guide', 'Guide des stades du Maroc', 'Guía de estadios de Marruecos'],
-  'دليل المدن والملاعب المرشحة لكأس العالم 2030\nمعلومات السفر والتنقل حولها': ['Discover Moroccan stadiums\nand sports cities', 'Découvrez les stades marocains\net les villes sportives', 'Descubre los estadios marroquíes\ny las ciudades deportivas'],
   'السعة: ': ['Capacity: ', 'Capacité : ', 'Capacidad: '],
-  'المدن الست مدرجة ضمن المواقع المرشحة في المغرب. الاختيار النهائي للملاعب والمدن لم يُحسم بعد من FIFA. السعات قيد التحقق.': ['This is general demo information. Live match or stadium-status data is not currently available.', 'Ces informations sont générales et données à titre de démonstration. Aucune donnée en direct sur les matchs ou l’état des stades n’est disponible.', 'Esta información es orientativa y de demostración. Actualmente no hay datos en directo sobre partidos o el estado de los estadios.'],
-  'هذه مدينة وملعب مرشحان ضمن عملية التقييم. لا تعتبر هذه الصفحة إعلاناً عن ملعب مستضيف نهائي أو جدول مباريات.': ['Live matches and alerts will require an official schedule and results data source.', 'Les matchs et alertes en direct nécessiteront une source officielle pour les calendriers et les résultats.', 'Los partidos y avisos en directo requerirán una fuente oficial de horarios y resultados.'],
+
+  'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.': ['These venues are part of SONARGES Road to 2030. This page does not announce FIFA match allocation or confirm that a specific match will be hosted here.', 'Ces enceintes font partie de la feuille de route SONARGES 2030. Cette page n’annonce aucune attribution de match FIFA et ne confirme pas l’accueil d’un match précis.', 'Estos recintos forman parte de la hoja de ruta SONARGES 2030. Esta página no anuncia asignaciones de partidos FIFA ni confirma que se dispute aquí un partido concreto.'],
   'تعذر فتح الخرائط. تحقق من اتصال الإنترنت.': ['Could not open maps. Check your internet connection.', 'Impossible d’ouvrir les cartes. Vérifiez votre connexion Internet.', 'No se pudieron abrir los mapas. Comprueba tu conexión a Internet.'],
   'افتح على الخريطة': ['Open map', 'Ouvrir la carte', 'Abrir mapa'],
   'هذه اقتراحات تعريفية للزيارة. تحقق من أوقات العمل وشروط الدخول قبل التنقل.': ['These are suggested places to visit. Check opening hours and entry requirements before travelling.', 'Ces lieux sont proposés à titre indicatif. Vérifiez les horaires et les conditions d’accès avant de vous déplacer.', 'Estos son lugares sugeridos para visitar. Comprueba los horarios y las condiciones de acceso antes de desplazarte.'],
@@ -149,6 +216,11 @@ String cityLabel(String city) {
     'وجدة': ['Oujda', 'Oujda', 'Uchda'], 'الناظور': ['Nador', 'Nador', 'Nador'],
     'الحسيمة': ['Al Hoceima', 'Al Hoceïma', 'Alhucemas'], 'شفشاون': ['Chefchaouen', 'Chefchaouen', 'Chauen'],
     'ورزازات': ['Ouarzazate', 'Ouarzazate', 'Ouarzazate'], 'العيون': ['Laayoune', 'Laâyoune', 'El Aaiún'],
+    'بن سليمان': ['Benslimane', 'Benslimane', 'Benslimane'],
+    'آيت بن حدو': ['Aït Benhaddou', 'Aït Benhaddou', 'Ait Ben Haddou'],
+    'مولاي إدريس زرهون': ['Moulay Idriss Zerhoun', 'Moulay Idriss Zerhoun', 'Mulay Idrís Zerhoun'],
+    'أزيلال': ['Azilal', 'Azilal', 'Azilal'],
+    'مرزوكة': ['Merzouga', 'Merzouga', 'Merzouga'],
     'الداخلة': ['Dakhla', 'Dakhla', 'Dajla']
   };
   final values = names[city];
@@ -209,7 +281,10 @@ const Color darkNavy = Color(0xFF17243A);
 const Color backgroundColor = Color(0xFFF5F6FA);
 
 class SirSirApp extends StatelessWidget {
-  const SirSirApp({super.key});
+  const SirSirApp({super.key, this.useMockData = false});
+
+  /// Enables deterministic offline fixtures for automated UI and integration tests.
+  final bool useMockData;
 
   @override
   Widget build(BuildContext context) {
@@ -217,39 +292,20 @@ class SirSirApp extends StatelessWidget {
       valueListenable: appLanguage,
       builder: (context, language, _) => MaterialApp(
       locale: Locale(language),
+      supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr'), Locale('es')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) => Directionality(
         textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         child: child ?? const SizedBox.shrink(),
       ),
       title: 'SirSir Travel Morocco',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: backgroundColor,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryRed,
-          primary: primaryRed,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: primaryRed,
-          foregroundColor: Colors.white,
-          centerTitle: false,
-          elevation: 0,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 15,
-            vertical: 16,
-          ),
-        ),
-      ),
-      home: HomeScreen(),
+      theme: SirSirTheme.light,
+      home: HomeScreen(useMockData: useMockData),
     ));
   }
 }
@@ -312,6 +368,10 @@ const List<String> moroccanCities = [
   'الحسيمة',
   'شفشاون',
   'ورزازات',
+  'آيت بن حدو',
+  'مولاي إدريس زرهون',
+  'أزيلال',
+  'مرزوكة',
   'العيون',
   'الداخلة',
 ];
@@ -376,7 +436,9 @@ const List<Trip> sampleTrips = [
 // -------------------- HOME --------------------
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.useMockData = false});
+
+  final bool useMockData;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -413,13 +475,13 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.language, color: Colors.white),
+                  const Icon(Icons.language, color: SirSirTheme.ink),
                   const SizedBox(width: 4),
                   Text(
                     {'ar': 'العربية', 'en': 'EN', 'fr': 'FR', 'es': 'ES'}[appLanguage.value] ?? 'العربية',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: SirSirTheme.ink, fontWeight: FontWeight.bold),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  const Icon(Icons.arrow_drop_down, color: SirSirTheme.ink),
                 ],
               ),
             ),
@@ -464,96 +526,46 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
+            const NorthMoroccoHero(),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 250,
+              child: HomeServiceGrid(
+                onFanHub: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: darkNavy.withValues(alpha: 0.16),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
+                onDiscover: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DiscoverScreen()),
+                ),
+                onBookings: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BookingsScreen()),
+                ),
+                onTransport: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RoutePlannerScreen(language: appLanguage.value),
                   ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    end: 0,
-                    top: 0,
-                    child: Icon(
-                      Icons.public,
-                      size: 104,
-                      color: Colors.white.withValues(alpha: 0.10),
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.white24),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.explore_outlined, color: Colors.white, size: 15),
-                            SizedBox(width: 6),
-                            Text(
-                              'MOROCCO • TRAVEL • 2030',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                letterSpacing: 1.0,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 17),
-                      Text(
-                        tr('اكتشف المغرب معنا'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tr('رحلتك القادمة تبدأ من هنا'),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 15,
-                          height: 1.45,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_outlined, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text(
-                            tr('من الشمال إلى الجنوب'),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
-            TravelDashboard(language: appLanguage.value),
+            const SizedBox(height: 16),
+            Fan2030PromoBanner(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const NorthernDestinationsStrip(),
+            const SizedBox(height: 22),
+            TravelDashboard(language: appLanguage.value, useMockData: widget.useMockData),
             SizedBox(height: 22),
             Text(
               tr('ابحث عن رحلتك'),
@@ -942,83 +954,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 // -------------------- DISCOVER MOROCCO --------------------
 
-class TouristPlace {
-  final String name;
-  final String city;
-  final String description;
-  final double latitude;
-  final double longitude;
-  const TouristPlace({
-    required this.name,
-    required this.city,
-    required this.description,
-    required this.latitude,
-    required this.longitude,
-  });
-}
 
-const List<TouristPlace> touristPlaces = [
-  TouristPlace(
-    name: 'المدينة العتيقة',
-    city: 'تطوان',
-    description: 'أزقة تاريخية وأسواق تقليدية، وهي جزء من التراث العالمي لليونسكو.',
-    latitude: 35.5711, longitude: -5.3724,
-  ),
-  TouristPlace(
-    name: 'قصبة شفشاون',
-    city: 'شفشاون',
-    description: 'قصبة تاريخية وحديقة هادئة في قلب المدينة الزرقاء.',
-    latitude: 35.1688, longitude: -5.2636,
-  ),
-  TouristPlace(
-    name: 'رأس الماء',
-    city: 'شفشاون',
-    description: 'منطقة طبيعية معروفة بمياهها الجارية وإطلالاتها الجبلية.',
-    latitude: 35.1752, longitude: -5.2608,
-  ),
-  TouristPlace(
-    name: 'مغارة هرقل',
-    city: 'طنجة',
-    description: 'مغارة ساحلية شهيرة قرب رأس سبارطيل.',
-    latitude: 35.7595, longitude: -5.9372,
-  ),
-  TouristPlace(
-    name: 'رأس سبارطيل',
-    city: 'طنجة',
-    description: 'منطقة ساحلية تطل على المحيط الأطلسي ومضيق جبل طارق.',
-    latitude: 35.7917, longitude: -5.9230,
-  ),
-  TouristPlace(
-    name: 'ساحة جامع الفنا',
-    city: 'مراكش',
-    description: 'ساحة نابضة بالحياة قرب أسواق المدينة العتيقة.',
-    latitude: 31.6258, longitude: -7.9891,
-  ),
-  TouristPlace(
-    name: 'صومعة حسان',
-    city: 'الرباط',
-    description: 'معلمة تاريخية بارزة بجوار ضريح محمد الخامس.',
-    latitude: 34.0242, longitude: -6.8229 
-  ),
-  TouristPlace(
-    name: 'باب بوجلود',
-    city: 'فاس',
-    description: 'بوابة شهيرة تؤدي إلى أزقة فاس البالي التاريخية.',
-    latitude: 34.0616, longitude: -4.9857,
-  ),
-  TouristPlace(
-    name: 'قصبة أكادير أوفلا',
-    city: 'أكادير',
-    description: 'موقع مرتفع يوفر إطلالة واسعة على مدينة أكادير والخليج.',
-    latitude: 30.4278, longitude: -9.6240,
-  ),
-  TouristPlace(
-    name: 'مسجد الحسن الثاني',
-    city: 'الدار البيضاء',
-    description: 'معلمة معمارية بارزة على ساحل المحيط الأطلسي.',
-    latitude: 33.6084, longitude: -7.6326,
-  ),
-];
+
+
 
 
 class FavoritesScreen extends StatefulWidget {
@@ -1147,17 +1085,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }
   }
 
-  Future<void> _openMap(BuildContext context, TouristPlace place) async {
-    final query = Uri.encodeComponent('${place.name} ${place.city} المغرب');
-    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('تعذر فتح الخرائط. تحقق من اتصال الإنترنت.'))),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1171,6 +1098,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               context,
               MaterialPageRoute(builder: (_) => const FavoritesScreen()),
             ).then((_) => _loadFavorites()),
+          ),
+          IconButton(
+            tooltip: tr('حقوق الصور ومصادرها'),
+            icon: const Icon(Icons.copyright),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ImageCreditsScreen()),
+            ),
           ),
         ],
       ),
@@ -1193,7 +1128,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 const Icon(Icons.explore_outlined, color: Colors.white, size: 34),
                 const SizedBox(height: 12),
                 Text(
-                  tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مكاناً وافتح موقعه على الخريطة.'),
+                  tr('وجهات مغربية تستحق الزيارة 🇲🇦\nاختر مدينة لعرض المعالم وخيارات الوصول.'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 19,
@@ -1219,8 +1154,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ? 3
                       : (constraints.maxWidth < 380 ? 1 : 2));
               final cardHeight = columns == 1
-                  ? (270.0 + ((textScale - 1) * 130)).clamp(270.0, 420.0).toDouble()
-                  : 220.0;
+                  ? (270.0 + ((textScale - 1) * 120)).clamp(270.0, 390.0).toDouble()
+                  : 224.0;
+              final imageHeight = columns == 1 ? 158.0 : 122.0;
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -1234,10 +1170,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 itemBuilder: (context, index) {
                   final place = touristPlaces[index];
                   const backgrounds = <List<Color>>[
-                    [const Color(0xFF173B57), const Color(0xFF3D7185)],
-                    [const Color(0xFF744A3A), const Color(0xFFC18A58)],
-                    [const Color(0xFF285B50), const Color(0xFF77A58A)],
-                    [const Color(0xFF3D466F), const Color(0xFF7B83B4)],
+                    [Color(0xFF173B57), Color(0xFF3D7185)],
+                    [Color(0xFF744A3A), Color(0xFFC18A58)],
+                    [Color(0xFF285B50), Color(0xFF77A58A)],
+                    [Color(0xFF3D466F), Color(0xFF7B83B4)],
                   ];
                   final colors = backgrounds[index % backgrounds.length];
                   return Card(
@@ -1248,12 +1184,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: InkWell(
-                      onTap: () => _openMap(context, place),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CityGuideScreen(city: place.city),
+                        ),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            flex: 5,
+                          SizedBox(
+                            height: imageHeight,
                             child: Container(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
@@ -1263,23 +1204,61 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 ),
                               ),
                               child: Stack(
+                                fit: StackFit.expand,
                                 children: [
-                                  const PositionedDirectional(
-                                    end: 8,
-                                    bottom: 4,
-                                    child: Icon(
-                                      Icons.landscape_outlined,
-                                      size: 78,
-                                      color: Color(0x33FFFFFF),
+                                  if (place.imageAsset != null)
+                                    Image.asset(
+                                      place.imageAsset!,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                      errorBuilder: (context, error, stackTrace) {
+                                        debugPrint(
+                                          'Destination image failed to load '
+                                          '(${place.imageAsset}): $error',
+                                        );
+                                        return Center(
+                                          child: Icon(
+                                            place.icon,
+                                            size: 46,
+                                            color: Colors.white,
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  ),
-                                  const Center(
-                                    child: Icon(
-                                      Icons.place_rounded,
-                                      size: 46,
-                                      color: Colors.white,
+                                  if (place.imageAsset != null)
+                                    Positioned.fill(
+                                      child: Container(
+                                        color: Colors.black.withValues(alpha: 0.14),
+                                      ),
                                     ),
-                                  ),
+                                  if (place.imageAsset == null)
+                                    const PositionedDirectional(
+                                      end: 8,
+                                      bottom: 4,
+                                      child: Icon(
+                                        Icons.landscape_outlined,
+                                        size: 78,
+                                        color: Color(0x33FFFFFF),
+                                      ),
+                                    ),
+                                  if (place.imageAsset == null)
+                                    const Center(
+                                      child: Icon(
+                                        Icons.place_rounded,
+                                        size: 46,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  if (place.imageAsset != null)
+                                    PositionedDirectional(
+                                      bottom: 8,
+                                      end: 8,
+                                      child: ImageCreditInfoButton(
+                                        assetPath: place.imageAsset!,
+                                      ),
+                                    ),
                                   PositionedDirectional(
                                     top: 6,
                                     end: 6,
@@ -1306,54 +1285,52 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               ),
                             ),
                           ),
-                          Expanded(
-                            flex: 4,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    tr(place.name),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr(place.name),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.location_on_outlined,
-                                          size: 13, color: primaryRed),
-                                      const SizedBox(width: 3),
-                                      Expanded(
-                                        child: Text(
-                                          cityLabel(place.city),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: Colors.grey.shade700,
-                                            fontSize: 11,
-                                          ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(Icons.location_on_outlined,
+                                        size: 13, color: primaryRed),
+                                    const SizedBox(width: 3),
+                                    Expanded(
+                                      child: Text(
+                                        cityLabel(place.city),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.grey.shade700,
+                                          fontSize: 11,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    tr('افتح على الخريطة'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: primaryRed,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: 7),
+                                Text(
+                                  tr('دليل المدينة'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: primaryRed,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -1371,6 +1348,340 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 }
 
 // -------------------- INTERACTIVE MOROCCO MAP --------------------
+
+class ImageCredit {
+  final String filename;
+  final String title;
+  final String author;
+  final String license;
+  final String sourceUrl;
+  final String downloadDate;
+
+  const ImageCredit({
+    required this.filename,
+    required this.title,
+    required this.author,
+    required this.license,
+    required this.sourceUrl,
+    required this.downloadDate,
+  });
+}
+
+List<ImageCredit> _parseImageCredits(String markdown) {
+  final credits = <ImageCredit>[];
+  for (final line in markdown.split('\n')) {
+    if (!line.startsWith('|') || line.startsWith('|---')) continue;
+    final columns = line.split('|').map((value) => value.trim()).toList();
+    if (columns.length < 8 || !(columns[1].endsWith('.webp') || columns[1].endsWith('.jpg') || columns[1].endsWith('.jpeg'))) continue;
+    credits.add(
+      ImageCredit(
+        filename: columns[1],
+        title: columns[2],
+        author: columns[3],
+        license: columns[4],
+        sourceUrl: columns[5],
+        downloadDate: columns[6],
+      ),
+    );
+  }
+  return credits;
+}
+
+class ImageCreditsScreen extends StatelessWidget {
+  const ImageCreditsScreen({super.key});
+
+  Future<void> _openSource(BuildContext context, String sourceUrl) async {
+    final uri = Uri.tryParse(sourceUrl);
+    if (uri == null) return;
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('حقوق الصور ومصادرها'))),
+      body: FutureBuilder<String>(
+        future: DefaultAssetBundle.of(context).loadString('assets/images/CREDITS.md'),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
+          }
+          final credits = _parseImageCredits(snapshot.data!);
+          if (credits.isEmpty) {
+            return Center(child: Text(tr('تعذر تحميل سجل حقوق الصور.')));
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                for (var index = 0; index < credits.length; index++) ...[
+                  if (index > 0) const SizedBox(height: 8),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  credits[index].filename,
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: tr('المصدر'),
+                                icon: const Icon(Icons.open_in_new),
+                                onPressed: () => _openSource(
+                                  context,
+                                  credits[index].sourceUrl,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(credits[index].title),
+                          const SizedBox(height: 4),
+                          Text('${tr('المصور')}: ${credits[index].author}'),
+                          Text('${tr('الترخيص')}: ${credits[index].license}'),
+                          Text(
+                            '${tr('تاريخ التنزيل')}: ${credits[index].downloadDate == 'pending' ? tr('قيد التنزيل') : credits[index].downloadDate}',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class CityGuideScreen extends StatelessWidget {
+  final String city;
+
+  const CityGuideScreen({super.key, required this.city});
+
+  Future<void> _openSource(BuildContext context, String sourceUrl) async {
+    final uri = Uri.tryParse(sourceUrl);
+    if (uri == null) return;
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+      );
+    }
+  }
+
+  Future<void> _openMapSearch(BuildContext context, String term) async {
+    final query = Uri.encodeComponent('$term ${cityLabel(city)} Morocco');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$query',
+    );
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الخرائط. تحقق من اتصال الإنترنت.'))),
+      );
+    }
+  }
+
+  Widget _transportCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String query,
+  }) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon, color: primaryRed),
+        title: Text(tr(title)),
+        subtitle: Text(tr('ابحث في الخرائط')),
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () => _openMapSearch(context, query),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final attractions = touristPlaces.where((place) => place.city == city).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(cityLabel(city))),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [darkNavy, Color(0xFF344C70), Color(0xFF8E263C)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.location_city, color: Colors.white, size: 34),
+                const SizedBox(height: 12),
+                Text(
+                  cityLabel(city),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tr('المعالم المسجلة في التطبيق'),
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            tr('المعالم السياحية'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          if (attractions.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tr('لا توجد معالم مسجلة لهذه المدينة بعد.')),
+              ),
+            )
+          else
+            ...attractions.map(
+              (place) => Card(
+                child: ListTile(
+                  leading: place.imageAsset == null
+                      ? const Icon(Icons.place_outlined, color: primaryRed)
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  place.imageAsset!,
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.place_outlined,
+                                    color: primaryRed,
+                                  ),
+                                ),
+                              ),
+                              PositionedDirectional(
+                                top: 0,
+                                end: 0,
+                                child: ImageCreditInfoButton(
+                                  assetPath: place.imageAsset!,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  title: Text(tr(place.name)),
+                  subtitle: Text(tr(place.description)),
+                  trailing: place.sourceUrl == null
+                      ? const Icon(Icons.map_outlined)
+                      : IconButton(
+                          tooltip: tr('المصدر'),
+                          icon: const Icon(Icons.open_in_new),
+                          onPressed: () => _openSource(context, place.sourceUrl!),
+                        ),
+                  onTap: () => _openMapSearch(
+                    context,
+                    '${place.name} ${cityLabel(city)}',
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 18),
+          Text(
+            tr('النقل والوصول'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          _transportCard(
+            context,
+            icon: Icons.train_rounded,
+            title: 'محطات القطار',
+            query: 'train stations',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.flight_rounded,
+            title: 'المطارات',
+            query: 'airports',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.directions_bus_rounded,
+            title: 'محطات الحافلات',
+            query: 'bus stations',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.local_taxi_rounded,
+            title: 'مواقف سيارات الأجرة',
+            query: 'taxi ranks',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.route,
+            title: 'الطرق السيارة ومداخلها',
+            query: 'motorway access points',
+          ),
+          _transportCard(
+            context,
+            icon: Icons.directions_boat,
+            title: 'الموانئ',
+            query: 'ports',
+          ),
+          const SizedBox(height: 10),
+          Text(
+            tr('تُفتح نتائج البحث في الخرائط. لا يعرض التطبيق جداول أو مواعيد نقل مباشرة.'),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+          ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class MoroccoMapScreen extends StatelessWidget {
   const MoroccoMapScreen({super.key});
@@ -1606,22 +1917,49 @@ class TripCard extends StatelessWidget {
             ),
             const Divider(height: 25),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _timeColumn(tr('الانطلاق'), trip.departure),
-                Icon(Icons.arrow_forward, color: Colors.grey),
-                _timeColumn(tr('الوصول'), trip.arrival),
-              ],
-            ),
-            SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: Text(trip.type)),
-                FilledButton(
-                  onPressed: onBook,
-                  child: Text(tr('متابعة الحجز')),
+                Expanded(
+                  child: _timeColumn(tr('الانطلاق'), trip.departure),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Icon(Icons.arrow_forward, color: Colors.grey),
+                ),
+                Expanded(
+                  child: _timeColumn(tr('الوصول'), trip.arrival),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final tripType = Text(
+                  trip.type,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                );
+                final bookingButton = FilledButton(
+                  onPressed: onBook,
+                  child: Text(tr('متابعة الحجز')),
+                );
+                if (constraints.maxWidth < 340) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      tripType,
+                      const SizedBox(height: 8),
+                      bookingButton,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: tripType),
+                    const SizedBox(width: 8),
+                    bookingButton,
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -1697,8 +2035,12 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
           SizedBox(height: 16),
           Text(
-            'ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            tr('ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.'),
+            style: TextStyle(
+              color: Colors.grey.shade800,
+              fontSize: 12,
+              height: 1.45,
+            ),
           ),
           SizedBox(height: 20),
           SizedBox(
@@ -2017,7 +2359,7 @@ class StadiumScreen extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'دليل المدن والملاعب المرشحة لكأس العالم 2030\nمعلومات السفر والتنقل حولها',
+                    tr('برنامج تأهيل SONARGES نحو 2030'),
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -2032,11 +2374,11 @@ class StadiumScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: Icon(Icons.info_outline, color: primaryRed),
-              title: Text('حالة الترشيح والتحديثات الرسمية'),
-              subtitle: Text('FIFA ستقيّم المواقع المرشحة خلال زيارات تفقدية؛ راجع المصدر الرسمي قبل اعتماد أي معلومة.'),
+              title: Text(tr('برنامج التأهيل الرسمي')),
+              subtitle: Text(tr('هذه الملاعب ضمن برنامج SONARGES لتحديث البنية الرياضية استعداداً لعام 2030. لا يعني ذلك تخصيص مباريات FIFA لأي ملعب. راجع المصدر الرسمي.')),
               trailing: Icon(Icons.open_in_new),
               onTap: () => launchUrl(
-                Uri.parse('https://inside.fifa.com/ar/tournament-organisation/news/%D8%B2%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%AA%D9%81%D9%82%D8%AF%D9%8A%D8%A9-%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%83%D8%A3%D8%B3-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-2030-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8-%D8%A7%D9%84%D8%A8%D8%B1%D8%AA%D8%BA%D8%A7%D9%84-%D8%A5%D8%B3%D8%A8%D8%A7%D9%86%D9%8A%D8%A7'),
+                Uri.parse('https://www.sonarges.ma/horizon-2030/'),
                 mode: LaunchMode.externalApplication,
               ),
             ),
@@ -2074,7 +2416,7 @@ class StadiumScreen extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'المدن الست مدرجة ضمن المواقع المرشحة في المغرب. الاختيار النهائي للملاعب والمدن لم يُحسم بعد من FIFA. السعات قيد التحقق.',
+            tr('الملاعب الستة مدرجة ضمن برنامج SONARGES للطريق إلى 2030؛ ولا يعني ذلك تخصيص مباريات FIFA أو تأكيد استضافة مباراة بعينها. السعات المستهدفة قيد التحقق من المصادر الرسمية.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
@@ -2110,19 +2452,49 @@ class StadiumDetailsScreen extends StatelessWidget {
             ),
             SizedBox(height: 20),
             Text(
-              stadium.name,
+              tr(stadium.name),
               style: const TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
               ),
             ),
             SizedBox(height: 15),
-            _detail(Icons.location_city, tr('المدينة'), stadium.city),
+            _detail(Icons.location_city, tr('المدينة'), cityLabel(stadium.city)),
+            _detail(Icons.flag_outlined, tr('حالة الترشيح'), tr(stadium.nominationStatusLabel)),
+            _detail(Icons.build_outlined, tr('الحالة التشغيلية'), tr(stadium.operationalStatusLabel)),
             _detail(Icons.people, tr('السعة'), stadium.capacity),
+            if (stadium.targetCapacity != null)
+              _detail(Icons.people_outline, tr('السعة المستهدفة'), stadium.targetCapacity.toString()),
+            _detail(
+              Icons.verified_outlined,
+              tr('آخر تحقق'),
+              stadium.lastVerified?.toIso8601String().split('T').first ?? tr('لم يتم التحقق بعد'),
+            ),
             _detail(Icons.info_outline, tr('معلومات'), tr(stadium.description)),
+            if (stadium.sourceUrl != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final uri = Uri.tryParse(stadium.sourceUrl!);
+                    if (uri == null) return;
+                    final opened = await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
+                    );
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(tr('المصدر الرسمي')),
+                ),
+              ),
             SizedBox(height: 20),
             Text(
-              'هذه مدينة وملعب مرشحان ضمن عملية التقييم. لا تعتبر هذه الصفحة إعلاناً عن ملعب مستضيف نهائي أو جدول مباريات.',
+              'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.',
               style: TextStyle(color: Colors.grey),
             ),
           ],

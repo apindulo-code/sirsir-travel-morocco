@@ -76,3 +76,22 @@ timeout --signal=TERM --kill-after=10s 8m \
 timeout --signal=TERM --kill-after=10s 8m \
   flutter test integration_test/phone_auth_emulator_test.dart --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/phone-auth-emulator-test.log"
+
+# Capture visual evidence from the same booted Android emulator. The driver
+# exports Flutter integration_test screenshot attachments into build/screenshots.
+timeout --signal=TERM --kill-after=10s 8m \
+  flutter drive \
+    --driver=test_driver/integration_test.dart \
+    --target=integration_test/visual_screenshots_test.dart \
+    -d emulator-5554 \
+    --no-pub \
+    2>&1 | tee "$DIAGNOSTICS/visual-screenshots.log"
+test -s build/screenshots/00-home.png
+test -s build/screenshots/01-discover-top.png
+test -s build/screenshots/02-discover-middle.png
+test -s build/screenshots/03-discover-southern-photos-top.png
+test -s build/screenshots/04-discover-southern-photos-bottom.png
+test -s build/screenshots/05-city-guide.png
+test -s build/screenshots/05-booking-screen.png
+test -s build/screenshots/07-weather.png
+test -s build/screenshots/08-prayer.png

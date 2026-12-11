@@ -30,7 +30,7 @@
 
 ## تشغيل المشروع
 
-يتطلب Flutter stable وDart 3.3 أو أحدث.
+يتطلب المشروع Dart 3.10.0 أو أحدث وFlutter 3.38.1 أو أحدث؛ يستخدم GitHub Actions إصدار Flutter stable 3.50.0.
 
 ```bash
 flutter pub get
@@ -49,7 +49,7 @@ flutter build apk --release
 flutter build web --release
 ```
 
-يقوم GitHub Actions ببناء APK ونسخة الويب ورفعها كـ artifacts عند تحديث الفرع الرئيسي.
+ينفذ GitHub Actions تحليل Flutter والاختبارات وبناء Debug APK عند طلبات الدمج الموجهة إلى `main` أو عند التشغيل اليدوي. وعند تحديث `main` يبني APK Release، كما ينشئ مخرجات الويب وAAB وفق إعدادات التوقيع المتاحة.
 
 ## إعداد Firebase قبل تفعيل الحسابات السحابية
 

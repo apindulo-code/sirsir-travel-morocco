@@ -1,0 +1,42 @@
+# Morocco destination image credits
+
+All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date for each image after a successful download. Images are resized and converted to WebP; the original author and source are retained. Each WebP remains under the source file's applicable license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
+
+License references: https://creativecommons.org/licenses/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+| Output file | Commons file title | Author | License | Source page | Download date (UTC) |
+|---|---|---|---|---|---|
+| oued-laou.webp | Oued Laou beach in Northern Morocco on the Mediterranean coasts.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oued_Laou_beach_in_Northern_Morocco_on_the_Mediterranean_coasts.jpg | 2026-12-05 |
+| al-hoceima.webp | Al Houceima's Beach.jpg | Zouhir BALLAADICH | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Al_Houceima%27s_Beach.jpg | 2026-12-05 |
+| stehat.webp | Stehat beach of Northern Morocco on the Mediterranean coasts 01.jpg | Jodal rachid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stehat_beach_of_Northern_Morocco_on_the_Mediterranean_coasts_01.jpg | 2026-12-05 |
+| chefchaouen.webp | The blue city of Chefchaouen, Morocco.jpg | MarwanAndrew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_blue_city_of_Chefchaouen,_Morocco.jpg | 2026-12-05 |
+| tangier.webp | Panoramic view from Tangier.jpg | BilalKh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panoramic_view_from_Tangier.jpg | 2026-12-05 |
+| tetouan.webp | Médina de Tétouan.jpg | Walid El Ammouri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:M%C3%A9dina_de_T%C3%A9touan.jpg | 2026-12-05 |
+| asilah.webp | The Old Medina of Asilah.jpg | RACHID BAYA | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Old_Medina_of_Asilah.jpg | 2026-12-05 |
+| ait-benhaddou.webp | Aidbenhaddou.jpg | CarLaq | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aidbenhaddou.jpg | pending |
+| essaouira.webp | Essaouira morocco.jpg | Haythem El Bougrini | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Essaouira_morocco.jpg | pending |
+| erg-chebbi.webp | Erg Chebbi, Sahara Desert Morocco.jpg | cattan2011 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Erg_Chebbi,_Sahara_Desert_Morocco.jpg | pending |
+| volubilis.webp | The Roman Ruins of Volubilis - Morocco.jpg | Mustang Joe | CC0 1.0 | https://commons.wikimedia.org/wiki/File:The_Roman_Ruins_of_Volubilis_-_Morocco.jpg | pending |
+| ouzoud-falls.webp | Ouzoud Falls, Morocco, 20250126 1235 7438.jpg | Jakub Hałun | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Falls,_Morocco,_20250126_1235_7438.jpg | pending |
+| dakhla-lagoon.webp | FortecolorWestsaharaIII-30.jpg | Trincerone | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FortecolorWestsaharaIII-30.jpg | pending |
+
+| ait_benhaddou.jpg | Kasbah Ait Ben Haddou.jpg | Abdel Charaf | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_Ait_Ben_Haddou.jpg | 2026-12-08 |
+| essaouira.jpg | Essaouira beach.jpg | Uploadmo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Essaouira_beach.jpg | 2026-12-08 |
+| merzouga.jpg | Dunes-Merzouga-Erg Chebi.JPG | Nomadz | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dunes-Merzouga-Erg_Chebi.JPG | 2026-12-08 |
+| volubilis.jpg | Volubilis,Morocco.jpg | Marcin Sochacki (Wanted) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Volubilis,Morocco.jpg | 2026-12-08 |
+| ouzoud.jpg | Ouzoud_Waterfall.jpg | Antony Stanley | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Waterfall.jpg | 2026-12-08 |
+| dakhla.jpg | Kitesurfing in Dakhla, Western Sahara.JPG | Lärchenholz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kitesurfing_in_Dakhla,_Western_Sahara.JPG | 2026-12-08 |
+
+## Conversion and attribution record
+
+The uploader script converts each downloaded source to optimized WebP (maximum 1600 px on the longest edge; target 5–200 KB), records the execution date, and uploads the binary to the feature branch. The script does not read, print, or modify application secrets or AI endpoint settings. Changes made: resized and converted from the Commons source to WebP; no compositing or content edits.
+
+## Original in-app vector artwork
+
+The following assets are original SirSir Travel Morocco designs created for this project. They are not sourced from third-party image libraries and do not require an external image attribution:
+
+| File | Description | Source / rights |
+|---|---|---|
+| `home/north-morocco-hero.svg` | Original northern Morocco landscape illustration | Internal project artwork |
+| `banners/world-cup-2030.svg` | Original Morocco–Spain–Portugal 2030 promotional banner illustration | Internal project artwork |
+| `lib/widgets/north_morocco_hero.dart` | `_NorthMoroccoHeroPainter` Canvas-based offline hero background | Original in-app code artwork |

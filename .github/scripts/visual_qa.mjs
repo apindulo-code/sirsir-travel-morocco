@@ -1,0 +1,142 @@
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const baseURL = process.env.VISUAL_QA_BASE_URL ?? 'http://127.0.0.1:4173';
+const output = 'artifacts/visual-qa';
+await mkdir(output, { recursive: true });
+
+const report = {
+  baseURL,
+  startedAt: new Date().toISOString(),
+  screens: [],
+  assets: [],
+  browserErrors: [],
+  overflowWarnings: [],
+};
+
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+
+async function openScreen(name, width, height) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    isMobile: width < 600,
+    locale: 'ar-MA',
+  });
+
+  page.on('pageerror', error => report.browserErrors.push({ screen: name, message: error.message }));
+  page.on('console', message => {
+    const text = message.text();
+    if (message.type() === 'error') report.browserErrors.push({ screen: name, message: text });
+    if (/RenderFlex overflowed|A RenderBox was not laid out|Failed to load asset|Unable to load asset|Destination image failed to load/i.test(text)) {
+      report.overflowWarnings.push({ screen: name, message: text });
+    }
+  });
+
+  const response = await page.goto(`${baseURL}/?screen=${name}`, { waitUntil: 'networkidle', timeout: 45000 });
+  if (!response?.ok()) throw new Error(`${name}: web app returned HTTP ${response?.status()}`);
+  await page.locator('flt-glass-pane').waitFor({ state: 'attached', timeout: 30000 });
+  await page.waitForTimeout(2500);
+
+  const canvasCount = await page.locator('canvas').count();
+  if (canvasCount < 1) throw new Error(`${name}: Flutter canvas was not rendered`);
+
+  const screenshot = `${output}/${name}.png`;
+  await page.screenshot({ path: screenshot, fullPage: false });
+  report.screens.push({ name, viewport: { width, height }, canvasCount, screenshot });
+
+  return page;
+}
+
+try {
+  const discover = await openScreen('discover', 1440, 1000);
+
+  for (const asset of [
+    'ait_benhaddou.jpg',
+    'tetouan.webp',
+    'hassan_ii_mosque.jpg',
+    'hassan_tower.jpg',
+    'jemaa_elfna.jpg',
+    'hercules_caves.jpeg',
+    'cabo_negro.jpg',
+    'ras_el_maa.jpg',
+  ]) {
+    const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
+    const response = await discover.request.get(url);
+    const bytes = await response.body();
+    const item = {
+      asset,
+      status: response.status(),
+      contentType: response.headers()['content-type'] ?? '',
+      bytes: bytes.length,
+    };
+    report.assets.push(item);
+    if (!response.ok() || !item.contentType.startsWith('image/') || bytes.length < 1000) {
+      throw new Error(`Destination image asset missing or invalid: ${JSON.stringify(item)}`);
+    }
+  }
+
+  // Capture the full Discover grid so the complete set of destination cards
+  // (including all six newly connected photos) is present in the artifact.
+  await discover.screenshot({
+    path: `${output}/discover-all-destinations.png`,
+    fullPage: true,
+  });
+  report.screens.push({
+    name: 'discover-all-destinations',
+    viewport: { width: 1440, height: 1000 },
+    fullPage: true,
+    screenshot: `${output}/discover-all-destinations.png`,
+  });
+
+  // Move down to the southern destinations and capture the card containing Aït Benhaddou.
+  await discover.mouse.move(720, 720);
+  await discover.mouse.wheel(0, 1050);
+  await discover.waitForTimeout(900);
+  await discover.screenshot({ path: `${output}/discover-lower-destinations.png`, fullPage: false });
+  report.screens.push({
+    name: 'discover-lower-destinations',
+    viewport: { width: 1440, height: 1000 },
+    screenshot: `${output}/discover-lower-destinations.png`,
+  });
+  await discover.close();
+
+  const booking = await openScreen('booking', 390, 844);
+  await booking.screenshot({ path: `${output}/booking-mobile.png`, fullPage: false });
+  report.screens.push({
+    name: 'booking-mobile',
+    viewport: { width: 390, height: 844 },
+    screenshot: `${output}/booking-mobile.png`,
+  });
+  await booking.close();
+
+  const bookingDesktop = await openScreen('booking', 1440, 1000);
+  await bookingDesktop.screenshot({ path: `${output}/booking-desktop.png`, fullPage: false });
+  report.screens.push({
+    name: 'booking-desktop',
+    viewport: { width: 1440, height: 1000 },
+    screenshot: `${output}/booking-desktop.png`,
+  });
+  await bookingDesktop.close();
+
+  if (report.overflowWarnings.length) {
+    throw new Error(`Flutter reported layout or asset warnings: ${JSON.stringify(report.overflowWarnings)}`);
+  }
+  if (report.browserErrors.length) {
+    throw new Error(`Browser errors detected: ${JSON.stringify(report.browserErrors)}`);
+  }
+
+  report.result = 'passed';
+  report.finishedAt = new Date().toISOString();
+  await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+} catch (error) {
+  report.result = 'failed';
+  report.failure = error.message;
+  report.finishedAt = new Date().toISOString();
+  await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2));
+  console.error(JSON.stringify(report, null, 2));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

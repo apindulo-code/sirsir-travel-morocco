@@ -38,15 +38,10 @@ class Fan2030HubScreen extends StatelessWidget {
 
   String _stadiumName(Stadium stadium) {
     const names = <String, Map<String, String>>{
-      'ملعب ابن بطوطة': {
-        'en': 'Ibn Batouta Stadium',
-        'fr': 'Stade Ibn Batouta',
-        'es': 'Estadio Ibn Batouta',
-      },
-      'مركب محمد الخامس': {
-        'en': 'Mohammed V Stadium',
-        'fr': 'Complexe Mohammed V',
-        'es': 'Estadio Mohammed V',
+      'ملعب الحسن الثاني الكبير': {
+        'en': 'Grand Stade Hassan II',
+        'fr': 'Grand Stade Hassan II',
+        'es': 'Gran Estadio Hassan II',
       },
       'ملعب الأمير مولاي عبد الله': {
         'en': 'Prince Moulay Abdellah Stadium',
@@ -58,10 +53,15 @@ class Fan2030HubScreen extends StatelessWidget {
         'fr': 'Grand Stade de Marrakech',
         'es': 'Gran Estadio de Marrakech',
       },
-      'ملعب أدرار': {
-        'en': 'Adrar Stadium',
-        'fr': 'Stade Adrar',
-        'es': 'Estadio Adrar',
+      'الملعب الكبير لطنجة': {
+        'en': 'Tangier Grand Stadium',
+        'fr': 'Grand Stade de Tanger',
+        'es': 'Gran Estadio de Tánger',
+      },
+      'الملعب الكبير لأكادير': {
+        'en': 'Agadir Grand Stadium',
+        'fr': 'Grand Stade d’Agadir',
+        'es': 'Gran Estadio de Agadir',
       },
       'المركب الرياضي بفاس': {
         'en': 'Fez Sports Complex',
@@ -74,6 +74,7 @@ class Fan2030HubScreen extends StatelessWidget {
 
   String _cityName(Stadium stadium) {
     const names = <String, Map<String, String>>{
+      'بن سليمان': {'en': 'Ben Slimane', 'fr': 'Benslimane', 'es': 'Ben Slimane'},
       'طنجة': {'en': 'Tangier', 'fr': 'Tanger', 'es': 'Tánger'},
       'الدار البيضاء': {'en': 'Casablanca', 'fr': 'Casablanca', 'es': 'Casablanca'},
       'الرباط': {'en': 'Rabat', 'fr': 'Rabat', 'es': 'Rabat'},
@@ -152,9 +153,12 @@ class Fan2030HubScreen extends StatelessWidget {
   }
 
   Widget _buildStadiums(BuildContext context, Color navy, Color red) {
-    return ListView(
+    return SingleChildScrollView(
+      key: const ValueKey('stadiums_scroll_view'),
       padding: const EdgeInsets.all(16),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         _hero(
           navy,
           red,
@@ -185,7 +189,7 @@ class Fan2030HubScreen extends StatelessWidget {
                   backgroundColor: const Color(0xFFFFE8EC),
                   child: Icon(Icons.stadium_outlined, color: red),
                 ),
-                title: Text(_stadiumName(stadium), style: const TextStyle(fontWeight: FontWeight.bold)),
+                title: Text(_stadiumName(stadium), key: ValueKey('stadium-name-${stadium.name}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(_cityName(stadium)),
                 trailing: IconButton(
                   tooltip: _t('افتح الخريطة', 'Open map', 'Ouvrir la carte', 'Abrir mapa'),
@@ -195,9 +199,9 @@ class Fan2030HubScreen extends StatelessWidget {
               ),
             )),
       ],
+      ),
     );
   }
-
   Widget _buildPhrasebook(Color navy, Color red) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -241,6 +245,7 @@ class Fan2030HubScreen extends StatelessWidget {
 
   Widget _buildTravelTools(BuildContext context, Color navy, Color red) {
     return ListView(
+      key: const ValueKey('fan_hub_travel_tools_list'),
       padding: const EdgeInsets.all(16),
       children: [
         _hero(
@@ -258,6 +263,7 @@ class Fan2030HubScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
+            key: const ValueKey('fan_hub_route_planner_tile'),
             leading: CircleAvatar(backgroundColor: const Color(0xFFFFE8EC), child: Icon(Icons.alt_route, color: red)),
             title: Text(_t('مخطط الطريق بين المدن', 'Intercity route planner', 'Planificateur interurbain', 'Planificador entre ciudades')),
             subtitle: Text(_t('اعرض مساراً إرشادياً بين المدن المغربية.', 'View an indicative route between Moroccan cities.', 'Consultez un itinéraire indicatif entre les villes marocaines.', 'Consulta una ruta orientativa entre ciudades marroquíes.')),

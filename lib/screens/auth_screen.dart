@@ -313,7 +313,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 FilledButton.icon(
                   onPressed: _busy ? null : () async {
                     await AuthService().signOut();
-                    if (mounted) Navigator.pop(context);
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
                   },
                   icon: const Icon(Icons.logout),
                   label: Text(_tr('تسجيل الخروج')),

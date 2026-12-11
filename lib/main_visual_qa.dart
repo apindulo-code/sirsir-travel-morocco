@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'main.dart' as app;
+import 'theme/sirsir_theme.dart';
+
+/// Deterministic web-only entrypoint used by Playwright visual QA.
+/// It opens the real production widgets with network-backed services disabled.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  app.appLanguage.value = 'ar';
+  app.firebaseReady = false;
+
+  final screen = Uri.base.queryParameters['screen'] ?? 'discover';
+  final Widget home = switch (screen) {
+    'booking' => app.BookingScreen(
+        trip: app.sampleTrips.first,
+        travelDate: DateTime(2026, 12, 15),
+      ),
+    'discover' => const app.DiscoverScreen(),
+    _ => const app.DiscoverScreen(),
+  };
+
+  runApp(
+    MaterialApp(
+      title: 'SirSir Travel Morocco — Visual QA',
+      debugShowCheckedModeBanner: false,
+      theme: SirSirTheme.light,
+      locale: const Locale('ar'),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('ar'),
+        Locale('en'),
+        Locale('fr'),
+        Locale('es'),
+      ],
+      home: home,
+    ),
+  );
+}

@@ -8,10 +8,29 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+/// Weather and prayer data are travel-sensitive: never show an old cache as current.
+/// Prayer times also expire at the device's local date boundary.
+bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
+  final age = now.difference(savedAt);
+  return !age.isNegative &&
+      age <= const Duration(hours: 6) &&
+      savedAt.year == now.year &&
+      savedAt.month == now.month &&
+      savedAt.day == now.day;
+}
+
 class TravelDashboard extends StatefulWidget {
-  const TravelDashboard({super.key, this.language = 'ar'});
+  const TravelDashboard({
+    super.key,
+    this.language = 'ar',
+    this.useMockData = false,
+  });
 
   final String language;
+
+  /// Uses local deterministic fixtures and performs no network/plugin calls.
+  /// This is intended for automated UI, golden and integration tests only.
+  final bool useMockData;
   @override
   State<TravelDashboard> createState() => _TravelDashboardState();
 }
@@ -150,14 +169,62 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     ticker = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 22),
-    )..repeat();
+    );
+    if (!widget.useMockData) ticker.repeat();
+    if (widget.useMockData) {
+      // Keep visual tests deterministic and independent from weather, prayer,
+      // marine, news, location, Firebase and home-widget services.
+      final today = DateTime.now();
+      weather = {
+        'current': {
+          'temperature_2m': 23,
+          'relative_humidity_2m': 54,
+          'precipitation': 0,
+          'weather_code': 1,
+          'wind_speed_10m': 12,
+          'pressure_msl': 1014,
+        },
+        'daily': {
+          'time': List.generate(
+            5,
+            (index) => today.add(Duration(days: index)).toIso8601String().substring(0, 10),
+          ),
+          'weather_code': [1, 2, 0, 3, 1],
+          'temperature_2m_min': [15, 16, 14, 15, 16],
+          'temperature_2m_max': [24, 25, 23, 24, 25],
+          'precipitation_probability_max': [5, 10, 0, 15, 5],
+          'wind_speed_10m_max': [18, 20, 16, 22, 19],
+          'pressure_msl_mean': [1014, 1013, 1015, 1012, 1014],
+        },
+      };
+      prayer = {
+        'timings': {
+          'Fajr': '05:30',
+          'Dhuhr': '12:20',
+          'Asr': '15:30',
+          'Maghrib': '18:05',
+          'Isha': '19:25',
+        },
+      };
+      sea = {
+        'current': {'wave_height': 0.6, 'wave_period': 8},
+        'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
+      };
+      dataUpdatedAt = today;
+      loading = false;
+      headlines = [];
+      return;
+    }
+
     // Restore the last selected city. The user can still request GPS manually.
     WidgetsBinding.instance.addPostFrameCallback((_) { _restoreCity(); _loadNews(); });
   }
   @override
   void didUpdateWidget(covariant TravelDashboard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.language != widget.language) _loadNews();
+    if (!widget.useMockData && oldWidget.language != widget.language) {
+      _loadNews();
+    }
   }
 
   @override
@@ -356,6 +423,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         return false;
       }
       final cachedAt = DateTime.fromMillisecondsSinceEpoch(savedAt);
+      if (!isTravelWeatherCacheFresh(cachedAt, DateTime.now())) {
+        return false;
+      }
       setState(() {
         weather = cachedWeather;
         prayer = cachedPrayer;
@@ -391,7 +461,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         'current':'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,pressure_msl',
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
         'forecast_days':'5','timezone':'auto'});
-      final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'3'});
+      final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
         'latitude':'$lat','longitude':'$lon','current':'wave_height,wave_period',
         'daily':'wave_height_max','forecast_days':'5','timezone':'auto'});
@@ -513,6 +583,28 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     return _tr('ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.');
   }
 
+  IconData _weatherIcon(dynamic value) {
+    final code = (value as num?)?.toInt() ?? -1;
+    if (code == 0) return Icons.wb_sunny_rounded;
+    if (code <= 3 && code >= 1) return Icons.cloud_rounded;
+    if (code == 45 || code == 48) return Icons.cloud;
+    if (code >= 51 && code <= 67) return Icons.grain_rounded;
+    if (code >= 71 && code <= 86) return Icons.ac_unit_rounded;
+    if (code >= 95) return Icons.thunderstorm_rounded;
+    return Icons.cloud_queue_rounded;
+  }
+
+  Widget _weatherMetric(IconData icon, String label, String value) {
+    return Expanded(child: Row(children: [
+      Icon(icon, color: const Color(0xFFFFD36A), size: 17),
+      const SizedBox(width: 5),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 9)),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11)),
+      ])),
+    ]));
+  }
+
   @override
   Widget build(BuildContext context){
     final c=weather?['current'] as Map<String,dynamic>?;
@@ -522,8 +614,31 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final md=sea?['daily'] as Map<String,dynamic>?;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Card(color:const Color(0xFF17243A),child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
-        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
-        Row(children:[Expanded(child:DropdownButton<String>(value:city,isExpanded:true,dropdownColor:Colors.white,underline:const SizedBox.shrink(),style:const TextStyle(color:Colors.white),items:cities.keys.map((n)=>DropdownMenuItem(value:n,child:Text(_cityName(n),style:const TextStyle(color:Colors.black)))).toList(),onChanged:loading?null:(v){if(v!=null)_loadCity(v);})),OutlinedButton.icon(onPressed:loading?null:_gps,icon:const Icon(Icons.my_location),label:Text(_tr('موقعي')),style:OutlinedButton.styleFrom(foregroundColor:Colors.white))]),
+        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
+        Row(children:[
+          Expanded(child:DropdownButton<String>(
+            value:city,
+            isExpanded:true,
+            dropdownColor:Colors.white,
+            underline:const SizedBox.shrink(),
+            style:const TextStyle(color:Colors.white),
+            selectedItemBuilder:(context)=>cities.keys.map((name)=>Align(
+              alignment:AlignmentDirectional.centerStart,
+              child:Text(_cityName(name),style:const TextStyle(color:Colors.white)),
+            )).toList(),
+            items:cities.keys.map((n)=>DropdownMenuItem(
+              value:n,
+              child:Text(_cityName(n),style:const TextStyle(color:Colors.black)),
+            )).toList(),
+            onChanged:loading||widget.useMockData?null:(v){if(v!=null)_loadCity(v);},
+          )),
+          OutlinedButton.icon(
+            onPressed:loading||widget.useMockData?null:_gps,
+            icon:const Icon(Icons.my_location),
+            label:Text(_tr('موقعي')),
+            style:OutlinedButton.styleFrom(foregroundColor:Colors.white),
+          ),
+        ]),
         Align(alignment:Alignment.centerRight,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
@@ -563,26 +678,103 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       if(loading)const Padding(padding:EdgeInsets.all(20),child:Center(child:CircularProgressIndicator())),
       if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!))),
       if(c!=null&&!loading)...[
-        Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Row(
-            children: [
-              Expanded(child: Text(_tr('الطقس الآن'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
-              IconButton(
-                tooltip: _tr('حفظ ومشاركة تقرير الطقس'),
-                onPressed: () => _shareWeatherReport(c),
-                icon: const Icon(Icons.share_outlined),
-              ),
-            ],
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF123C59), Color(0xFF087E78)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [BoxShadow(color: const Color(0xFF123C59).withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
           ),
-          Row(children:[const Icon(Icons.cloud,size:40,color:Colors.blue),Text(' ${(c['temperature_2m'] as num?)?.round()??'--'}°',style:const TextStyle(fontSize:30,fontWeight:FontWeight.bold)),const SizedBox(width:10),Text(_weatherName(c['weather_code']))]),
-          Wrap(spacing:8,children:[Chip(label:Text('${_tr('الرياح')}: ${c['wind_speed_10m']} km/h')),Chip(label:Text('${_tr('الرطوبة')}: ${c['relative_humidity_2m']}%')),Chip(label:Text('${_tr('الأمطار')}: ${c['precipitation']} mm')),Chip(label:Text('${_tr('الضغط')}: ${(c['pressure_msl'] as num?)?.round()??'--'} hPa'))]),
-          Text(_advice(c),style:const TextStyle(fontWeight:FontWeight.w600)),
-          Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'),style:TextStyle(color:Colors.grey,fontSize:11)),
-        ]))),
-        if(d!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(_tr('توقعات خمسة أيام'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          ...List.generate((d['time'] as List).length,(i){final pl=d['pressure_msl_mean'] as List?;final p=pl!=null&&i<pl.length?(pl[i] as num?)?.toDouble():null;final trend=p==null?'':p<1005?' • ${_tr('ضغط منخفض محتمل')}':p>1020?' • ${_tr('ضغط مرتفع محتمل')}':' • ${_tr('ضغط معتدل')}';return ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text('${(d['time'] as List)[i]} • ${_weatherName((d['weather_code'] as List)[i])}'),subtitle:Text('${(d['temperature_2m_min'] as List)[i]}°–${(d['temperature_2m_max'] as List)[i]}° • ${_tr('الأمطار')} ${(d['precipitation_probability_max'] as List)[i]}% • ${_tr('الرياح')} ${(d['wind_speed_10m_max'] as List)[i]} km/h$trend'));}),
-        ]))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(_tr('الطقس الآن'), style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700))),
+              IconButton(tooltip: _tr('حفظ ومشاركة تقرير الطقس'), onPressed: () => _shareWeatherReport(c), icon: const Icon(Icons.share_outlined, color: Colors.white)),
+            ]),
+            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Icon(_weatherIcon(c['weather_code']), color: const Color(0xFFFFD36A), size: 58),
+              const SizedBox(width: 12),
+              Text('${(c['temperature_2m'] as num?)?.round() ?? '--'}°', style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w300, height: 1)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(_weatherName(c['weather_code']), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+            ]),
+            const SizedBox(height: 18),
+            Row(children: [
+              _weatherMetric(Icons.air_rounded, _tr('الرياح'), '${c['wind_speed_10m'] ?? '--'} km/h'),
+              _weatherMetric(Icons.water_drop_outlined, _tr('الرطوبة'), '${c['relative_humidity_2m'] ?? '--'}%'),
+              _weatherMetric(Icons.grain_rounded, _tr('الأمطار'), '${c['precipitation'] ?? '--'} mm'),
+            ]),
+            const SizedBox(height: 14),
+            Text(_advice(c), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+            const SizedBox(height: 5),
+            Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          ]),
+        ),
+        if(d!=null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 12),
+            child: Row(children: [
+              const Icon(Icons.calendar_month_rounded, color: Color(0xFF087E78)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_tr('توقعات خمسة أيام'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))),
+            ]),
+          ),
+          SizedBox(
+            height: 168,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: (d['time'] as List).length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final date = DateTime.tryParse((d['time'] as List)[i].toString());
+                final day = date == null ? '--' : '${date.day}/${date.month}';
+                final min = (d['temperature_2m_min'] as List)[i];
+                final max = (d['temperature_2m_max'] as List)[i];
+                final rain = (d['precipitation_probability_max'] as List)[i];
+                final wind = (d['wind_speed_10m_max'] as List)[i];
+                return Container(
+                  width: 126,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFF087E78).withValues(alpha: .16)),
+                  ),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Text(day, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+                    Icon(_weatherIcon((d['weather_code'] as List)[i]), color: const Color(0xFF087E78), size: 30),
+                    Text('$min°  /  $max°', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.water_drop, size: 12, color: Colors.blue),
+                            Text(' $rain%', style: const TextStyle(fontSize: 10)),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.air, size: 12, color: Colors.blueGrey),
+                            Text(' $wind', style: const TextStyle(fontSize: 10)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ]),
+                );
+              },
+            ),
+          ),
+        ],
         Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(_tr('حالة البحر'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
           if(mc?['wave_height']==null)Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.')),
@@ -590,11 +782,48 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           if(mc?['wave_height']!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_seaAdvice(mc?['wave_height']),style:const TextStyle(fontWeight:FontWeight.w600))),
           Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),style:TextStyle(color:Colors.grey,fontSize:11)),
         ]))),
-        Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(_tr('مواقيت الصلاة'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          if(t!=null)...['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((k)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text({'Fajr':_tr('الفجر'),'Dhuhr':_tr('الظهر'),'Asr':_tr('العصر'),'Maghrib':_tr('المغرب'),'Isha':_tr('العشاء')}[k]!),trailing:Text((t[k]??'--').toString().split(' ').first,style:const TextStyle(fontWeight:FontWeight.bold)))),
-          Text(_tr('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.'),style:TextStyle(color:Colors.grey,fontSize:11)),
-        ]))),
+        Container(
+          margin: const EdgeInsets.only(top: 12, bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF172B43),
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF172B43), Color(0xFF244B56)],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.mosque_rounded, color: Color(0xFFE6C47A), size: 24),
+              const SizedBox(width: 9),
+              Expanded(child: Text(_tr('مواقيت الصلاة'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17))),
+              Text(_cityName(city), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            ]),
+            const SizedBox(height: 16),
+            if(t!=null) Row(
+              children: ['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((k) {
+                final labels = {'Fajr':_tr('الفجر'),'Dhuhr':_tr('الظهر'),'Asr':_tr('العصر'),'Maghrib':_tr('المغرب'),'Isha':_tr('العشاء')};
+                final icons = {'Fajr':Icons.wb_twilight_rounded,'Dhuhr':Icons.wb_sunny_rounded,'Asr':Icons.wb_sunny_rounded,'Maghrib':Icons.wb_twilight,'Isha':Icons.nights_stay_rounded};
+                return Expanded(child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 3),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .09), borderRadius: BorderRadius.circular(14)),
+                  child: Column(children: [
+                    Icon(icons[k], color: const Color(0xFFE6C47A), size: 17),
+                    const SizedBox(height: 7),
+                    Text(labels[k]!, style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 5),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text((t[k] ?? '--').toString().split(' ').first, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900))),
+                  ]),
+                ));
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            Text(_tr('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          ]),
+        ),
       ],
       Text(_tr('مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.'),style:TextStyle(color:Colors.grey,fontSize:11),textAlign:TextAlign.center),
     ]);
