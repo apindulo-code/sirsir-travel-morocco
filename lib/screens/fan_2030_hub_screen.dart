@@ -190,7 +190,12 @@ class Fan2030HubScreen extends StatelessWidget {
                   child: Icon(Icons.stadium_outlined, color: red),
                 ),
                 title: Text(_stadiumName(stadium), key: ValueKey('stadium-name-${stadium.name}'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(_cityName(stadium)),
+                subtitle: Text(
+                  '${_cityName(stadium)} • ${stadium.nominationStatusLabel}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () => _showStadiumDetails(context, stadium, navy, red),
                 trailing: IconButton(
                   tooltip: _t('افتح الخريطة', 'Open map', 'Ouvrir la carte', 'Abrir mapa'),
                   icon: Icon(Icons.map_outlined, color: navy),
@@ -202,6 +207,91 @@ class Fan2030HubScreen extends StatelessWidget {
       ),
     );
   }
+  Future<void> _showStadiumDetails(
+    BuildContext context,
+    Stadium stadium,
+    Color navy,
+    Color red,
+  ) async {
+    final status = stadium.status == 'candidate'
+        ? _t('مرشح ضمن برنامج SONARGES', 'Candidate in the SONARGES programme', 'Candidat au programme SONARGES', 'Candidato al programa SONARGES')
+        : stadium.status;
+    final operational = switch (stadium.operationalStatus) {
+      'ready' => _t('جاهز', 'Ready', 'Prêt', 'Listo'),
+      'operational' => _t('قيد التشغيل', 'Operational', 'En service', 'En funcionamiento'),
+      'under_construction' => _t('قيد الإنشاء', 'Under construction', 'En construction', 'En construcción'),
+      'renovation' => _t('قيد التجديد', 'Under renovation', 'En rénovation', 'En renovación'),
+      'planned' => _t('مخطط', 'Planned', 'Planifié', 'Planificado'),
+      _ => _t('قيد التحقق', 'Verification pending', 'À vérifier', 'Pendiente de verificación'),
+    };
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_stadiumName(stadium)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${_t('المدينة', 'City', 'Ville', 'Ciudad')}: ${_cityName(stadium)}'),
+              const SizedBox(height: 8),
+              Text('${_t('حالة الترشيح', 'Programme status', 'Statut du programme', 'Estado del programa')}: $status'),
+              const SizedBox(height: 8),
+              Text('${_t('الحالة التشغيلية', 'Operational status', 'État opérationnel', 'Estado operativo')}: $operational'),
+              const SizedBox(height: 8),
+              Text('${_t('السعة', 'Capacity', 'Capacité', 'Capacidad')}: ${stadium.capacity}'),
+              if (stadium.targetCapacity != null) ...[
+                const SizedBox(height: 8),
+                Text('${_t('السعة المستهدفة', 'Target capacity', 'Capacité cible', 'Capacidad prevista')}: ${stadium.targetCapacity}'),
+              ],
+              const SizedBox(height: 8),
+              Text(stadium.description),
+              if (stadium.lastVerified != null) ...[
+                const SizedBox(height: 8),
+                Text('${_t('آخر تحقق', 'Last verified', 'Dernière vérification', 'Última verificación')}: ${stadium.lastVerified!.toIso8601String().split('T').first}'),
+              ],
+              const SizedBox(height: 12),
+              Text(
+                _t(
+                  'هذه بيانات تعريفية لمشاريع مرشحة ضمن برنامج التأهيل، وليست تأكيداً لتخصيص مباريات FIFA.',
+                  'This is informational data about candidate upgrade projects, not confirmation of FIFA match allocation.',
+                  'Ces informations concernent des projets candidats à la mise à niveau et ne confirment aucune attribution de match FIFA.',
+                  'Estos datos describen proyectos candidatos a modernización y no confirman asignaciones de partidos FIFA.',
+                ),
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          if (stadium.sourceUrl != null)
+            TextButton(
+              onPressed: () async {
+                final uri = Uri.tryParse(stadium.sourceUrl!);
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: Text(_t('المصدر', 'Source', 'Source', 'Fuente')),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(_t('إغلاق', 'Close', 'Fermer', 'Cerrar')),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _openMap(context, stadium);
+            },
+            icon: const Icon(Icons.map_outlined),
+            label: Text(_t('افتح الموقع', 'Open location', 'Voir le lieu', 'Abrir ubicación')),
+            style: FilledButton.styleFrom(backgroundColor: red),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPhrasebook(Color navy, Color red) {
     return ListView(
       padding: const EdgeInsets.all(16),
