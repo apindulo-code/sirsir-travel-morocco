@@ -28,6 +28,9 @@ void main() {
     'assets/images/destinations/hercules_caves.jpeg',
     'assets/images/destinations/cabo_negro.jpg',
     'assets/images/destinations/ras_el_maa.jpg',
+    'assets/images/destinations/bab_boujloud.jpg',
+    'assets/images/destinations/cap_spartel.jpg',
+    'assets/images/destinations/kasbah_agadir.jpg',
   ];
 
   test('all destination image assets are bundled and decodable', () async {
@@ -45,7 +48,7 @@ void main() {
     }
   });
 
-  test('the six requested photos are mapped to their intended destinations', () {
+  test('the ten requested photos are mapped to their intended destinations', () {
     final byName = {
       for (final place in touristPlaces) place.name: place,
     };
@@ -58,6 +61,10 @@ void main() {
       'رأس الماء': 'assets/images/destinations/ras_el_maa.jpg',
       'مغارة هرقل': 'assets/images/destinations/hercules_caves.jpeg',
       'الرأس الأسود': 'assets/images/destinations/cabo_negro.jpg',
+      'باب بوجلود': 'assets/images/destinations/bab_boujloud.jpg',
+      'رأس سبارطيل': 'assets/images/destinations/cap_spartel.jpg',
+      'قصبة أكادير أوفلا': 'assets/images/destinations/kasbah_agadir.jpg',
+      'مرزوكة وبوابة عرق الشبي': 'assets/images/destinations/merzouga.jpg',
     };
 
     for (final entry in expected.entries) {
