@@ -22,8 +22,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'travel_dashboard.dart';
 import 'theme/sirsir_theme.dart';
-import 'widgets/north_morocco_hero.dart';
-import 'widgets/home_service_sections.dart';
 import 'widgets/image_credit_info_button.dart';
 import 'widgets/v2_home_sections.dart';
 
@@ -652,52 +650,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _serviceCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: primaryRed, size: 32),
-            SizedBox(height: 8),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              subtitle,
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _openMoroccoMap() {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const MoroccoMapScreen()));
-  }
-
-  Future<void> _openOfficialBooking(String url) async {
-    final uri = Uri.parse(url);
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened && mounted) {
-      _message(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'));
-    }
   }
 
   void _message(String message) {
