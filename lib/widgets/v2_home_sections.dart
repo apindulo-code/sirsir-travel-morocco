@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'image_credit_info_button.dart';
+import '../models/stadium.dart';
 
 String _v2Label(String language, String ar, String en, String fr, String es) {
   switch (language) {
@@ -168,6 +169,17 @@ class V2WorldCupCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(_v2Label(language, 'دليل معلوماتي للملاعب والمدن والتنقل', 'An information guide to stadiums, cities and transport', 'Guide des stades, villes et transports', 'Guía informativa de estadios, ciudades y transporte'),
               style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            const SizedBox(height: 9),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(color: const Color(0x33FFD36A), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x66FFD36A))),
+                child: Text(_v2Label(language, 'رادار ${stadiums.length} ملاعب', '${stadiums.length}-stadium radar', 'Radar de ${stadiums.length} stades', 'Radar de ${stadiums.length} estadios'),
+                  style: const TextStyle(color: Color(0xFFFFD36A), fontSize: 10, fontWeight: FontWeight.w800)),
+              ),
+              Text(_v2Label(language, 'تفاصيل المدن والمواقع على الخريطة', 'City details and map locations', 'Détails des villes et emplacements', 'Detalles de ciudades y ubicaciones'),
+                style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            ]),
           ])),
           const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),
         ])),
