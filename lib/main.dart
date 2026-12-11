@@ -25,6 +25,7 @@ import 'theme/sirsir_theme.dart';
 import 'widgets/north_morocco_hero.dart';
 import 'widgets/home_service_sections.dart';
 import 'widgets/image_credit_info_button.dart';
+import 'widgets/v2_home_sections.dart';
 
 // Supported interface languages: Arabic, English, French and Spanish.
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
@@ -526,333 +527,92 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            const NorthMoroccoHero(),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 250,
-              child: HomeServiceGrid(
-                onFanHub: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => Fan2030HubScreen(language: appLanguage.value),
-                  ),
-                ),
-                onDiscover: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DiscoverScreen()),
-                ),
-                onBookings: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const BookingsScreen()),
-                ),
-                onTransport: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => RoutePlannerScreen(language: appLanguage.value),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Fan2030PromoBanner(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
-                ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            const NorthernDestinationsStrip(),
-            const SizedBox(height: 22),
+            const V2BrandHeader(),
+            const SizedBox(height: 14),
+            const V2SeaForestCarousel(),
+            const SizedBox(height: 18),
             TravelDashboard(language: appLanguage.value, useMockData: widget.useMockData),
-            SizedBox(height: 22),
-            Text(
-              tr('ابحث عن رحلتك'),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: darkNavy,
+            const SizedBox(height: 22),
+            V2TransportPanorama(
+              onBookings: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingsScreen())),
+              onRoute: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutePlannerScreen(language: appLanguage.value))),
+            ),
+            const SizedBox(height: 18),
+            V2WorldCupCard(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Fan2030HubScreen(language: appLanguage.value))),
+            ),
+            const SizedBox(height: 22),
+            Text(tr('اكتشف المغرب'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: darkNavy)),
+            const SizedBox(height: 10),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.explore_rounded)),
+                title: Text(tr('اكتشف المغرب'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(tr('أماكن سياحية وخرائط')),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiscoverScreen())),
               ),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 22),
+            Text(tr('ابحث عن رحلتك'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: darkNavy)),
+            const SizedBox(height: 12),
             _citySelector(
               label: tr('مدينة الانطلاق'),
               value: origin,
               icon: Icons.trip_origin,
-              onChanged: (value) {
-                if (value != null) setState(() => origin = value);
-              },
+              onChanged: (value) { if (value != null) setState(() => origin = value); },
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             _citySelector(
               label: tr('مدينة الوصول'),
               value: destination,
               icon: Icons.location_on,
-              onChanged: (value) {
-                if (value != null) setState(() => destination = value);
-              },
+              onChanged: (value) { if (value != null) setState(() => destination = value); },
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () async {
                 final date = await showDatePicker(
                   context: context,
                   initialDate: selectedDate,
                   firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(
-                    const Duration(days: 365),
-                  ),
+                  lastDate: DateTime.now().add(const Duration(days: 365)),
                 );
-                if (date != null) {
-                  setState(() => selectedDate = date);
-                }
+                if (date != null) setState(() => selectedDate = date);
               },
-              icon: Icon(Icons.calendar_month),
-              label: Text(
-                'تاريخ السفر: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
-              ),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.all(15),
-              ),
+              icon: const Icon(Icons.calendar_month),
+              label: Text('تاريخ السفر: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}'),
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(15)),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             SizedBox(
               height: 54,
               child: FilledButton.icon(
-                icon: Icon(Icons.search),
-                label: Text(
-                  tr('ابحث عن الرحلات'),
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                icon: const Icon(Icons.search),
+                label: Text(tr('ابحث عن الرحلات'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 onPressed: () {
-                  if (origin == destination) {
-                    _message(tr('اختر مدينتين مختلفتين'));
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ResultsScreen(
-                        origin: origin,
-                        destination: destination,
-                        travelDate: selectedDate,
-                      ),
-                    ),
-                  );
+                  if (origin == destination) { _message(tr('اختر مدينتين مختلفتين')); return; }
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => ResultsScreen(origin: origin, destination: destination, travelDate: selectedDate)));
                 },
               ),
             ),
-            SizedBox(height: 24),
-            Text(
-              tr('خدمات سير سير'),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: darkNavy,
+            const SizedBox(height: 22),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.mosque_rounded)),
+                title: Text(tr('الحج والعمرة'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(tr('دليل وإرشادات للمسافر المغربي')),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HajjUmrahScreen(language: appLanguage.value))),
               ),
             ),
-            SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _serviceCard(
-                    icon: Icons.confirmation_number,
-                    title: tr('حجوزاتي'),
-                    subtitle: tr('تذاكرك'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const BookingsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _serviceCard(
-                    icon: Icons.stadium,
-                    title: tr('رادار الملاعب'),
-                    subtitle: tr('ملاعب المغرب'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const StadiumScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 12),
-            _serviceCard(
-              icon: Icons.public,
-              title: tr('مركز المشجعين 2030'),
-              subtitle: tr('دليل الملاعب والعبارات وخدمات التنقل'),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => Fan2030HubScreen(language: appLanguage.value),
-                ),
-              ),
-            ),
-            SizedBox(height: 12),
-            _serviceCard(
-              icon: Icons.explore,
-              title: tr('اكتشف المغرب'),
-              subtitle: tr('أماكن سياحية وخرائط'),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const DiscoverScreen(),
-                ),
-              ),
-            ),
-            SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.map_outlined),
-                label: Text(tr('خريطة المغرب')),
-                style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15)),
-                onPressed: _openMoroccoMap,
-              ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.alt_route),
-                label: Text(tr('مخطط الطريق بين المدن')),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => RoutePlannerScreen(language: appLanguage.value)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            _serviceCard(
-              icon: Icons.mosque,
-              title: tr('الحج والعمرة'),
-              subtitle: tr('دليل وإرشادات للمسافر المغربي'),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => HajjUmrahScreen(language: appLanguage.value),
-                ),
-              ),
-            ),
-            SizedBox(height: 18),
-            Card(
-              color: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.grey.shade200),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.verified_user, color: primaryRed),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            tr('الحجز الرسمي للتذاكر'),
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: darkNavy,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      tr('انتقل إلى المنصات الرسمية للتحقق من المواعيد والأسعار وإتمام الدفع بأمان.'),
-                      style: TextStyle(color: Colors.black54, fontSize: 12),
-                    ),
-                    SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () => _openOfficialBooking(
-                              'https://booking.ctm.ma/',
-                            ),
-                            icon: Icon(Icons.directions_bus),
-                            label: Text('CTM'),
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _openOfficialBooking(
-                              'https://www.oncf-voyages.ma/',
-                            ),
-                            icon: Icon(Icons.train),
-                            label: Text('ONCF'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _openOfficialBooking('https://www.adm.co.ma/fr'),
-                            icon: Icon(Icons.add_road),
-                            label: Text('الطرق السيارة'),
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _openOfficialBooking('https://www.royalairmaroc.com/'),
-                            icon: Icon(Icons.flight),
-                            label: Text('الخطوط الملكية'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: () => _openOfficialBooking('https://www.visitmorocco.com/ar'),
-                      icon: Icon(Icons.travel_explore),
-                      label: Text('المكتب الوطني المغربي للسياحة'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline, color: Colors.orange),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      tr('هذه نسخة تجريبية. مواعيد الرحلات والأسعار المعروضة ليست بيانات مباشرة أو عروض حجز مؤكدة.'),
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
+                icon: const Icon(Icons.map_outlined),
+                label: Text(tr('خريطة المغرب')),
+                onPressed: _openMoroccoMap,
               ),
             ),
           ],
