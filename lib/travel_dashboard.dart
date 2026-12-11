@@ -711,6 +711,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           Align(alignment: AlignmentDirectional.centerStart, child: Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'), style: const TextStyle(color: Colors.white60, fontSize: 10))),
         ],
       ]),
+      ),
       if(loading)const Padding(padding:EdgeInsets.all(20),child:Center(child:CircularProgressIndicator())),
       if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!))),
       if(c!=null&&!loading)...[
