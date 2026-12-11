@@ -26,31 +26,44 @@ jobs:
           from io import BytesIO
           from pathlib import Path
           from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          from time import sleep
           from PIL import Image, ImageOps
-          from urllib.parse import quote
 
           images = {
-              "bab_boujloud.jpg": "Fes_Bab_Bou_Jeloud_2011.jpg",
-              "cap_spartel.jpg": "Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG",
-              "kasbah_agadir.jpg": "Kasbah_of_Agadir_Oufella.jpg",
-              "merzouga.jpg": "Atardecer_Sahara.jpg",
+              "bab_boujloud.jpg": ("https://upload.wikimedia.org/wikipedia/commons/8/85/Fes_Bab_Bou_Jeloud_2011.jpg", "851074e1b4000eab8a7c602132bc1e21d9d6147f"),
+              "cap_spartel.jpg": ("https://upload.wikimedia.org/wikipedia/commons/e/e8/Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG", "e8ad781f26d4feca4ae9dd935c04338ed78a3414"),
+              "kasbah_agadir.jpg": ("https://upload.wikimedia.org/wikipedia/commons/5/56/Kasbah_of_Agadir_Oufella.jpg", "56d4c3601cf8bb21a7541bce932b0b77f85b258e"),
+              "merzouga.jpg": ("https://upload.wikimedia.org/wikipedia/commons/d/da/Atardecer_Sahara.jpg", "da741f3e003b2bbced57ca43df7e6cab129db02d"),
           }
           destination = Path("assets/images/destinations")
           destination.mkdir(parents=True, exist_ok=True)
-          for output, source in images.items():
-              url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(source, safe="(),._-")
-              request = Request(url, headers={"User-Agent": "SirSirTravelMorocco/2.0 (destination image import; contact via GitHub repository)"})
-              with urlopen(request, timeout=60) as response:
-                  raw = response.read()
+          for index, (output, (url, expected_sha1)) in enumerate(images.items()):
+              if index:
+                  sleep(8)
+              raw = None
+              for attempt in range(8):
+                  try:
+                      request = Request(url, headers={"User-Agent": "SirSirTravelMorocco/2.0 (https://github.com/apindulo-code/sirsir-travel-morocco)"})
+                      with urlopen(request, timeout=90) as response:
+                          raw = response.read()
+                      break
+                  except (HTTPError, URLError) as error:
+                      print(f"Download retry {attempt + 1}/8 for {output}: {error}")
+                      if attempt == 7:
+                          raise
+                      sleep(min(60, 5 * (attempt + 1)))
+              import hashlib
+              actual_sha1 = hashlib.sha1(raw).hexdigest()
+              if actual_sha1 != expected_sha1:
+                  raise ValueError(f"Source checksum mismatch for {output}: {actual_sha1}")
               image = ImageOps.exif_transpose(Image.open(BytesIO(raw)))
-              if image.mode not in ("RGB", "L"):
-                  image = image.convert("RGB")
-              elif image.mode == "L":
+              if image.mode != "RGB":
                   image = image.convert("RGB")
               image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
               target = destination / output
               image.save(target, format="JPEG", quality=88, optimize=True, progressive=True)
-              print(f"{target}: {target.stat().st_size} bytes, {image.width}x{image.height}")
+              print(f"{target}: {target.stat().st_size} bytes, {image.width}x{image.height}, source SHA1 verified")
           PY
       - name: Commit images and remove one-time importer
         run: |
