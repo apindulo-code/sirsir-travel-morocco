@@ -27,7 +27,7 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | ouzoud.jpg | Ouzoud_Waterfall.jpg | Antony Stanley | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Waterfall.jpg | 2026-12-08 |
 | dakhla.jpg | Kitesurfing in Dakhla, Western Sahara.JPG | Lärchenholz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kitesurfing_in_Dakhla,_Western_Sahara.JPG | 2026-12-08 |
 | bab_boujloud.jpg | Fes Bab Bou Jeloud 2011.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fes_Bab_Bou_Jeloud_2011.jpg | 2026-12-11 |
-| cap_spartel.jpg | Faro del cabo Espartel, Marruecos, 2015-12-11, DD 01.JPG | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG | 2026-12-11 |
+| cap_spartel.jpg | Faro del cabo Espartel, Marruecos, 2015-12-11, DD 01.JPG | Diego Delso, delso.photo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG | 2026-12-11 |
 | kasbah_agadir.jpg | Kasbah of Agadir Oufella.jpg | Mwintirew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_of_Agadir_Oufella.jpg | 2026-12-11 |
 
 ## Conversion and attribution record
