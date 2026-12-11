@@ -17,11 +17,12 @@ void main() {
     expect(cityLabel('طنجة'), 'طنجة');
   });
 
-  testWidgets('the home screen renders its first frame', (tester) async {
+  testWidgets('the V2 home screen renders its Moroccan brand header', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const SirSirApp(useMockData: true));
     await tester.pumpAndSettle();
-    expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+    expect(find.text('🇲🇦 سير سير تراب المغرب'), findsOneWidget);
+    expect(find.text('SIIR SIIR TRAVEL MOROCCO'), findsOneWidget);
     expect(find.byKey(const ValueKey('home_list')), findsOneWidget);
   });
 

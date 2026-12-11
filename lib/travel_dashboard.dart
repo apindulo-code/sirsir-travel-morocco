@@ -613,7 +613,19 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final mc=sea?['current'] as Map<String,dynamic>?;
     final md=sea?['daily'] as Map<String,dynamic>?;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Card(color:const Color(0xFF17243A),child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
+      Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF17243A), Color(0xFF244B56)],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: const Color(0xFF17243A).withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
+        ),
+        child: Column(children:[
         Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
         Row(children:[
           Expanded(child:DropdownButton<String>(
@@ -674,46 +686,35 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ]);
           });
         }))),
-      ]))),
+        if(c!=null&&!loading) ...[
+          const Divider(color: Colors.white24, height: 24),
+          Row(children: [
+            Expanded(child: Text(_tr('الطقس الآن'), style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w800))),
+            IconButton(tooltip: _tr('حفظ ومشاركة تقرير الطقس'), onPressed: () => _shareWeatherReport(c), icon: const Icon(Icons.share_outlined, color: Colors.white)),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Icon(_weatherIcon(c['weather_code']), color: const Color(0xFFFFD36A), size: 52),
+            const SizedBox(width: 10),
+            Text('${(c['temperature_2m'] as num?)?.round() ?? '--'}°', style: const TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w300, height: 1)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(_weatherName(c['weather_code']), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            _weatherMetric(Icons.air_rounded, _tr('الرياح'), '${c['wind_speed_10m'] ?? '--'} km/h'),
+            _weatherMetric(Icons.water_drop_outlined, _tr('الرطوبة'), '${c['relative_humidity_2m'] ?? '--'}%'),
+            _weatherMetric(Icons.grain_rounded, _tr('الأمطار'), '${c['precipitation'] ?? '--'} mm'),
+          ]),
+          const SizedBox(height: 12),
+          Align(alignment: AlignmentDirectional.centerStart, child: Text(_advice(c), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12))),
+          const SizedBox(height: 5),
+          Align(alignment: AlignmentDirectional.centerStart, child: Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'), style: const TextStyle(color: Colors.white60, fontSize: 10))),
+        ],
+      ]),
+      ),
       if(loading)const Padding(padding:EdgeInsets.all(20),child:Center(child:CircularProgressIndicator())),
       if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!))),
       if(c!=null&&!loading)...[
-        Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF123C59), Color(0xFF087E78)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [BoxShadow(color: const Color(0xFF123C59).withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(_tr('الطقس الآن'), style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700))),
-              IconButton(tooltip: _tr('حفظ ومشاركة تقرير الطقس'), onPressed: () => _shareWeatherReport(c), icon: const Icon(Icons.share_outlined, color: Colors.white)),
-            ]),
-            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Icon(_weatherIcon(c['weather_code']), color: const Color(0xFFFFD36A), size: 58),
-              const SizedBox(width: 12),
-              Text('${(c['temperature_2m'] as num?)?.round() ?? '--'}°', style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w300, height: 1)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(_weatherName(c['weather_code']), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
-            ]),
-            const SizedBox(height: 18),
-            Row(children: [
-              _weatherMetric(Icons.air_rounded, _tr('الرياح'), '${c['wind_speed_10m'] ?? '--'} km/h'),
-              _weatherMetric(Icons.water_drop_outlined, _tr('الرطوبة'), '${c['relative_humidity_2m'] ?? '--'}%'),
-              _weatherMetric(Icons.grain_rounded, _tr('الأمطار'), '${c['precipitation'] ?? '--'} mm'),
-            ]),
-            const SizedBox(height: 14),
-            Text(_advice(c), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
-            const SizedBox(height: 5),
-            Text(_tr('مؤشر إرشادي وليس تحذيراً رسمياً أو ضماناً لسلامة الطريق.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
-          ]),
-        ),
         if(d!=null) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 10, 4, 12),

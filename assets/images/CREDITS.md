@@ -1,6 +1,6 @@
 # Morocco destination image credits
 
-All destination photographs below are sourced from Wikimedia Commons. The uploader script records the actual UTC download date for each image after a successful download. Images are resized and converted to WebP; the original author and source are retained. Each WebP remains under the source file's applicable license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
+All destination photographs below are sourced from Wikimedia Commons. The uploader records the UTC import date after a successful download. Images are resized and optimized in their committed format (JPEG or WebP); the original author and source are retained. Each image remains under the applicable source license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
 
 License references: https://creativecommons.org/licenses/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -22,14 +22,17 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 
 | ait_benhaddou.jpg | Kasbah Ait Ben Haddou.jpg | Abdel Charaf | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_Ait_Ben_Haddou.jpg | 2026-12-08 |
 | essaouira.jpg | Essaouira beach.jpg | Uploadmo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Essaouira_beach.jpg | 2026-12-08 |
-| merzouga.jpg | Dunes-Merzouga-Erg Chebi.JPG | Nomadz | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dunes-Merzouga-Erg_Chebi.JPG | 2026-12-08 |
+| merzouga.jpg | Atardecer Sahara.jpg | Fraguando | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Atardecer_Sahara.jpg | 2026-12-11 |
 | volubilis.jpg | Volubilis,Morocco.jpg | Marcin Sochacki (Wanted) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Volubilis,Morocco.jpg | 2026-12-08 |
 | ouzoud.jpg | Ouzoud_Waterfall.jpg | Antony Stanley | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Waterfall.jpg | 2026-12-08 |
 | dakhla.jpg | Kitesurfing in Dakhla, Western Sahara.JPG | Lärchenholz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kitesurfing_in_Dakhla,_Western_Sahara.JPG | 2026-12-08 |
+| bab_boujloud.jpg | Fes Bab Bou Jeloud 2011.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fes_Bab_Bou_Jeloud_2011.jpg | 2026-12-11 |
+| cap_spartel.jpg | Faro del cabo Espartel, Marruecos, 2015-12-11, DD 01.JPG | Diego Delso, delso.photo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG | 2026-12-11 |
+| kasbah_agadir.jpg | Kasbah of Agadir Oufella.jpg | Mwintirew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_of_Agadir_Oufella.jpg | 2026-12-11 |
 
 ## Conversion and attribution record
 
-The uploader script converts each downloaded source to optimized WebP (maximum 1600 px on the longest edge; target 5–200 KB), records the execution date, and uploads the binary to the feature branch. The script does not read, print, or modify application secrets or AI endpoint settings. Changes made: resized and converted from the Commons source to WebP; no compositing or content edits.
+Destination photographs are resized to a maximum 1800 px on the longest edge and JPEG-recompressed for app performance. The image content is not composited or otherwise altered. Source checksums are verified before optimization.
 
 ## Original in-app vector artwork
 
