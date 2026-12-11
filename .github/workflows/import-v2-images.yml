@@ -17,6 +17,10 @@ jobs:
         with:
           ref: feature/ui-ux-overhaul-v2
           fetch-depth: 1
+      - name: Sync latest V2 branch before image download
+        run: |
+          git fetch origin feature/ui-ux-overhaul-v2
+          git rebase origin/feature/ui-ux-overhaul-v2
       - name: Prepare optimized image files
         run: |
           python3 -m pip install --user pillow
@@ -72,8 +76,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin feature/ui-ux-overhaul-v2
-          git rebase origin/feature/ui-ux-overhaul-v2
           rm .github/workflows/import-v2-images.yml .v2-image-import-trigger
           git add .v2-image-import-trigger assets/images/destinations/bab_boujloud.jpg assets/images/destinations/cap_spartel.jpg assets/images/destinations/kasbah_agadir.jpg assets/images/destinations/merzouga.jpg .github/workflows/import-v2-images.yml
           git commit -m "Add optimized V2 destination photographs"
