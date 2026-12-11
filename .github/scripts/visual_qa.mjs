@@ -49,6 +49,16 @@ async function openScreen(name, width, height) {
 }
 
 try {
+  const homeDesktop = await openScreen('home', 1440, 1000);
+  await homeDesktop.screenshot({ path: `${output}/home-desktop.png`, fullPage: false });
+  report.screens.push({ name: 'home-desktop', viewport: { width: 1440, height: 1000 }, screenshot: `${output}/home-desktop.png` });
+  await homeDesktop.close();
+
+  const homeMobile = await openScreen('home', 390, 844);
+  await homeMobile.screenshot({ path: `${output}/home-mobile.png`, fullPage: false });
+  report.screens.push({ name: 'home-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-mobile.png` });
+  await homeMobile.close();
+
   const discover = await openScreen('discover', 1440, 1000);
 
   for (const asset of [
@@ -60,6 +70,10 @@ try {
     'hercules_caves.jpeg',
     'cabo_negro.jpg',
     'ras_el_maa.jpg',
+    'bab_boujloud.jpg',
+    'cap_spartel.jpg',
+    'kasbah_agadir.jpg',
+    'merzouga.jpg',
   ]) {
     const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
     const response = await discover.request.get(url);
