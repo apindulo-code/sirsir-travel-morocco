@@ -1,3 +1,5 @@
 Temporary trigger for the V2 destination image import workflow. Removed by the workflow after successful import.
 
 Retry with verified direct Wikimedia file URLs.
+
+Trigger retry after moving branch sync ahead of image downloads.
