@@ -1,0 +1,62 @@
+name: Import V2 destination photographs
+
+on:
+  push:
+    branches:
+      - feature/ui-ux-overhaul-v2
+    paths:
+      - .github/workflows/import-v2-images.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-images:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout V2 branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/ui-ux-overhaul-v2
+          fetch-depth: 1
+      - name: Prepare optimized image files
+        run: |
+          python3 -m pip install --user pillow
+          python3 - <<'PY'
+          from io import BytesIO
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from PIL import Image, ImageOps
+          from urllib.parse import quote
+
+          images = {
+              "bab_boujloud.jpg": "Fes_Bab_Bou_Jeloud_2011.jpg",
+              "cap_spartel.jpg": "Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG",
+              "kasbah_agadir.jpg": "Kasbah_of_Agadir_Oufella.jpg",
+              "merzouga.jpg": "Atardecer_Sahara.jpg",
+          }
+          destination = Path("assets/images/destinations")
+          destination.mkdir(parents=True, exist_ok=True)
+          for output, source in images.items():
+              url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(source, safe="(),._-")
+              request = Request(url, headers={"User-Agent": "SirSirTravelMorocco/2.0 (destination image import; contact via GitHub repository)"})
+              with urlopen(request, timeout=60) as response:
+                  raw = response.read()
+              image = ImageOps.exif_transpose(Image.open(BytesIO(raw)))
+              if image.mode not in ("RGB", "L"):
+                  image = image.convert("RGB")
+              elif image.mode == "L":
+                  image = image.convert("RGB")
+              image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+              target = destination / output
+              image.save(target, format="JPEG", quality=88, optimize=True, progressive=True)
+              print(f"{target}: {target.stat().st_size} bytes, {image.width}x{image.height}")
+          PY
+      - name: Commit images and remove one-time importer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/import-v2-images.yml
+          git add assets/images/destinations/bab_boujloud.jpg assets/images/destinations/cap_spartel.jpg assets/images/destinations/kasbah_agadir.jpg assets/images/destinations/merzouga.jpg .github/workflows/import-v2-images.yml
+          git commit -m "Add optimized V2 destination photographs"
+          git push origin HEAD:feature/ui-ux-overhaul-v2
