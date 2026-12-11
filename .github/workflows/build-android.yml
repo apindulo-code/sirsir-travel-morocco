@@ -701,7 +701,7 @@ jobs:
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
