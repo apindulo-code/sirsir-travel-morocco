@@ -8,10 +8,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: sirsir-v2-image-import-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   import-images:
     runs-on: ubuntu-24.04
