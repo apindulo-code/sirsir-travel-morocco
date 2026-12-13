@@ -245,6 +245,32 @@ class Fan2030HubScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                height: 148,
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+                  ),
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                  Positioned(
+                    right: 18, bottom: 12,
+                    child: Icon(Icons.stadium_rounded, size: 104, color: Colors.white.withValues(alpha: .16)),
+                  ),
+                  Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.stadium_rounded, color: Color(0xFFFFD36A), size: 42),
+                    const SizedBox(height: 6),
+                    Text(_t('الصورة الرسمية للملعب غير متوفرة بعد', 'Official stadium photo not available yet', 'Photo officielle du stade indisponible', 'Foto oficial del estadio aún no disponible'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                  ])),
+                ]),
+              ),
               Text('${_t('المدينة', 'City', 'Ville', 'Ciudad')}: ${_cityName(stadium)}'),
               const SizedBox(height: 8),
               Text('${_t('حالة الترشيح', 'Programme status', 'Statut du programme', 'Estado del programa')}: $status'),
