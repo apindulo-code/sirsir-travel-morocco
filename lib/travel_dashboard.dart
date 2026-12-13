@@ -682,10 +682,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             style:OutlinedButton.styleFrom(foregroundColor:Colors.white),
           ),
         ]),
-        Align(alignment:Alignment.centerRight,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
+        Align(alignment:AlignmentDirectional.centerEnd,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Text(
               usingCachedData
                   ? '${_tr('بيانات محفوظة')} • ${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}'
