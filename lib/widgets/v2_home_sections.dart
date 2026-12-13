@@ -204,13 +204,9 @@ class V2WorldCupCard extends StatelessWidget {
     return Material(
       color: const Color(0xFF102B50), borderRadius: BorderRadius.circular(22), clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Stack(children: [
-        Positioned.fill(child: Image.asset('assets/images/banners/world-cup-2030.svg', fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const DecoratedBox(decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFF102B50), Color(0xFF174E60), Color(0xFF7B263A)]))))),
         const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [Color(0xD9102038), Color(0x8A102038)])))),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF102B50), Color(0xFF174E60), Color(0xFF7B263A)])))),
         Padding(padding: const EdgeInsets.all(18), child: Row(children: [
           const Icon(Icons.stadium_rounded, color: Color(0xFFFFD36A), size: 48),
           const SizedBox(width: 14),
