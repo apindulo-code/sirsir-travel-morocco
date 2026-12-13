@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'image_credit_info_button.dart';
 import '../data/tourist_places_data.dart';
 import '../models/stadium.dart';
