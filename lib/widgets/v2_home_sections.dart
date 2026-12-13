@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'image_credit_info_button.dart';
+import '../data/tourist_places_data.dart';
 import '../models/stadium.dart';
 
 String _v2Label(String language, String ar, String en, String fr, String es) {
@@ -43,48 +46,92 @@ class V2SeaForestCarousel extends StatefulWidget {
 }
 
 class _V2SeaForestCarouselState extends State<V2SeaForestCarousel> {
-  static const _slides = [
-    ('assets/images/destinations/chefchaouen.webp', 'شفشاون', 'Chefchaouen', 'Chefchaouen', 'Chefchaouen', 'جبال خضراء ومدينة زرقاء', 'Green mountains and the blue city', 'Montagnes vertes et ville bleue', 'Montañas verdes y ciudad azul'),
-    ('assets/images/destinations/oued-laou.webp', 'وادي لاو', 'Oued Laou', 'Oued Laou', 'Oued Laou', 'البحر والغابة في شمال المغرب', 'Sea and forest in northern Morocco', 'Mer et forêt du nord marocain', 'Mar y bosque del norte de Marruecos'),
-    ('assets/images/destinations/merzouga.jpg', 'مرزوكة', 'Merzouga', 'Merzouga', 'Merzouga', 'رحلة إلى كثبان الصحراء', 'A journey through the desert dunes', 'Voyage dans les dunes du désert', 'Un viaje por las dunas del desierto'),
-  ];
-  late final PageController _controller = PageController(initialPage: 10000);
+  late final PageController _controller;
+  Timer? _autoAdvance;
+  int _activeIndex = 0;
+
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void initState() {
+    super.initState();
+    _controller = PageController();
+    _autoAdvance = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || touristPlaces.isEmpty || !_controller.hasClients) return;
+      final next = (_activeIndex + 1) % touristPlaces.length;
+      _controller.animateToPage(next,
+        duration: const Duration(milliseconds: 550), curve: Curves.easeInOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoAdvance?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
-    return SizedBox(
-      height: 238,
-      child: ClipRRect(
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(height: 238, child: ClipRRect(
         borderRadius: BorderRadius.circular(25),
         child: PageView.builder(
+          key: const ValueKey('home_destination_carousel'),
           controller: _controller,
+          itemCount: touristPlaces.length,
+          onPageChanged: (index) => setState(() => _activeIndex = index),
           itemBuilder: (context, index) {
-            final slide = _slides[index % _slides.length];
+            final place = touristPlaces[index];
+            final asset = place.imageAsset;
             return Stack(fit: StackFit.expand, children: [
-              Image.asset(slide.$1, fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF176A62))),
+              if (asset != null)
+                Image.asset(asset, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF176A62)))
+              else
+                const ColoredBox(color: Color(0xFF176A62)),
               const DecoratedBox(decoration: BoxDecoration(
                 gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  colors: [Color(0x08000000), Color(0xD9000000)], stops: [0.35, 1]),
+                  colors: [Color(0x10000000), Color(0xE6000000)], stops: [0.25, 1]),
               )),
-              PositionedDirectional(top: 10, end: 10, child: ImageCreditInfoButton(assetPath: slide.$1)),
-              PositionedDirectional(start: 18, end: 18, bottom: 20, child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_v2Label(language, slide.$2, slide.$3, slide.$4, slide.$5),
-                    style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+              if (asset != null)
+                PositionedDirectional(top: 10, end: 10, child: ImageCreditInfoButton(assetPath: asset)),
+              PositionedDirectional(start: 18, end: 18, bottom: 18, child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(place.city, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
-                  Text(_v2Label(language, slide.$6, slide.$7, slide.$8, slide.$9),
+                  Text(place.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               )),
             ]);
           },
         ),
+      )),
+      const SizedBox(height: 11),
+      Row(mainAxisAlignment: MainAxisAlignment.center,
+        textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+        children: List.generate(touristPlaces.length, (index) {
+          final selected = index == _activeIndex;
+          return Padding(padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Semantics(button: true, selected: selected,
+              label: '${_v2Label(language, 'الوجهة', 'Destination', 'Destination', 'Destino')} ${index + 1}',
+              child: InkWell(borderRadius: BorderRadius.circular(20),
+                onTap: () => _controller.animateToPage(index,
+                  duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
+                child: AnimatedContainer(duration: const Duration(milliseconds: 220),
+                  width: selected ? 23 : 8, height: 8,
+                  decoration: BoxDecoration(
+                    color: selected ? const Color(0xFFB4233A) : const Color(0xFFB8C5C2),
+                    borderRadius: BorderRadius.circular(20)),
+                ),
+              ),
+            ),
+          );
+        }),
       ),
-    );
+    ]);
   }
 }
 
@@ -119,8 +166,12 @@ class V2TransportPanorama extends StatelessWidget {
           final item = entries[index];
           return SizedBox(width: 148, child: Material(
             color: const Color(0xFF123B55), borderRadius: BorderRadius.circular(18), clipBehavior: Clip.antiAlias,
-            child: InkWell(onTap: () => _open(item.$7), child: Padding(
-              padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            child: InkWell(onTap: () => _open(item.$7), child: Stack(children: [
+              const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [Color(0xFF153C56), Color(0xFF087E78), Color(0xFF17243A)]),
+              ))),
+              Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(item.$1, color: const Color(0xFFFFD36A), size: 27),
                   const SizedBox(height: 7),
@@ -128,8 +179,8 @@ class V2TransportPanorama extends StatelessWidget {
                   Text(_v2Label(language, item.$3, item.$4, item.$5, item.$6),
                     maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white70, fontSize: 10)),
-                ]),
-            )),
+                ])),
+            ])),
           ));
         },
       )),
@@ -154,12 +205,9 @@ class V2WorldCupCard extends StatelessWidget {
     return Material(
       color: const Color(0xFF102B50), borderRadius: BorderRadius.circular(22), clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Stack(children: [
-        Positioned.fill(child: Image.asset('assets/images/destinations/tangier.webp', fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF102B50)))),
         const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [Color(0xF0102038), Color(0xB0102038), Color(0x55102038)])))),
-        const PositionedDirectional(top: 8, end: 8, child: ImageCreditInfoButton(assetPath: 'assets/images/destinations/tangier.webp')),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF102B50), Color(0xFF174E60), Color(0xFF7B263A)])))),
         Padding(padding: const EdgeInsets.all(18), child: Row(children: [
           const Icon(Icons.stadium_rounded, color: Color(0xFFFFD36A), size: 48),
           const SizedBox(width: 14),
