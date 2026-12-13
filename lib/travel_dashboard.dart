@@ -605,6 +605,22 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     ]));
   }
 
+  Widget _seaGlassMetric(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: .24)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+        const SizedBox(height: 3),
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context){
     final c=weather?['current'] as Map<String,dynamic>?;
@@ -617,8 +633,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
+          image: const DecorationImage(
+            image: AssetImage('assets/images/destinations/oued-laou.webp'),
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(Color(0xC9001724), BlendMode.darken),
+          ),
           gradient: const LinearGradient(
-            colors: [Color(0xFF17243A), Color(0xFF244B56)],
+            colors: [Color(0xCC10283A), Color(0xD9224B56)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -626,7 +647,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           boxShadow: [BoxShadow(color: const Color(0xFF17243A).withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
         ),
         child: Column(children:[
-        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children:[
+          IconButton(tooltip: _tr('تحديث البيانات'), onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white)),
+        ]),
         Row(children:[
           Expanded(child:DropdownButton<String>(
             value:city,
@@ -666,7 +689,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
         const SizedBox(height:8),
-        SizedBox(height:30,child:ClipRect(child:AnimatedBuilder(animation:ticker,builder:(context,_){
+        Container(height:34, margin: const EdgeInsets.only(top: 5), padding: const EdgeInsets.symmetric(horizontal: 8), decoration: BoxDecoration(color: const Color(0xFFD84332), borderRadius: BorderRadius.circular(10)), child: ClipRect(child:AnimatedBuilder(animation:ticker,builder:(context,_){
           final tickerText = headlines.isEmpty
               ? _tr('تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية')
               : headlines.map((item) => '${item.title} • ${item.source}').join('     |     ');
@@ -680,7 +703,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                     final first = headlines.first;
                     await launchUrl(Uri.parse(first.url), mode: LaunchMode.externalApplication);
                   },
-                  child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12)),
+                  child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w800)),
                 ),
               ),
             ]);
@@ -776,13 +799,53 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
         ],
-        Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(_tr('حالة البحر'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          if(mc?['wave_height']==null)Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.')),
-          if(mc?['wave_height']!=null)...[Text('${_tr('ارتفاع الموج')}: ${mc!['wave_height']} m'),if(mc['wave_period']!=null)Text('${_tr('فترة الموج')}: ${mc['wave_period']} s'),if(md?['wave_height_max'] is List)Text('${_tr('أقصى ارتفاع متوقع غداً')}: ${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m')],
-          if(mc?['wave_height']!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_seaAdvice(mc?['wave_height']),style:const TextStyle(fontWeight:FontWeight.w600))),
-          Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),style:TextStyle(color:Colors.grey,fontSize:11)),
-        ]))),
+        Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/destinations/oued-laou.webp'),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(Color(0xB8001724), BlendMode.darken),
+            ),
+            gradient: const LinearGradient(colors: [Color(0xCC10283A), Color(0xD9224B56)]),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Icon(Icons.waves_rounded, color: Color(0xFFFFD36A)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_tr('حالة البحر'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17))),
+              Text(_tr('مؤشرات بحرية'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            ]),
+            const SizedBox(height: 10),
+            if(mc?['wave_height']==null)
+              Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.'), style: const TextStyle(color: Colors.white)),
+            if(mc?['wave_height']!=null)...[
+              Row(children: [
+                Expanded(child: _seaGlassMetric(_tr('ارتفاع الموج'), '${mc!['wave_height']} m')),
+                const SizedBox(width: 8),
+                Expanded(child: _seaGlassMetric(_tr('فترة الموج'), '${mc['wave_period'] ?? '--'} s')),
+              ]),
+              if(md?['wave_height_max'] is List) Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _seaGlassMetric(_tr('أقصى ارتفاع متوقع غداً'), '${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m'),
+              ),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(_seaAdvice(mc?['wave_height']), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+            ],
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: _seaGlassMetric(_tr('المدّ العالي'), _tr('غير متاح حالياً'))),
+              const SizedBox(width: 8),
+              Expanded(child: _seaGlassMetric(_tr('الجزر المنخفض'), _tr('غير متاح حالياً'))),
+            ]),
+            const SizedBox(height: 8),
+            _seaGlassMetric(_tr('نشاط الأسماك'), _tr('لا توجد بيانات موثوقة متاحة')),
+            const SizedBox(height: 8),
+            Text(_tr('مواعيد المدّ والجزر ونشاط الأسماك لا يوفرها مصدر الأمواج الحالي؛ لم تُعرض قيم أو توقيتات تقديرية.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ]),
+        ),
         Container(
           margin: const EdgeInsets.only(top: 12, bottom: 12),
           padding: const EdgeInsets.all(16),
@@ -790,12 +853,17 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             color: const Color(0xFF172B43),
             borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(
-              colors: [Color(0xFF172B43), Color(0xFF244B56)],
+              colors: [Color(0xF008172B), Color(0xEE172B43), Color(0xF0082630)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Stack(children: [
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0x66000000), Color(0xAA000000)]),
+            ))),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.mosque_rounded, color: Color(0xFFE6C47A), size: 24),
               const SizedBox(width: 9),
@@ -823,6 +891,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
             const SizedBox(height: 12),
             Text(_tr('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          ]),
           ]),
         ),
       ],
