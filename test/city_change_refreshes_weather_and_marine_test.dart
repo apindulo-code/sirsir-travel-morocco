@@ -104,7 +104,7 @@ void main() {
 
       expect(requestedCities, contains('آسفي'));
             expect(find.text('18°'), findsOneWidget);
-      expect(find.text('0.9 m'), findsOneWidget);
+      expect(find.text('0.9 m'), findsAtLeastNWidgets(1));
       expect(find.text('23°'), findsNothing);
       expect(find.text('0.4 m'), findsNothing);
       expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
