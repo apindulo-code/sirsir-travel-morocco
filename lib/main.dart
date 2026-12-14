@@ -526,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            const V2BrandHeader(),
+            V2BrandHeader(title: tr('سير سير تراب المغرب')),
             const SizedBox(height: 14),
             const V2SeaForestCarousel(),
             const SizedBox(height: 18),
