@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/sirsir-final-validation
+      - feature/v2.2-final-polish
   workflow_dispatch:
 
 permissions:
