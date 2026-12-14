@@ -344,12 +344,22 @@ class V2WorldCupCard extends StatelessWidget {
             child: SizedBox(
               width: 108, height: 112,
               child: Row(children: [
-                Expanded(child: Image.asset('assets/images/destinations/stadium_tanger.jpg', fit: BoxFit.cover, height: 112)),
+                Expanded(child: Column(children: [
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_tanger.jpg', fit: BoxFit.cover, width: double.infinity)),
+                  const SizedBox(height: 2),
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_tanger_outside.jpg', fit: BoxFit.cover, width: double.infinity)),
+                ])),
                 const SizedBox(width: 2),
                 Expanded(child: Column(children: [
-                  Expanded(child: Image.asset('assets/images/destinations/stadium_tanger_outside.jpg', fit: BoxFit.cover, width: double.infinity)),
-                  const SizedBox(height: 2),
                   Expanded(child: Image.asset('assets/images/destinations/stadium_marrakech.jpg', fit: BoxFit.cover, width: double.infinity)),
+                  const SizedBox(height: 2),
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_moulay_abdellah_rabat.jpg', fit: BoxFit.cover, width: double.infinity)),
+                ])),
+                const SizedBox(width: 2),
+                Expanded(child: Column(children: [
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_adrar_agadir.jpg', fit: BoxFit.cover, width: double.infinity)),
+                  const SizedBox(height: 2),
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_fes.jpg', fit: BoxFit.cover, width: double.infinity)),
                 ])),
               ]),
             ),

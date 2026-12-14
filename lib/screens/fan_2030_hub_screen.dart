@@ -107,6 +107,15 @@ class Fan2030HubScreen extends StatelessWidget {
     if (stadium.city == 'مراكش') {
       return const ['assets/images/destinations/stadium_marrakech.jpg'];
     }
+    if (stadium.city == 'الرباط') {
+      return const ['assets/images/destinations/stadium_moulay_abdellah_rabat.jpg'];
+    }
+    if (stadium.city == 'أكادير') {
+      return const ['assets/images/destinations/stadium_adrar_agadir.jpg'];
+    }
+    if (stadium.city == 'فاس') {
+      return const ['assets/images/destinations/stadium_fes.jpg'];
+    }
     // No Hassan II Stadium image is included by design.
     return const [];
   }
