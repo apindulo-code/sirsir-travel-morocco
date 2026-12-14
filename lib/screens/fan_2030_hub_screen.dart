@@ -114,9 +114,18 @@ class Fan2030HubScreen extends StatelessWidget {
   Widget _stadiumLeading(Stadium stadium, Color red) {
     final photos = _stadiumPhotos(stadium);
     if (photos.isEmpty) {
-      return CircleAvatar(
-        backgroundColor: const Color(0xFFFFE8EC),
-        child: Icon(Icons.stadium_outlined, color: red),
+      return Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+          ),
+        ),
+        child: Icon(Icons.stadium_outlined, color: Colors.white.withValues(alpha: .9)),
       );
     }
     return SizedBox(
