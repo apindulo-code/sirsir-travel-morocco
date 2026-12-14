@@ -701,7 +701,8 @@ jobs:
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    # Publishing is deliberately manual; a normal merge/push only uploads build artifacts.
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
