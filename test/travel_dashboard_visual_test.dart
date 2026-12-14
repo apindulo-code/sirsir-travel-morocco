@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/travel_dashboard.dart';
+import 'package:sirsir_travel_morocco/main.dart' as app;
 
 void main() {
+  test('hero title retains the four required localized brand strings', () {
+    app.appLanguage.value = 'ar';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'سير سير للسياحة في المغرب');
+    app.appLanguage.value = 'en';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Travel Morocco');
+    app.appLanguage.value = 'fr';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Voyage Maroc');
+    app.appLanguage.value = 'es';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Viajes Marruecos');
+    app.appLanguage.value = 'ar';
+  });
   test('news ticker uses a readable 50-second cycle', () {
     expect(travelNewsTickerDuration, const Duration(seconds: 50));
   });
