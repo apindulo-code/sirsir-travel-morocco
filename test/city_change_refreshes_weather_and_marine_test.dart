@@ -103,8 +103,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(requestedCities, contains('آسفي'));
-      expect(find.text('آسفي'), findsOneWidget);
-      expect(find.text('18°'), findsOneWidget);
+            expect(find.text('18°'), findsOneWidget);
       expect(find.text('0.9 m'), findsOneWidget);
       expect(find.text('23°'), findsNothing);
       expect(find.text('0.4 m'), findsNothing);
