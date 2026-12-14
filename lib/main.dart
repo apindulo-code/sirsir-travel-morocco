@@ -36,7 +36,7 @@ Future<void> changeAppLanguage(String language) async {
 }
 const Map<String, List<String>> appTranslations = {
   'سير سير 🇲🇦': ['SirSir 🇲🇦', 'SirSir 🇲🇦', 'SirSir 🇲🇦'],
-  'سير سير تراب المغرب': ['SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'],
+  'سير سير للسياحة في المغرب': ['SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'],
   'الحج والعمرة': ['Hajj and Umrah', 'Hajj et Omra', 'Hach y Umrah'],
   'دليل وإرشادات للمسافر المغربي': ['Guides for Moroccan travellers', 'Guides pour les voyageurs marocains', 'Guías para viajeros marroquíes'],
   'حجوزاتي': ['My bookings', 'Mes réservations', 'Mis reservas'],
@@ -526,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            V2BrandHeader(title: tr('سير سير تراب المغرب')),
+            V2BrandHeader(title: tr('سير سير للسياحة في المغرب')),
             const SizedBox(height: 14),
             const V2SeaForestCarousel(),
             const SizedBox(height: 18),
@@ -544,12 +544,25 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(tr('اكتشف المغرب'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: darkNavy)),
             const SizedBox(height: 10),
             Card(
-              child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.explore_rounded)),
-                title: Text(tr('اكتشف المغرب'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(tr('أماكن سياحية وخرائط')),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+              clipBehavior: Clip.antiAlias, elevation: 4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              child: InkWell(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiscoverScreen())),
+                child: SizedBox(height: 132, child: Stack(fit: StackFit.expand, children: [
+                  Image.asset('assets/images/destinations/chefchaouen.webp', fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF173B57), Color(0xFF087E78)]))),
+                  ),
+                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xC9001424)]))),
+                  Padding(padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 16), child: Row(children: [
+                    const Icon(Icons.explore_rounded, color: Colors.white, size: 34), const SizedBox(width: 14),
+                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('اكتشف المغرب'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 5),
+                      Text(tr('أماكن سياحية وخرائط'), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                    ])),
+                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 18),
+                  ])),
+                ])),
               ),
             ),
             const SizedBox(height: 22),
