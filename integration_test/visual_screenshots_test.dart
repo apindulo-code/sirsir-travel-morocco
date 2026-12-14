@@ -62,6 +62,17 @@ void main() {
     expect(tester.takeException(), isNull);
     await binding.takeScreenshot('07-weather');
 
+    final forecastHeading = find.text('توقعات خمسة أيام');
+    await tester.ensureVisible(forecastHeading);
+    await tester.pump(const Duration(milliseconds: 250));
+    await binding.takeScreenshot('07-five-day-forecast');
+    final fishHeading = find.textContaining('نشاط الأسماك');
+    await tester.ensureVisible(fishHeading);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('المدّ العالي'), findsOneWidget);
+    expect(find.textContaining('الجزر المنخفض'), findsOneWidget);
+    await binding.takeScreenshot('07-marine-fish-activity-tides');
+
     final prayerHeading = find.text('مواقيت الصلاة');
     // Wait for live weather/prayer providers, with a bounded timeout.
     for (var attempt = 0; attempt < 20 && prayerHeading.evaluate().isEmpty; attempt++) {
