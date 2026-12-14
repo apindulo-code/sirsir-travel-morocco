@@ -109,6 +109,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "موقعك الحالي": ["Your current location", "Votre position actuelle", "Tu ubicación actual"],
       "المدينة المختارة": ["Selected city", "Ville sélectionnée", "Ciudad seleccionada"],
       "بيانات محفوظة": ["Saved data", "Données enregistrées", "Datos guardados"],
+      "بيانات قديمة": ["Stale data", "Données obsolètes", "Datos desactualizados"],
       "آخر تحديث": ["Last updated", "Dernière mise à jour", "Última actualización"],
       "تعذر حفظ أو مشاركة التقرير": ["Could not save or share the report", "Impossible d’enregistrer ou de partager le rapport", "No se pudo guardar ni compartir el informe"],
 
@@ -161,8 +162,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     'الناظور':[35.1681,-2.9335], 'الحسيمة':[35.2517,-3.9372], 'شفشاون':[35.1688,-5.2636],
     'العرائش':[35.1932,-6.1561], 'القنيطرة':[34.2610,-6.5802], 'بني ملال':[32.3373,-6.3498],
     'خريبكة':[32.8811,-6.9063], 'ورزازات':[30.9335,-6.9370], 'العيون':[27.1536,-13.2033],
-    'الداخلة':[23.6848,-15.9570],
+    'الداخلة':[23.6848,-15.9570], 'وادي لاو':[35.45,-5.09],
   };
+  static const coastalCities = <String>{
+    'طنجة', 'المضيق', 'مرتيل', 'الرباط', 'الدار البيضاء', 'المحمدية',
+    'الجديدة', 'آسفي', 'الصويرة', 'أكادير', 'الناظور', 'الحسيمة',
+    'العرائش', 'القنيطرة', 'العيون', 'الداخلة', 'وادي لاو',
+  };
+
   String city = 'الدار البيضاء';
   bool loading = true;
   String? error;
@@ -355,6 +362,26 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     return nearest;
   }
 
+  String _nearestCoastalCity(double latitude, double longitude) {
+    var nearest = 'الدار البيضاء';
+    var shortestDistance = double.infinity;
+    for (final name in coastalCities) {
+      final point = cities[name];
+      if (point == null) continue;
+      final distance = Geolocator.distanceBetween(
+        latitude,
+        longitude,
+        point[0],
+        point[1],
+      );
+      if (distance < shortestDistance) {
+        shortestDistance = distance;
+        nearest = name;
+      }
+    }
+    return nearest;
+  }
+
   Future<void> _restoreCity() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -440,9 +467,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         return false;
       }
       final cachedAt = DateTime.fromMillisecondsSinceEpoch(savedAt);
-      if (!isTravelWeatherCacheFresh(cachedAt, DateTime.now())) {
-        return false;
-      }
       setState(() {
         weather = cachedWeather;
         prayer = cachedPrayer;
@@ -479,10 +503,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
         'forecast_days':'5','timezone':'auto'});
       final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
-      // The marine panel is the Oued Laou coast card, so keep its forecast
-      // anchored to the requested coastal point rather than an inland city.
+      // Use the nearest supported coastal city to the user's coordinates.
+      final marineCity = _nearestCoastalCity(lat, lon);
+      final marineCoordinates = cities[marineCity]!;
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
-        'latitude':'35.57','longitude':'-5.37',
+        'latitude':'${marineCoordinates[0]}','longitude':'${marineCoordinates[1]}',
         'current':'wave_height,wave_period',
         'hourly':'sea_level_height_msl',
         'daily':'wave_height_max','forecast_days':'3',
@@ -657,23 +682,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
   String _formatTide(dynamic tide) {
     if (tide is! Map<String, dynamic>) return _tr('غير متاح حالياً');
-    final value = (tide['value'] as num?)?.toDouble();
     final time = DateTime.tryParse(tide['time']?.toString() ?? '');
-    if (value == null || time == null) return _tr('غير متاح حالياً');
+    if (time == null) return _tr('غير متاح حالياً');
     final hh = time.hour.toString().padLeft(2, '0');
     final mm = time.minute.toString().padLeft(2, '0');
     final dd = time.day.toString().padLeft(2, '0');
     final mo = time.month.toString().padLeft(2, '0');
-    return '${value.toStringAsFixed(2)} m MSL\n$hh:$mm • $dd/$mo';
-  }
-
-  String _fishActivity(dynamic value) {
-    switch (value) {
-      case 'high': return _tr('مؤشر نشاط مرتفع (تقديري)');
-      case 'moderate': return _tr('مؤشر نشاط متوسط (تقديري)');
-      case 'low': return _tr('مؤشر نشاط منخفض (تقديري)');
-      default: return _tr('غير متاح حالياً');
-    }
+    return '$hh:$mm • $dd/$mo';
   }
 
   String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return _tr('ضباب');if(c>=51&&c<=67)return _tr('رذاذ أو أمطار');if(c>=71&&c<=86)return _tr('ثلوج');if(c>=95)return _tr('عواصف رعدية');return _tr('متغير');}
@@ -784,7 +799,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             alignment: AlignmentDirectional.centerEnd,
             child: Text(
               usingCachedData
-                  ? '${_tr('بيانات محفوظة')} • ${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}'
+                  ? '${_tr('بيانات قديمة')} • ${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}'
                   : '${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}',
               style: TextStyle(
                 color: usingCachedData ? Colors.orangeAccent : Colors.white70,
@@ -798,16 +813,54 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               ? _tr('تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية')
               : headlines.map((item) => '${item.title} • ${item.source}').join('     |     ');
           return LayoutBuilder(builder:(context,b){
-            return Stack(children:[
+            final textDirection = widget.language == 'ar'
+                ? TextDirection.rtl
+                : TextDirection.ltr;
+            final tickerStyle = const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            );
+            final measuredText = TextPainter(
+              text: TextSpan(text: tickerText, style: tickerStyle),
+              textDirection: textDirection,
+              maxLines: 1,
+            )..layout();
+            final textWidth = measuredText.width;
+            final travelDistance = b.maxWidth + textWidth;
+            final horizontalOffset = widget.language == 'ar'
+                ? b.maxWidth - ticker.value * travelDistance
+                : -textWidth + ticker.value * travelDistance;
+            return Stack(clipBehavior: Clip.hardEdge, children:[
               Positioned(
-                right:b.maxWidth-ticker.value*(b.maxWidth+1800),
-                top:5,
+                left: horizontalOffset,
+                top: 0,
+                width: textWidth,
+                height: 34,
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: headlines.isEmpty ? null : () async {
                     final first = headlines.first;
                     await launchUrl(Uri.parse(first.url), mode: LaunchMode.externalApplication);
                   },
-                  child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w800)),
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Directionality(
+                      textDirection: textDirection,
+                      child: SizedBox(
+                        width: textWidth,
+                        child: Text(
+                          tickerText,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          textAlign: TextAlign.start,
+                          textDirection: textDirection,
+                          style: tickerStyle,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ]);
@@ -851,9 +904,24 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               Expanded(child: Text(_tr('توقعات خمسة أيام'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))),
             ]),
           ),
-          SizedBox(
+          Container(
             height: 168,
-            child: ListView.separated(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xFFE7F1F0), Color(0xFFD9E8EA), Color(0xFFF1E9E4)],
+              ),
+            ),
+            child: Stack(children: [
+              PositionedDirectional(
+                end: -18,
+                top: -38,
+                child: Icon(Icons.map_outlined, size: 190,
+                    color: Color(0xFF123B35).withValues(alpha: .055)),
+              ),
+              ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: (d['time'] as List).length,
               separatorBuilder: (_, __) => const SizedBox(width: 10),
@@ -901,7 +969,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 );
               },
             ),
-          ),
+          ]),
+        ),
         ],
         Container(
           margin: const EdgeInsets.only(top: 12),
@@ -946,12 +1015,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 _tr('الجزر المنخفض'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['low']))),
             ]),
             const SizedBox(height: 8),
-            _seaGlassMetric(_tr('نشاط الأسماك'),
-              _fishActivity((sea?['tide_extremes'] as Map<String, dynamic>?)?['fish_activity_estimate'])),
-            const SizedBox(height: 8),
-            Text(_tr('أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text(
+              _tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),
+              style: const TextStyle(color: Colors.white70, fontSize: 10),
+            ),
           ]),
         ),
         Container(

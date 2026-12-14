@@ -107,6 +107,15 @@ class Fan2030HubScreen extends StatelessWidget {
     if (stadium.city == 'مراكش') {
       return const ['assets/images/destinations/stadium_marrakech.jpg'];
     }
+    if (stadium.city == 'الرباط') {
+      return const ['assets/images/destinations/stadium_moulay_abdellah_rabat.jpg'];
+    }
+    if (stadium.city == 'أكادير') {
+      return const ['assets/images/destinations/stadium_adrar_agadir.jpg'];
+    }
+    if (stadium.city == 'فاس') {
+      return const ['assets/images/destinations/stadium_fes.jpg'];
+    }
     // No Hassan II Stadium image is included by design.
     return const [];
   }
@@ -114,9 +123,18 @@ class Fan2030HubScreen extends StatelessWidget {
   Widget _stadiumLeading(Stadium stadium, Color red) {
     final photos = _stadiumPhotos(stadium);
     if (photos.isEmpty) {
-      return CircleAvatar(
-        backgroundColor: const Color(0xFFFFE8EC),
-        child: Icon(Icons.stadium_outlined, color: red),
+      return Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+          ),
+        ),
+        child: Icon(Icons.stadium_outlined, color: Colors.white.withValues(alpha: .9)),
       );
     }
     return SizedBox(

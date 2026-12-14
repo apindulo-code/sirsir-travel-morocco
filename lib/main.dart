@@ -36,6 +36,7 @@ Future<void> changeAppLanguage(String language) async {
 }
 const Map<String, List<String>> appTranslations = {
   'سير سير 🇲🇦': ['SirSir 🇲🇦', 'SirSir 🇲🇦', 'SirSir 🇲🇦'],
+  'سير سير تراب المغرب': ['SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'],
   'الحج والعمرة': ['Hajj and Umrah', 'Hajj et Omra', 'Hach y Umrah'],
   'دليل وإرشادات للمسافر المغربي': ['Guides for Moroccan travellers', 'Guides pour les voyageurs marocains', 'Guías para viajeros marroquíes'],
   'حجوزاتي': ['My bookings', 'Mes réservations', 'Mis reservas'],
@@ -525,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('home_list'),
           padding: const EdgeInsets.all(16),
           children: [
-            const V2BrandHeader(),
+            V2BrandHeader(title: tr('سير سير تراب المغرب')),
             const SizedBox(height: 14),
             const V2SeaForestCarousel(),
             const SizedBox(height: 18),

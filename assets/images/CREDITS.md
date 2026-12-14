@@ -29,6 +29,9 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | bab_boujloud.jpg | Fes Bab Bou Jeloud 2011.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fes_Bab_Bou_Jeloud_2011.jpg | 2026-12-11 |
 | cap_spartel.jpg | Faro del cabo Espartel, Marruecos, 2015-12-11, DD 01.JPG | Diego Delso, delso.photo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG | 2026-12-11 |
 | kasbah_agadir.jpg | Kasbah of Agadir Oufella.jpg | Mwintirew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_of_Agadir_Oufella.jpg | 2026-12-11 |
+| `stadium_moulay_abdellah_rabat.jpg` | ملعب مولاي عبد الله – الرباط (provided by project owner) | Project owner | Not stated by provider | https://drive.google.com/file/d/1xCwRntfQklo-as2XA1-yusTdC-FROA9o/view | 2026-12-14 |
+| `stadium_adrar_agadir.jpg` | Adrar Stadium, Agadir (provided by project owner) | Project owner | Not stated by provider | https://drive.google.com/file/d/1we7Uq7L0Nrj95c-2RTAgjkPtRSAwoeKK/view | 2026-12-14 |
+| `stadium_fes.jpg` | ملعب فاس (provided by project owner) | Project owner | Not stated by provider | https://drive.google.com/file/d/1jcOljDSxVMY4C9M2P5TANrUwBzaKscY-/view | 2026-12-14 |
 
 ## Conversion and attribution record
 

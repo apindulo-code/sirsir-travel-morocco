@@ -756,5 +756,5 @@ jobs:
             --repo "$REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "SirSir Travel Morocco $TAG" \
-            --notes "Verified Android release built from main. APK signature, Flutter tests, web smoke test, and Android emulator launch test passed."
+            --notes "Verified Android release built from main. APK signature verification, Flutter tests, and web smoke test passed."
           echo "Verified APK and SHA-256 checksum published to $TAG."

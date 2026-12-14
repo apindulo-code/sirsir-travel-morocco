@@ -39,6 +39,9 @@ void main() {
     'assets/images/destinations/stadium_tanger.jpg',
     'assets/images/destinations/stadium_tanger_outside.jpg',
     'assets/images/destinations/stadium_marrakech.jpg',
+    'assets/images/destinations/stadium_moulay_abdellah_rabat.jpg',
+    'assets/images/destinations/stadium_adrar_agadir.jpg',
+    'assets/images/destinations/stadium_fes.jpg',
   ];
 
   test('all destination image assets are bundled and decodable', () async {

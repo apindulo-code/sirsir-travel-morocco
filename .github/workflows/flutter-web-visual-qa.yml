@@ -1,4 +1,4 @@
-name: Flutter Web Visual QA
+name: Flutter Web Visual QA # V2.2 localized screenshots
 
 on:
   pull_request:
@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/sirsir-final-validation
+      - feature/v2.2-final-polish
   workflow_dispatch:
 
 permissions:

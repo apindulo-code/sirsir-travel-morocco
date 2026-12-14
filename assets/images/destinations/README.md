@@ -53,3 +53,16 @@ source.
 The uploader/conversion workflow is documented in
 [`../../scripts/upload_assets.py`](../../scripts/upload_assets.py); it is not
 required to build the app when the committed assets are present.
+
+## Stadium photos
+
+| File | Stadium |
+|---|---|
+| `stadium_moulay_abdellah_rabat.jpg` | Prince Moulay Abdellah Stadium, Rabat |
+| `stadium_adrar_agadir.jpg` | Adrar Stadium, Agadir |
+| `stadium_fes.jpg` | Fes Stadium |
+
+These three photographs were supplied by the project owner through Google Drive
+and optimized to a maximum 1800 px on the longest edge. Their source and
+provider-stated attribution status are recorded in [`../CREDITS.md`](../CREDITS.md).
+The Hassan II Stadium at Ben Slimane intentionally has no photograph.
