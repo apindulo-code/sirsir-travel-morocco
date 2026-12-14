@@ -107,7 +107,7 @@ try {
 
   const homeDiscover = await openScreen('home-discover', 390, 844, 'ar', 'home');
   await homeDiscover.mouse.move(190, 720);
-  await homeDiscover.mouse.wheel(0, 2300);
+  await homeDiscover.mouse.wheel(0, 2660);
   await homeDiscover.waitForTimeout(500);
   await homeDiscover.screenshot({ path: `${output}/home-discover-photo-card.png`, viewport: { width: 390, height: 844 }, fullPage: false });
   report.screens.push({ name: 'home-discover-photo-card', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-discover-photo-card.png` });
