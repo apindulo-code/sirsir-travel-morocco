@@ -457,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr('سير سير تراب المغرب'),
+              tr('سير سير 🇲🇦'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             Text(
