@@ -458,7 +458,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$APK"
           sha256sum "$APK" | tee build/release-apk.sha256
           stat -c '%s' "$APK" | tee build/release-apk.bytes
@@ -528,7 +528,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-release.apk"
+          APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           test -s "$APK"
           # GitHub-hosted Ubuntu images expose the SDK as ANDROID_SDK_ROOT; retain
           # ANDROID_HOME compatibility and use the documented hosted-runner path as fallback.
