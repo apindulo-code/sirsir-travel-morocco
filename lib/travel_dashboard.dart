@@ -967,10 +967,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
           child: Stack(children: [
-            Positioned.fill(child: Row(children: [
-              Expanded(child: Image.asset('assets/images/destinations/kaaba.jpg', fit: BoxFit.cover, height: double.infinity)),
-              Expanded(child: Image.asset('assets/images/destinations/kaaba_2.jpg', fit: BoxFit.cover, height: double.infinity)),
-            ])),
+            Positioned.fill(child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: Image.asset('assets/images/destinations/kaaba.jpg', fit: BoxFit.cover)),
+                Expanded(child: Image.asset('assets/images/destinations/kaaba_2.jpg', fit: BoxFit.cover)),
+              ],
+            )),
             const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                 colors: [Color(0xB8000000), Color(0xD9000000)]),
