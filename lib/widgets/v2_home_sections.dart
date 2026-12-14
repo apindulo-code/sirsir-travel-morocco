@@ -26,7 +26,7 @@ class V2BrandHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            title ?? _v2Label(language, 'سير سير تراب المغرب', 'SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'),
+            title ?? _v2Label(language, 'سير سير للسياحة في المغرب', 'SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, height: 1.2, color: Color(0xFF123B35)),
           ),
@@ -216,41 +216,31 @@ class _PulseBookingsButton extends StatefulWidget {
 
 class _PulseBookingsButtonState extends State<_PulseBookingsButton>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  )..repeat(reverse: true);
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
+  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 1.05).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
 
   @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
+  void dispose() { _pulse.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _pulse,
       builder: (context, child) {
-        final glow = .12 + (_pulse.value * .22);
-        return Transform.scale(
-          scale: 1 + (_pulse.value * .018),
+        final phase = _pulse.value;
+        return ScaleTransition(
+          scale: _scale,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF087E78).withValues(alpha: glow),
-                  blurRadius: 7 + (_pulse.value * 9),
-                  spreadRadius: 1 + (_pulse.value * 2),
-                ),
-              ],
-            ),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: [
+              BoxShadow(color: const Color(0xFF00C987).withValues(alpha: .42 + phase * .38), blurRadius: 18 + phase * 16, spreadRadius: 3 + phase * 4),
+              BoxShadow(color: const Color(0xFFFFD45E).withValues(alpha: .30 + phase * .34), blurRadius: 13 + phase * 13, spreadRadius: 1 + phase * 3),
+            ]),
             child: child,
           ),
         );
       },
       child: FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF087E78), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12)),
         onPressed: widget.onPressed,
         icon: const Icon(Icons.confirmation_number_outlined),
         label: Text(_v2Label(widget.language, 'حجوزاتي', 'My bookings', 'Mes réservations', 'Mis reservas')),
