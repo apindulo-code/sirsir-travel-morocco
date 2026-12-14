@@ -91,16 +91,22 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      // Use bounded pumps because the dashboard owns a repeating news ticker.
+      for (var attempt = 0; attempt < 10; attempt++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(requestedCities, contains('الدار البيضاء'));
       expect(find.text('23°'), findsOneWidget);
       expect(find.text('0.4 m'), findsOneWidget);
 
       await tester.tap(find.byType(DropdownButton<String>));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('آسفي').last);
-      await tester.pumpAndSettle();
+      for (var attempt = 0; attempt < 10; attempt++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(requestedCities, contains('آسفي'));
             expect(find.text('18°'), findsOneWidget);
