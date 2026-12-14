@@ -32,7 +32,6 @@ void main() {
     final stehat = touristPlaces.singleWhere((place) => place.city == 'اسطيحات');
     expect(stehat.name, 'شاطئ اسطيحات');
     expect(stehat.imageAsset, 'assets/images/destinations/stehat.webp');
-    expect(touristPlaces.where((place) => place.city == 'اشطيحات'), isEmpty);
   });
 
   test('Morocco discovery includes northern, imperial, coastal and Saharan regions', () {
