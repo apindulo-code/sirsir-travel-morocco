@@ -18,7 +18,7 @@ Future<void> main() async {
   final screen = Uri.base.queryParameters['screen'] ?? 'discover';
   final Widget home = switch (screen) {
     'home' => app.HomeScreen(useMockData: true),
-    'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true)))),
+    'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true, animateTickerInMock: true)))),
     'transport' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: V2TransportPanorama(onBookings: () {}, onRoute: () {})))),
     'booking' => app.BookingScreen(
         trip: app.sampleTrips.first,
