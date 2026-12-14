@@ -82,23 +82,36 @@ try {
   await homeMobile.waitForTimeout(2200);
   await homeMobile.screenshot({ path: `${output}/news-ticker-arabic-frame-2.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-arabic-frame-2', language: 'ar', screenshot: `${output}/news-ticker-arabic-frame-2.png` });
-  await homeMobile.mouse.wheel(0, 420);
-  await homeMobile.waitForTimeout(700);
-  await homeMobile.screenshot({ path: `${output}/home-weather-five-day-forecast.png`, fullPage: false });
-  report.screens.push({ name: 'home-weather-five-day-forecast', screenshot: `${output}/home-weather-five-day-forecast.png` });
-  await homeMobile.mouse.wheel(0, 520);
-  await homeMobile.waitForTimeout(700);
-  await homeMobile.screenshot({ path: `${output}/home-marine-fish-activity-tides.png`, fullPage: false });
-  report.screens.push({ name: 'home-marine-fish-activity-tides', screenshot: `${output}/home-marine-fish-activity-tides.png` });
   await homeMobile.mouse.wheel(0, 1000);
-  await homeMobile.waitForTimeout(700);
-  await homeMobile.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
-  report.screens.push({ name: 'home-bookings-glow', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-bookings-glow.png` });
-  await homeMobile.mouse.wheel(0, 560);
-  await homeMobile.waitForTimeout(700);
-  await homeMobile.screenshot({ path: `${output}/home-discover-photo-card.png`, fullPage: false });
-  report.screens.push({ name: 'home-discover-photo-card', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-discover-photo-card.png` });
+  await homeMobile.waitForTimeout(500);
   await homeMobile.close();
+
+  const weather = await openScreen('weather-dashboard', 390, 844, 'ar', 'weather');
+  await weather.screenshot({ path: `${output}/weather-dashboard-loaded.png`, fullPage: false });
+  report.screens.push({ name: 'weather-dashboard-loaded', screenshot: `${output}/weather-dashboard-loaded.png` });
+  await weather.mouse.move(190, 720);
+  await weather.mouse.wheel(0, 520);
+  await weather.waitForTimeout(500);
+  await weather.screenshot({ path: `${output}/weather-five-day-forecast.png`, fullPage: false });
+  report.screens.push({ name: 'weather-five-day-forecast', screenshot: `${output}/weather-five-day-forecast.png` });
+  await weather.mouse.wheel(0, 520);
+  await weather.waitForTimeout(500);
+  await weather.screenshot({ path: `${output}/weather-marine-fish-activity-tides.png`, fullPage: false });
+  report.screens.push({ name: 'weather-marine-fish-activity-tides', screenshot: `${output}/weather-marine-fish-activity-tides.png` });
+  await weather.close();
+
+  const transport = await openScreen('transport', 390, 844, 'ar', 'transport');
+  await transport.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
+  report.screens.push({ name: 'home-bookings-glow', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-bookings-glow.png` });
+  await transport.close();
+
+  const homeDiscover = await openScreen('home-discover', 390, 844, 'ar', 'home');
+  await homeDiscover.mouse.move(190, 720);
+  await homeDiscover.mouse.wheel(0, 2300);
+  await homeDiscover.waitForTimeout(500);
+  await homeDiscover.screenshot({ path: `${output}/home-discover-photo-card.png`, viewport: { width: 390, height: 844 }, fullPage: false });
+  report.screens.push({ name: 'home-discover-photo-card', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-discover-photo-card.png` });
+  await homeDiscover.close();
 
   const discover = await openScreen('discover', 1440, 1000);
 
