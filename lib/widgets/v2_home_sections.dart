@@ -15,7 +15,8 @@ String _v2Label(String language, String ar, String en, String fr, String es) {
 }
 
 class V2BrandHeader extends StatelessWidget {
-  const V2BrandHeader({super.key});
+  const V2BrandHeader({super.key, this.title});
+  final String? title;
   @override
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
@@ -25,7 +26,7 @@ class V2BrandHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _v2Label(language, 'سير سير تراب المغرب', 'SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'),
+            title ?? _v2Label(language, 'سير سير تراب المغرب', 'SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, height: 1.2, color: Color(0xFF123B35)),
           ),
