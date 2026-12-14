@@ -822,14 +822,27 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               ? _tr('تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية')
               : headlines.map((item) => '${item.title} • ${item.source}').join('     |     ');
           return LayoutBuilder(builder:(context,b){
-            return Stack(children:[
+            final textDirection = widget.language == 'ar'
+                ? TextDirection.rtl
+                : TextDirection.ltr;
+            final tickerStyle = const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            );
+            final measuredText = TextPainter(
+              text: TextSpan(text: tickerText, style: tickerStyle),
+              textDirection: textDirection,
+              maxLines: 1,
+            )..layout();
+            final textWidth = measuredText.width;
+            final travelDistance = b.maxWidth + textWidth;
+            final horizontalOffset = widget.language == 'ar'
+                ? b.maxWidth - ticker.value * travelDistance
+                : -textWidth + ticker.value * travelDistance;
+            return Stack(clipBehavior: Clip.hardEdge, children:[
               Positioned(
-                left: widget.language == 'ar'
-                    ? b.maxWidth-ticker.value*(b.maxWidth+1800)
-                    : null,
-                right: widget.language == 'ar'
-                    ? null
-                    : b.maxWidth-ticker.value*(b.maxWidth+1800),
+                left: horizontalOffset,
                 top:5,
                 child: GestureDetector(
                   onTap: headlines.isEmpty ? null : () async {
@@ -837,10 +850,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                     await launchUrl(Uri.parse(first.url), mode: LaunchMode.externalApplication);
                   },
                   child: Directionality(
-                    textDirection: widget.language == 'ar'
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                    child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w800)),
+                    textDirection: textDirection,
+                    child: Text(
+                      tickerText,
+                      maxLines: 1,
+                      softWrap: false,
+                      textDirection: textDirection,
+                      style: tickerStyle,
+                    ),
                   ),
                 ),
               ),
@@ -996,12 +1013,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 _tr('الجزر المنخفض'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['low']))),
             ]),
             const SizedBox(height: 8),
-            _seaGlassMetric(_tr('نشاط الأسماك'),
-              _fishActivity((sea?['tide_extremes'] as Map<String, dynamic>?)?['fish_activity_estimate'])),
-            const SizedBox(height: 8),
-            Text(_tr('أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text(
+              _tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),
+              style: const TextStyle(color: Colors.white70, fontSize: 10),
+            ),
           ]),
         ),
         Container(
