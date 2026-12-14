@@ -1038,7 +1038,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               decoration: BoxDecoration(color: const Color(0xFFFFD45E).withValues(alpha: .17), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFFD45E).withValues(alpha: .52))),
               child: Row(children: [const Icon(Icons.set_meal_rounded, color: Color(0xFFFFD45E), size: 20), const SizedBox(width: 9),
-                Expanded(child: Text('${_tr('نشاط الأسماك')}: ' + fishActivityLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
+                Expanded(child: Text('${_tr('نشاط الأسماك')}: $fishActivityLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
               ]),
             ),
             const SizedBox(height: 6),
