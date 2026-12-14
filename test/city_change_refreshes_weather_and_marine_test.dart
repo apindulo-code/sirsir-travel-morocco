@@ -95,6 +95,7 @@ void main() {
 
       expect(requestedCities, contains('الدار البيضاء'));
       expect(find.text('23°'), findsOneWidget);
+      expect(find.text('0.4 m'), findsOneWidget);
 
       await tester.tap(find.byType(DropdownButton<String>));
       await tester.pumpAndSettle();
@@ -104,7 +105,9 @@ void main() {
       expect(requestedCities, contains('آسفي'));
       expect(find.text('آسفي'), findsOneWidget);
       expect(find.text('18°'), findsOneWidget);
+      expect(find.text('0.9 m'), findsOneWidget);
       expect(find.text('23°'), findsNothing);
+      expect(find.text('0.4 m'), findsNothing);
       expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
       expect(find.textContaining('لا يوجد اتصال حالياً'), findsNothing);
       expect(tester.takeException(), isNull);
