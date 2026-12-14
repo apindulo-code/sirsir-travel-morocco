@@ -10,6 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Weather and prayer data are travel-sensitive: never show an old cache as current.
 /// Prayer times also expire at the device's local date boundary.
+const Duration travelNewsTickerDuration = Duration(seconds: 50);
+
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
   final age = now.difference(savedAt);
   return !age.isNegative &&
@@ -187,7 +189,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     super.initState();
     ticker = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 22),
+      duration: travelNewsTickerDuration,
     );
     if (!widget.useMockData) ticker.repeat();
     if (widget.useMockData) {
@@ -747,6 +749,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final t=prayer?['timings'] as Map<String,dynamic>?;
     final mc=sea?['current'] as Map<String,dynamic>?;
     final md=sea?['daily'] as Map<String,dynamic>?;
+    final tideExtremes = sea?['tide_extremes'] as Map<String, dynamic>?;
+    final fishEstimate = tideExtremes?['fish_activity_estimate']?.toString();
+    final fishActivityLabel = switch (fishEstimate) {
+      'high' => _tr('مؤشر نشاط مرتفع (تقديري)'),
+      'moderate' => _tr('مؤشر نشاط متوسط (تقديري)'),
+      'low' => _tr('مؤشر نشاط منخفض (تقديري)'),
+      _ => _tr('لا توجد بيانات موثوقة متاحة'),
+    };
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -893,7 +903,17 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       ]),
       ),
       if(loading)const Padding(padding:EdgeInsets.all(20),child:Center(child:CircularProgressIndicator())),
-      if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!))),
+      if (error != null)
+        Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsetsDirectional.fromSTEB(10, 7, 6, 7),
+          decoration: BoxDecoration(color: const Color(0xFFFFF4DF), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE7C77E))),
+          child: Row(children: [
+            const Icon(Icons.cloud_off_outlined, color: Color(0xFF8A5A12), size: 19), const SizedBox(width: 8),
+            Expanded(child: Text(error!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF68450E), fontSize: 11, height: 1.25))),
+            IconButton(tooltip: _tr('تحديث البيانات'), visualDensity: VisualDensity.compact, constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              onPressed: loading || widget.useMockData ? null : () { final coordinates = cities[city]; if (coordinates != null) { _load(coordinates[0], coordinates[1], city); _loadNews(); } },
+              icon: const Icon(Icons.refresh_rounded, color: Color(0xFF087E78), size: 20)),
+          ]),
+        ),
       if(c!=null&&!loading)...[
         if(d!=null) ...[
           Padding(
@@ -936,9 +956,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                   width: 126,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: const Color(0xFFE5F2F0).withValues(alpha: .96),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFF087E78).withValues(alpha: .16)),
+                    border: Border.all(color: const Color(0xFF087E78).withValues(alpha: .30)),
                   ),
                   child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(day, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
@@ -1008,13 +1028,20 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ],
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: _seaGlassMetric(
-                _tr('المدّ العالي'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['high']))),
+              Expanded(child: _seaGlassMetric(_tr('المدّ العالي'), _formatTide(tideExtremes?['high']))),
               const SizedBox(width: 8),
-              Expanded(child: _seaGlassMetric(
-                _tr('الجزر المنخفض'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['low']))),
+              Expanded(child: _seaGlassMetric(_tr('الجزر المنخفض'), _formatTide(tideExtremes?['low']))),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              decoration: BoxDecoration(color: const Color(0xFFFFD45E).withValues(alpha: .17), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFFD45E).withValues(alpha: .52))),
+              child: Row(children: [const Icon(Icons.set_meal_rounded, color: Color(0xFFFFD45E), size: 20), const SizedBox(width: 9),
+                Expanded(child: Text('${_tr('نشاط الأسماك')}: ' + fishActivityLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
+              ]),
+            ),
+            const SizedBox(height: 6),
+            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            const SizedBox(height: 6),
             Text(
               _tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),
               style: const TextStyle(color: Colors.white70, fontSize: 10),
