@@ -40,8 +40,8 @@ const List<TouristPlace> touristPlaces = [
     sourceUrl: 'https://mapcarta.com/Oued_Laou',
   ),
   TouristPlace(
-    name: 'شاطئ اشطيحات',
-    city: 'اشطيحات',
+    name: 'شاطئ اسطيحات',
+    city: 'اسطيحات',
     imageAsset: 'assets/images/destinations/stehat.webp',
     description: 'منطقة ساحلية هادئة على الساحل المتوسطي بإقليم شفشاون.',
     latitude: 35.34068, longitude: -4.95904,
