@@ -9,7 +9,8 @@ import 'theme/sirsir_theme.dart';
 /// It opens the real production widgets with network-backed services disabled.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  app.appLanguage.value = 'ar';
+  final language = Uri.base.queryParameters['lang'] ?? 'ar';
+  app.appLanguage.value = language;
   app.firebaseReady = false;
 
   final screen = Uri.base.queryParameters['screen'] ?? 'discover';
@@ -20,7 +21,7 @@ Future<void> main() async {
         travelDate: DateTime(2026, 12, 15),
       ),
     'discover' => const app.DiscoverScreen(),
-    'fan2030' => const Fan2030HubScreen(language: 'ar'),
+    'fan2030' => Fan2030HubScreen(language: language),
     _ => const app.DiscoverScreen(),
   };
 
@@ -29,7 +30,7 @@ Future<void> main() async {
       title: 'SirSir Travel Morocco — Visual QA',
       debugShowCheckedModeBanner: false,
       theme: SirSirTheme.light,
-      locale: const Locale('ar'),
+      locale: Locale(language),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
