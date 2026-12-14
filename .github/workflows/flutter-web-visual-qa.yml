@@ -43,6 +43,12 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Analyze Flutter sources
+        run: flutter analyze
+
+      - name: Run Flutter unit and widget tests
+        run: flutter test
+
       - name: Build deterministic Flutter Web QA app
         run: flutter build web --debug --target lib/main_visual_qa.dart
 
@@ -67,7 +73,7 @@ jobs:
           cat /tmp/sirsir-web.log
           exit 1
 
-      - name: Capture Discover and Booking screens with Playwright
+      - name: Capture home, Discover, Booking and stadium screens with Playwright
         run: node .github/scripts/visual_qa.mjs
         env:
           VISUAL_QA_BASE_URL: http://127.0.0.1:4173

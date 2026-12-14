@@ -148,10 +148,10 @@ class V2TransportPanorama extends StatelessWidget {
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
     final entries = [
-      (Icons.train_rounded, 'ONCF / TGV', 'القطار والقطار فائق السرعة', 'Train & high-speed rail', 'Train et grande vitesse', 'Tren y alta velocidad', 'https://www.oncf-voyages.ma/'),
-      (Icons.tram_rounded, 'TRAMWAY', 'الترامواي', 'Tramway', 'Tramway', 'Tranvía', 'https://www.casatramway.ma/'),
-      (Icons.flight_rounded, 'AIR', 'الرحلات الجوية', 'Flights', 'Vols', 'Vuelos', 'https://www.royalairmaroc.com/'),
-      (Icons.directions_bus_rounded, 'CTM', 'الحافلات بين المدن', 'Intercity buses', 'Cars interurbains', 'Autobuses interurbanos', 'https://booking.ctm.ma/'),
+      (Icons.train_rounded, 'ONCF / TGV', 'القطار والقطار فائق السرعة', 'Train & high-speed rail', 'Train et grande vitesse', 'Tren y alta velocidad', 'https://www.oncf-voyages.ma/', 'assets/images/destinations/tgv.jpg'),
+      (Icons.tram_rounded, 'TRAMWAY', 'الترامواي', 'Tramway', 'Tramway', 'Tranvía', 'https://www.casatramway.ma/', 'assets/images/destinations/tramway.jpg'),
+      (Icons.flight_rounded, 'AIR', 'الرحلات الجوية', 'Flights', 'Vols', 'Vuelos', 'https://www.royalairmaroc.com/', 'assets/images/destinations/airplane.jpg'),
+      (Icons.directions_bus_rounded, 'CTM', 'الحافلات بين المدن', 'Intercity buses', 'Cars interurbains', 'Autobuses interurbanos', 'https://booking.ctm.ma/', null),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(_v2Label(language, 'بانوراما النقل', 'Transport panorama', 'Panorama des transports', 'Panorama de transporte'),
@@ -166,9 +166,16 @@ class V2TransportPanorama extends StatelessWidget {
           return SizedBox(width: 148, child: Material(
             color: const Color(0xFF123B55), borderRadius: BorderRadius.circular(18), clipBehavior: Clip.antiAlias,
             child: InkWell(onTap: () => _open(item.$7), child: Stack(children: [
+              if (item.$8 != null)
+                Positioned.fill(child: Image.asset(item.$8!, fit: BoxFit.cover)),
+              if (item.$8 == null)
+                const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: [Color(0xFF153C56), Color(0xFF087E78), Color(0xFF17243A)]),
+                ))),
               const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                  colors: [Color(0xFF153C56), Color(0xFF087E78), Color(0xFF17243A)]),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Color(0x33000000), Color(0xD9001424)]),
               ))),
               Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -208,7 +215,21 @@ class V2WorldCupCard extends StatelessWidget {
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
             colors: [Color(0xFF102B50), Color(0xFF174E60), Color(0xFF7B263A)])))),
         Padding(padding: const EdgeInsets.all(18), child: Row(children: [
-          const Icon(Icons.stadium_rounded, color: Color(0xFFFFD36A), size: 48),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 108, height: 112,
+              child: Row(children: [
+                Expanded(child: Image.asset('assets/images/destinations/stadium_tanger.jpg', fit: BoxFit.cover, height: 112)),
+                const SizedBox(width: 2),
+                Expanded(child: Column(children: [
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_tanger_outside.jpg', fit: BoxFit.cover, width: double.infinity)),
+                  const SizedBox(height: 2),
+                  Expanded(child: Image.asset('assets/images/destinations/stadium_marrakech.jpg', fit: BoxFit.cover, width: double.infinity)),
+                ])),
+              ]),
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_v2Label(language, 'المغرب 2030 — عين الملاعب وتجربة مشجع', 'Morocco 2030 — Stadiums & Fan Experience', 'Maroc 2030 — Stades et expérience supporters', 'Marruecos 2030 — Estadios y experiencia aficionada'),

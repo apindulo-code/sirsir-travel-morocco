@@ -57,6 +57,17 @@ try {
   const homeMobile = await openScreen('home', 390, 844);
   await homeMobile.screenshot({ path: `${output}/home-mobile.png`, fullPage: false });
   report.screens.push({ name: 'home-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-mobile.png` });
+  await homeMobile.screenshot({ path: `${output}/home-mobile-full.png`, fullPage: true });
+  report.screens.push({ name: 'home-mobile-full', viewport: { width: 390, height: 844 }, fullPage: true, screenshot: `${output}/home-mobile-full.png` });
+  await homeMobile.mouse.move(190, 720);
+  await homeMobile.mouse.wheel(0, 720);
+  await homeMobile.waitForTimeout(700);
+  await homeMobile.screenshot({ path: `${output}/home-dashboard-mobile.png`, fullPage: false });
+  report.screens.push({ name: 'home-dashboard-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-dashboard-mobile.png` });
+  await homeMobile.mouse.wheel(0, 1000);
+  await homeMobile.waitForTimeout(700);
+  await homeMobile.screenshot({ path: `${output}/home-transport-2030-mobile.png`, fullPage: false });
+  report.screens.push({ name: 'home-transport-2030-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-transport-2030-mobile.png` });
   await homeMobile.close();
 
   const discover = await openScreen('discover', 1440, 1000);
@@ -74,6 +85,14 @@ try {
     'cap_spartel.jpg',
     'kasbah_agadir.jpg',
     'merzouga.jpg',
+    'tgv.jpg',
+    'tramway.jpg',
+    'airplane.jpg',
+    'kaaba.jpg',
+    'kaaba_2.jpg',
+    'stadium_tanger.jpg',
+    'stadium_tanger_outside.jpg',
+    'stadium_marrakech.jpg',
   ]) {
     const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
     const response = await discover.request.get(url);
@@ -132,6 +151,22 @@ try {
     screenshot: `${output}/booking-desktop.png`,
   });
   await bookingDesktop.close();
+
+  const fanHub = await openScreen('fan2030', 390, 844);
+  await fanHub.mouse.move(190, 720);
+  await fanHub.mouse.wheel(0, 620);
+  await fanHub.waitForTimeout(700);
+  await fanHub.screenshot({ path: `${output}/fan2030-stadiums-mobile.png`, fullPage: false });
+  report.screens.push({ name: 'fan2030-stadiums-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/fan2030-stadiums-mobile.png` });
+  await fanHub.close();
+
+  const fanHubDesktop = await openScreen('fan2030', 1440, 1000);
+  await fanHubDesktop.mouse.move(700, 850);
+  await fanHubDesktop.mouse.wheel(0, 620);
+  await fanHubDesktop.waitForTimeout(700);
+  await fanHubDesktop.screenshot({ path: `${output}/fan2030-stadiums-desktop.png`, fullPage: false });
+  report.screens.push({ name: 'fan2030-stadiums-desktop', viewport: { width: 1440, height: 1000 }, screenshot: `${output}/fan2030-stadiums-desktop.png` });
+  await fanHubDesktop.close();
 
   if (report.overflowWarnings.length) {
     throw new Error(`Flutter reported layout or asset warnings: ${JSON.stringify(report.overflowWarnings)}`);

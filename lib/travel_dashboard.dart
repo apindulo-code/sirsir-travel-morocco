@@ -76,6 +76,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "مؤشر نشاط مرتفع (تقديري)": ["Elevated activity (estimate)", "Activité élevée (estimation)", "Actividad elevada (estimación)"],
       "مؤشر نشاط متوسط (تقديري)": ["Moderate activity (estimate)", "Activité modérée (estimation)", "Actividad moderada (estimación)"],
       "مؤشر نشاط منخفض (تقديري)": ["Low activity (estimate)", "Faible activité (estimation)", "Actividad baja (estimación)"],
+      "أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.": ["The displayed high and low are forecast extremes over three days, not exact astronomical tide times.", "Les niveaux haut et bas affichés sont les extrêmes prévus sur trois jours, et non des horaires astronomiques exacts des marées.", "Los niveles alto y bajo mostrados son extremos previstos durante tres días, no horarios astronómicos exactos de las mareas."],
       "المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.": ["This indicator is based only on forecast sea level; it is not a fish measurement or a guarantee of fishing conditions.", "Cet indicateur repose uniquement sur le niveau marin prévu ; il ne mesure pas les poissons et ne garantit pas les conditions de pêche.", "Este indicador se basa únicamente en el nivel del mar previsto; no mide peces ni garantiza condiciones de pesca."],
       "مركز معلومات السفر": ["Travel information centre", "Centre d’information voyage", "Centro de información de viaje"],
       "موقعي": ["My location", "Ma position", "Mi ubicación"],
@@ -220,6 +221,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       sea = {
         'current': {'wave_height': 0.6, 'wave_period': 8},
         'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
+        'tide_extremes': {
+          'high': {'value': 0.34, 'time': today.add(const Duration(hours: 8)).toIso8601String()},
+          'low': {'value': -0.12, 'time': today.add(const Duration(hours: 17)).toIso8601String()},
+          'fish_activity_estimate': 'moderate',
+        },
       };
       dataUpdatedAt = today;
       loading = false;
@@ -473,8 +479,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
         'forecast_days':'5','timezone':'auto'});
       final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
+      // The marine panel is the Oued Laou coast card, so keep its forecast
+      // anchored to the requested coastal point rather than an inland city.
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
-        'latitude':'$lat','longitude':'$lon',
+        'latitude':'35.57','longitude':'-5.37',
         'current':'wave_height,wave_period',
         'hourly':'sea_level_height_msl',
         'daily':'wave_height_max','forecast_days':'3',
@@ -941,6 +949,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             _seaGlassMetric(_tr('نشاط الأسماك'),
               _fishActivity((sea?['tide_extremes'] as Map<String, dynamic>?)?['fish_activity_estimate'])),
             const SizedBox(height: 8),
+            Text(_tr('أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
             Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
             Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
           ]),
@@ -958,9 +967,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
           child: Stack(children: [
+            Positioned.fill(child: Row(children: [
+              Expanded(child: Image.asset('assets/images/destinations/kaaba.jpg', fit: BoxFit.cover, height: double.infinity)),
+              Expanded(child: Image.asset('assets/images/destinations/kaaba_2.jpg', fit: BoxFit.cover, height: double.infinity)),
+            ])),
             const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [Color(0x66000000), Color(0xAA000000)]),
+                colors: [Color(0xB8000000), Color(0xD9000000)]),
             ))),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [

@@ -31,6 +31,14 @@ void main() {
     'assets/images/destinations/bab_boujloud.jpg',
     'assets/images/destinations/cap_spartel.jpg',
     'assets/images/destinations/kasbah_agadir.jpg',
+    'assets/images/destinations/tgv.jpg',
+    'assets/images/destinations/tramway.jpg',
+    'assets/images/destinations/airplane.jpg',
+    'assets/images/destinations/kaaba.jpg',
+    'assets/images/destinations/kaaba_2.jpg',
+    'assets/images/destinations/stadium_tanger.jpg',
+    'assets/images/destinations/stadium_tanger_outside.jpg',
+    'assets/images/destinations/stadium_marrakech.jpg',
   ];
 
   test('all destination image assets are bundled and decodable', () async {
