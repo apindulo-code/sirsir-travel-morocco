@@ -1,4 +1,4 @@
-name: Flutter Web Visual QA
+name: Flutter Web Visual QA # V2.2 localized screenshots
 
 on:
   pull_request:
