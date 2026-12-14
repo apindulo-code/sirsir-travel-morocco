@@ -21,7 +21,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const SirSirApp(useMockData: true));
     await tester.pumpAndSettle();
-    expect(find.text('سير سير تراب المغرب'), findsOneWidget);
+    expect(find.text('سير سير للسياحة في المغرب'), findsOneWidget);
     expect(find.text('SIIR SIIR TRAVEL MOROCCO'), findsOneWidget);
     expect(find.byKey(const ValueKey('home_list')), findsOneWidget);
   });
