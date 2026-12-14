@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'main.dart' as app;
+import 'travel_dashboard.dart' as dashboard;
+import 'widgets/v2_home_sections.dart';
 import 'screens/fan_2030_hub_screen.dart';
 import 'theme/sirsir_theme.dart';
 
@@ -16,6 +18,8 @@ Future<void> main() async {
   final screen = Uri.base.queryParameters['screen'] ?? 'discover';
   final Widget home = switch (screen) {
     'home' => app.HomeScreen(useMockData: true),
+    'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true)))),
+    'transport' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: V2TransportPanorama(onBookings: () {}, onRoute: () {})))),
     'booking' => app.BookingScreen(
         trip: app.sampleTrips.first,
         travelDate: DateTime(2026, 12, 15),
