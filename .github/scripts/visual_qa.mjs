@@ -16,12 +16,12 @@ const report = {
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
-async function openScreen(name, width, height) {
+async function openScreen(name, width, height, language = 'ar', screen = name) {
   const page = await browser.newPage({
     viewport: { width, height },
     deviceScaleFactor: 1,
     isMobile: width < 600,
-    locale: 'ar-MA',
+    locale: language === 'ar' ? 'ar-MA' : language,
   });
 
   page.on('pageerror', error => report.browserErrors.push({ screen: name, message: error.message }));
@@ -33,7 +33,7 @@ async function openScreen(name, width, height) {
     }
   });
 
-  const response = await page.goto(`${baseURL}/?screen=${name}`, { waitUntil: 'networkidle', timeout: 45000 });
+  const response = await page.goto(`${baseURL}/?screen=${screen}&lang=${language}`, { waitUntil: 'networkidle', timeout: 45000 });
   if (!response?.ok()) throw new Error(`${name}: web app returned HTTP ${response?.status()}`);
   await page.locator('flt-glass-pane').waitFor({ state: 'attached', timeout: 30000 });
   await page.waitForTimeout(2500);
@@ -53,6 +53,11 @@ try {
   await homeDesktop.screenshot({ path: `${output}/home-desktop.png`, fullPage: false });
   report.screens.push({ name: 'home-desktop', viewport: { width: 1440, height: 1000 }, screenshot: `${output}/home-desktop.png` });
   await homeDesktop.close();
+
+  const homeEnglish = await openScreen('home-english', 390, 844, 'en', 'home');
+  await homeEnglish.screenshot({ path: `${output}/home-english-title.png`, fullPage: false });
+  report.screens.push({ name: 'home-english-title', viewport: { width: 390, height: 844 }, language: 'en', screenshot: `${output}/home-english-title.png` });
+  await homeEnglish.close();
 
   const homeMobile = await openScreen('home', 390, 844);
   await homeMobile.screenshot({ path: `${output}/home-mobile.png`, fullPage: false });
