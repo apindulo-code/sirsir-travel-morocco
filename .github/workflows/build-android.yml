@@ -258,7 +258,7 @@ jobs:
           test -f android/app/src/main/res/xml/widget_travel_info.xml
 
       - name: Configure Android upload signing (only for protected release builds)
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -449,12 +449,12 @@ jobs:
           retention-days: 7
 
       - name: Build release APK for manual feature-branch validation
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         timeout-minutes: 20
         run: flutter build apk --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Record validation release APK checksum and size
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -465,7 +465,7 @@ jobs:
           echo "Validation APK is release-mode and uses the generated debug signing configuration; it is not a production-signed distribution build."
 
       - name: Verify validation release APK signature
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -475,7 +475,7 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk | tee build/release-apk-signature.txt
 
       - name: Upload validation release APK
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-release-validation-apk
@@ -488,12 +488,12 @@ jobs:
           retention-days: 7
 
       - name: Build ABI-split validation APKs
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         timeout-minutes: 25
         run: flutter build apk --release --split-per-abi --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Record ABI-split APK sizes and checksums
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -508,7 +508,7 @@ jobs:
           test "$(grep -c '^FILE=' "$output")" -ge 3
 
       - name: Upload ABI-split validation APKs
-        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && github.head_ref == 'feature/sirsir-final-validation') }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-abi-split-apks
@@ -519,12 +519,12 @@ jobs:
           retention-days: 7
 
       - name: Build release APK
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         timeout-minutes: 20
         run: flutter build apk --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Verify APK Android v2 signature with apksigner
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -552,7 +552,7 @@ jobs:
           echo "APK v2 signature and expected release-certificate fingerprints verified."
 
       - name: Upload APK
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         uses: actions/upload-artifact@v7
         with:
           compression-level: 0
@@ -701,7 +701,7 @@ jobs:
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
