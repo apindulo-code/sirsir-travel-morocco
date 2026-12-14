@@ -19,6 +19,22 @@ void main() {
     expect(travelNewsTickerDuration, const Duration(seconds: 50));
   });
 
+  testWidgets('news ticker keeps its complete headline without ellipsis', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      child: TravelDashboard(language: 'ar', useMockData: true, animateTickerInMock: true),
+    ))));
+    await tester.pump(const Duration(milliseconds: 100));
+    final tickerFinder = find.textContaining('تنبيهات السفر');
+    expect(tickerFinder, findsOneWidget);
+    final ticker = tester.widget<Text>(tickerFinder);
+    expect(ticker.data, contains('تابع تحذيرات البحر المحلية'));
+    expect(ticker.maxLines, 1);
+    expect(ticker.softWrap, isFalse);
+    expect(ticker.overflow, TextOverflow.visible);
+    expect(find.textContaining('لا يوجد اتصال حالياً'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('marine card restores estimated fish activity and tide times', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 900);
