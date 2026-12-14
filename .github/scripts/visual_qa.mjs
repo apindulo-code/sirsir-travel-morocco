@@ -94,6 +94,10 @@ try {
   await homeMobile.waitForTimeout(700);
   await homeMobile.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
   report.screens.push({ name: 'home-bookings-glow', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-bookings-glow.png` });
+  await homeMobile.mouse.wheel(0, 560);
+  await homeMobile.waitForTimeout(700);
+  await homeMobile.screenshot({ path: `${output}/home-discover-photo-card.png`, fullPage: false });
+  report.screens.push({ name: 'home-discover-photo-card', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-discover-photo-card.png` });
   await homeMobile.close();
 
   const discover = await openScreen('discover', 1440, 1000);
