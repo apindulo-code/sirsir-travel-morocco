@@ -25,7 +25,7 @@ class V2BrandHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _v2Label(language, '🇲🇦 سير سير تراب المغرب', '🇲🇦 SirSir Travel Morocco', '🇲🇦 SirSir Travel Maroc', '🇲🇦 SirSir Viajes Marruecos'),
+            _v2Label(language, 'سير سير تراب المغرب', 'SirSir Travel Morocco', 'SirSir Voyage Maroc', 'SirSir Viajes Marruecos'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, height: 1.2, color: Color(0xFF123B35)),
           ),
@@ -163,9 +163,9 @@ class V2TransportPanorama extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final item = entries[index];
-          return SizedBox(width: 148, child: Material(
-            color: const Color(0xFF123B55), borderRadius: BorderRadius.circular(18), clipBehavior: Clip.antiAlias,
-            child: InkWell(onTap: () => _open(item.$7), child: Stack(children: [
+          return _TransportPanoramaCard(
+            onTap: () => _open(item.$7),
+            child: Stack(children: [
               if (item.$8 != null)
                 Positioned.fill(child: Image.asset(item.$8!, fit: BoxFit.cover)),
               if (item.$8 == null)
@@ -186,19 +186,143 @@ class V2TransportPanorama extends StatelessWidget {
                     maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white70, fontSize: 10)),
                 ])),
-            ])),
-          ));
+            ]),
+          );
         },
       )),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: FilledButton.icon(onPressed: onBookings, icon: const Icon(Icons.confirmation_number_outlined),
-          label: Text(_v2Label(language, 'حجوزاتي', 'My bookings', 'Mes réservations', 'Mis reservas')))),
+        Expanded(child: _PulseBookingsButton(
+          language: language,
+          onPressed: onBookings,
+        )),
         const SizedBox(width: 10),
         Expanded(child: OutlinedButton.icon(onPressed: onRoute, icon: const Icon(Icons.route_outlined),
           label: Text(_v2Label(language, 'خطط لمسارك', 'Plan a route', 'Planifier un trajet', 'Planificar ruta')))),
       ]),
     ]);
+  }
+}
+
+class _PulseBookingsButton extends StatefulWidget {
+  const _PulseBookingsButton({required this.language, required this.onPressed});
+  final String language;
+  final VoidCallback onPressed;
+
+  @override
+  State<_PulseBookingsButton> createState() => _PulseBookingsButtonState();
+}
+
+class _PulseBookingsButtonState extends State<_PulseBookingsButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) {
+        final glow = .12 + (_pulse.value * .22);
+        return Transform.scale(
+          scale: 1 + (_pulse.value * .018),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF087E78).withValues(alpha: glow),
+                  blurRadius: 7 + (_pulse.value * 9),
+                  spreadRadius: 1 + (_pulse.value * 2),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: FilledButton.icon(
+        onPressed: widget.onPressed,
+        icon: const Icon(Icons.confirmation_number_outlined),
+        label: Text(_v2Label(widget.language, 'حجوزاتي', 'My bookings', 'Mes réservations', 'Mis reservas')),
+      ),
+    );
+  }
+}
+
+class _TransportPanoramaCard extends StatefulWidget {
+  const _TransportPanoramaCard({required this.onTap, required this.child});
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_TransportPanoramaCard> createState() => _TransportPanoramaCardState();
+}
+
+class _TransportPanoramaCardState extends State<_TransportPanoramaCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _shimmer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 148,
+      child: Material(
+        color: const Color(0xFF123B55),
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          child: Stack(children: [
+            Positioned.fill(child: widget.child),
+            AnimatedBuilder(
+              animation: _shimmer,
+              builder: (context, _) => Positioned.fill(
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment(-1.5 + (_shimmer.value * 3), 0),
+                    child: FractionallySizedBox(
+                      widthFactor: .38,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.white.withValues(alpha: 0),
+                              Colors.white.withValues(alpha: .16),
+                              Colors.white.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
 
