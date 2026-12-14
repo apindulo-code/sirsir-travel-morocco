@@ -691,15 +691,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     return '$hh:$mm • $dd/$mo';
   }
 
-  String _fishActivity(dynamic value) {
-    switch (value) {
-      case 'high': return _tr('مؤشر نشاط مرتفع (تقديري)');
-      case 'moderate': return _tr('مؤشر نشاط متوسط (تقديري)');
-      case 'low': return _tr('مؤشر نشاط منخفض (تقديري)');
-      default: return _tr('غير متاح حالياً');
-    }
-  }
-
   String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return _tr('ضباب');if(c>=51&&c<=67)return _tr('رذاذ أو أمطار');if(c>=71&&c<=86)return _tr('ثلوج');if(c>=95)return _tr('عواصف رعدية');return _tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return _tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return _tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return _tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
   String _seaAdvice(dynamic value) {
