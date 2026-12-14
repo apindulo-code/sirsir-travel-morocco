@@ -57,11 +57,19 @@ try {
   const homeEnglish = await openScreen('home-english', 390, 844, 'en', 'home');
   await homeEnglish.screenshot({ path: `${output}/home-english-title.png`, fullPage: false });
   report.screens.push({ name: 'home-english-title', viewport: { width: 390, height: 844 }, language: 'en', screenshot: `${output}/home-english-title.png` });
+  await homeEnglish.mouse.move(190, 720);
+  await homeEnglish.mouse.wheel(0, 720);
+  await homeEnglish.waitForTimeout(700);
+  await homeEnglish.screenshot({ path: `${output}/news-ticker-english-frame-1.png`, fullPage: false });
+  report.screens.push({ name: 'news-ticker-english-frame-1', language: 'en', screenshot: `${output}/news-ticker-english-frame-1.png` });
+  await homeEnglish.waitForTimeout(2200);
+  await homeEnglish.screenshot({ path: `${output}/news-ticker-english-frame-2.png`, fullPage: false });
+  report.screens.push({ name: 'news-ticker-english-frame-2', language: 'en', screenshot: `${output}/news-ticker-english-frame-2.png` });
   await homeEnglish.close();
 
   const homeMobile = await openScreen('home', 390, 844);
-  await homeMobile.screenshot({ path: `${output}/home-mobile.png`, fullPage: false });
-  report.screens.push({ name: 'home-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-mobile.png` });
+  await homeMobile.screenshot({ path: `${output}/home-arabic-title.png`, fullPage: false });
+  report.screens.push({ name: 'home-arabic-title', viewport: { width: 390, height: 844 }, language: 'ar', screenshot: `${output}/home-arabic-title.png` });
   await homeMobile.screenshot({ path: `${output}/home-mobile-full.png`, fullPage: true });
   report.screens.push({ name: 'home-mobile-full', viewport: { width: 390, height: 844 }, fullPage: true, screenshot: `${output}/home-mobile-full.png` });
   await homeMobile.mouse.move(190, 720);
@@ -69,10 +77,23 @@ try {
   await homeMobile.waitForTimeout(700);
   await homeMobile.screenshot({ path: `${output}/home-dashboard-mobile.png`, fullPage: false });
   report.screens.push({ name: 'home-dashboard-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-dashboard-mobile.png` });
+  await homeMobile.screenshot({ path: `${output}/news-ticker-arabic-frame-1.png`, fullPage: false });
+  report.screens.push({ name: 'news-ticker-arabic-frame-1', language: 'ar', screenshot: `${output}/news-ticker-arabic-frame-1.png` });
+  await homeMobile.waitForTimeout(2200);
+  await homeMobile.screenshot({ path: `${output}/news-ticker-arabic-frame-2.png`, fullPage: false });
+  report.screens.push({ name: 'news-ticker-arabic-frame-2', language: 'ar', screenshot: `${output}/news-ticker-arabic-frame-2.png` });
+  await homeMobile.mouse.wheel(0, 420);
+  await homeMobile.waitForTimeout(700);
+  await homeMobile.screenshot({ path: `${output}/home-weather-five-day-forecast.png`, fullPage: false });
+  report.screens.push({ name: 'home-weather-five-day-forecast', screenshot: `${output}/home-weather-five-day-forecast.png` });
+  await homeMobile.mouse.wheel(0, 520);
+  await homeMobile.waitForTimeout(700);
+  await homeMobile.screenshot({ path: `${output}/home-marine-fish-activity-tides.png`, fullPage: false });
+  report.screens.push({ name: 'home-marine-fish-activity-tides', screenshot: `${output}/home-marine-fish-activity-tides.png` });
   await homeMobile.mouse.wheel(0, 1000);
   await homeMobile.waitForTimeout(700);
-  await homeMobile.screenshot({ path: `${output}/home-transport-2030-mobile.png`, fullPage: false });
-  report.screens.push({ name: 'home-transport-2030-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-transport-2030-mobile.png` });
+  await homeMobile.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
+  report.screens.push({ name: 'home-bookings-glow', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-bookings-glow.png` });
   await homeMobile.close();
 
   const discover = await openScreen('discover', 1440, 1000);
