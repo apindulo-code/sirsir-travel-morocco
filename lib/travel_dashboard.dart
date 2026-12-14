@@ -66,6 +66,18 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.": ["The sea is somewhat rough: Be careful near the shore and rocks; do not rely on this reading alone.", "La mer est relativement agitée : soyez prudent près du rivage et des rochers et ne vous fiez pas uniquement à cette mesure.", "El mar está algo agitado: ten cuidado cerca de la costa y las rocas y no te bases solo en esta lectura."],
       "حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.": ["Moderate waves: Check wind, tides and local alerts.", "Houle modérée : vérifiez le vent, les marées et les alertes locales.", "Oleaje moderado: comprueba el viento, las mareas y los avisos locales."],
       "ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.": ["Wave height is low in the current reading, but this does not guarantee safe swimming or fishing.", "La hauteur des vagues est faible selon la mesure actuelle, mais cela ne garantit pas la sécurité de la baignade ou de la pêche.", "La altura del oleaje es baja según la lectura actual, pero esto no garantiza que nadar o pescar sea seguro."],
+      "تحديث البيانات": ["Refresh data", "Actualiser les données", "Actualizar datos"],
+      "مؤشرات بحرية": ["Marine indicators", "Indicateurs marins", "Indicadores marinos"],
+      "المدّ العالي": ["High tide", "Marée haute", "Marea alta"],
+      "الجزر المنخفض": ["Low tide", "Marée basse", "Marea baja"],
+      "غير متاح حالياً": ["Currently unavailable", "Indisponible actuellement", "No disponible actualmente"],
+      "نشاط الأسماك": ["Fish activity", "Activité des poissons", "Actividad de los peces"],
+      "لا توجد بيانات موثوقة متاحة": ["No reliable data available", "Aucune donnée fiable disponible", "No hay datos fiables disponibles"],
+      "مؤشر نشاط مرتفع (تقديري)": ["Elevated activity (estimate)", "Activité élevée (estimation)", "Actividad elevada (estimación)"],
+      "مؤشر نشاط متوسط (تقديري)": ["Moderate activity (estimate)", "Activité modérée (estimation)", "Actividad moderada (estimación)"],
+      "مؤشر نشاط منخفض (تقديري)": ["Low activity (estimate)", "Faible activité (estimation)", "Actividad baja (estimación)"],
+      "أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.": ["The displayed high and low are forecast extremes over three days, not exact astronomical tide times.", "Les niveaux haut et bas affichés sont les extrêmes prévus sur trois jours, et non des horaires astronomiques exacts des marées.", "Los niveles alto y bajo mostrados son extremos previstos durante tres días, no horarios astronómicos exactos de las mareas."],
+      "المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.": ["This indicator is based only on forecast sea level; it is not a fish measurement or a guarantee of fishing conditions.", "Cet indicateur repose uniquement sur le niveau marin prévu ; il ne mesure pas les poissons et ne garantit pas les conditions de pêche.", "Este indicador se basa únicamente en el nivel del mar previsto; no mide peces ni garantiza condiciones de pesca."],
       "مركز معلومات السفر": ["Travel information centre", "Centre d’information voyage", "Centro de información de viaje"],
       "موقعي": ["My location", "Ma position", "Mi ubicación"],
       "تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية": ["Travel alerts • Check the weather before departure • Confirm transport schedules with official sources • Follow local marine warnings", "Alertes voyage • Vérifiez la météo avant le départ • Consultez les horaires de transport auprès des sources officielles • Suivez les alertes maritimes locales", "Avisos de viaje • Consulta el tiempo antes de salir • Confirma los horarios de transporte en fuentes oficiales • Sigue las alertas marítimas locales"],
@@ -209,6 +221,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       sea = {
         'current': {'wave_height': 0.6, 'wave_period': 8},
         'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
+        'tide_extremes': {
+          'high': {'value': 0.34, 'time': today.add(const Duration(hours: 8)).toIso8601String()},
+          'low': {'value': -0.12, 'time': today.add(const Duration(hours: 17)).toIso8601String()},
+          'fish_activity_estimate': 'moderate',
+        },
       };
       dataUpdatedAt = today;
       loading = false;
@@ -462,9 +479,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
         'forecast_days':'5','timezone':'auto'});
       final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
+      // The marine panel is the Oued Laou coast card, so keep its forecast
+      // anchored to the requested coastal point rather than an inland city.
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
-        'latitude':'$lat','longitude':'$lon','current':'wave_height,wave_period',
-        'daily':'wave_height_max','forecast_days':'5','timezone':'auto'});
+        'latitude':'35.57','longitude':'-5.37',
+        'current':'wave_height,wave_period',
+        'hourly':'sea_level_height_msl',
+        'daily':'wave_height_max','forecast_days':'3',
+        'timezone':'Africa/Casablanca'});
       final responses = await Future.wait([
         http.get(w).timeout(const Duration(seconds: 15)),
         http.get(p).timeout(const Duration(seconds: 15)),
@@ -488,7 +510,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         final marineResponse = await http.get(m).timeout(const Duration(seconds: 12));
         if (marineResponse.statusCode == 200) {
           final decoded = jsonDecode(marineResponse.body);
-          if (decoded is Map<String, dynamic>) marineData = decoded;
+          if (decoded is Map<String, dynamic>) {
+            marineData = _addTideExtremes(decoded);
+          }
         }
       } catch (_) {
         marineData = null;
@@ -572,6 +596,86 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
+  Map<String, dynamic> _addTideExtremes(Map<String, dynamic> marine) {
+    final hourly = marine['hourly'];
+    if (hourly is! Map<String, dynamic>) return marine;
+    final times = hourly['time'];
+    final levels = hourly['sea_level_height_msl'];
+    if (times is! List || levels is! List || times.length != levels.length) {
+      return marine;
+    }
+
+    double? minLevel;
+    double? maxLevel;
+    DateTime? minTime;
+    DateTime? maxTime;
+    double? latestLevel;
+    DateTime? latestTime;
+    final now = DateTime.now();
+    for (var i = 0; i < levels.length; i++) {
+      final level = (levels[i] as num?)?.toDouble();
+      final rawTime = times[i];
+      if (level == null || rawTime is! String) continue;
+      final time = DateTime.tryParse(rawTime);
+      if (time == null) continue;
+      if (minLevel == null || level < minLevel) {
+        minLevel = level;
+        minTime = time;
+      }
+      if (maxLevel == null || level > maxLevel) {
+        maxLevel = level;
+        maxTime = time;
+      }
+      if (!time.isBefore(now) && (latestTime == null || time.isBefore(latestTime))) {
+        latestLevel = level;
+        latestTime = time;
+      }
+    }
+    if (minLevel == null || maxLevel == null || minTime == null || maxTime == null) {
+      return marine;
+    }
+    final currentLevel = latestLevel ??
+        ((levels.firstWhere((v) => v is num, orElse: () => null) as num?)?.toDouble());
+    String? activity;
+    if (currentLevel != null && maxLevel > minLevel) {
+      final position = (currentLevel - minLevel) / (maxLevel - minLevel);
+      activity = position >= .70
+          ? 'high'
+          : position <= .30
+              ? 'low'
+              : 'moderate';
+    }
+    return {
+      ...marine,
+      'tide_extremes': {
+        'high': {'value': maxLevel, 'time': maxTime.toIso8601String()},
+        'low': {'value': minLevel, 'time': minTime.toIso8601String()},
+        'fish_activity_estimate': activity,
+      },
+    };
+  }
+
+  String _formatTide(dynamic tide) {
+    if (tide is! Map<String, dynamic>) return _tr('غير متاح حالياً');
+    final value = (tide['value'] as num?)?.toDouble();
+    final time = DateTime.tryParse(tide['time']?.toString() ?? '');
+    if (value == null || time == null) return _tr('غير متاح حالياً');
+    final hh = time.hour.toString().padLeft(2, '0');
+    final mm = time.minute.toString().padLeft(2, '0');
+    final dd = time.day.toString().padLeft(2, '0');
+    final mo = time.month.toString().padLeft(2, '0');
+    return '${value.toStringAsFixed(2)} m MSL\n$hh:$mm • $dd/$mo';
+  }
+
+  String _fishActivity(dynamic value) {
+    switch (value) {
+      case 'high': return _tr('مؤشر نشاط مرتفع (تقديري)');
+      case 'moderate': return _tr('مؤشر نشاط متوسط (تقديري)');
+      case 'low': return _tr('مؤشر نشاط منخفض (تقديري)');
+      default: return _tr('غير متاح حالياً');
+    }
+  }
+
   String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return _tr('ضباب');if(c>=51&&c<=67)return _tr('رذاذ أو أمطار');if(c>=71&&c<=86)return _tr('ثلوج');if(c>=95)return _tr('عواصف رعدية');return _tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return _tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return _tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return _tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
   String _seaAdvice(dynamic value) {
@@ -605,6 +709,22 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     ]));
   }
 
+  Widget _seaGlassMetric(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: .24)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+        const SizedBox(height: 3),
+        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context){
     final c=weather?['current'] as Map<String,dynamic>?;
@@ -617,8 +737,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
+          image: const DecorationImage(
+            image: AssetImage('assets/images/destinations/oued-laou.webp'),
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(Color(0xC9001724), BlendMode.darken),
+          ),
           gradient: const LinearGradient(
-            colors: [Color(0xFF17243A), Color(0xFF244B56)],
+            colors: [Color(0xCC10283A), Color(0xD9224B56)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -626,7 +751,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           boxShadow: [BoxShadow(color: const Color(0xFF17243A).withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
         ),
         child: Column(children:[
-        Row(children:[const Icon(Icons.travel_explore,color:Colors.white),const SizedBox(width:8),Expanded(child:Text(_tr('مركز معلومات السفر'),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:17))),IconButton(onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white))]),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children:[
+          IconButton(tooltip: _tr('تحديث البيانات'), onPressed:loading||widget.useMockData?null:(){_loadCity(city);_loadNews();},icon:const Icon(Icons.refresh,color:Colors.white)),
+        ]),
         Row(children:[
           Expanded(child:DropdownButton<String>(
             value:city,
@@ -651,10 +778,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             style:OutlinedButton.styleFrom(foregroundColor:Colors.white),
           ),
         ]),
-        Align(alignment:Alignment.centerRight,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
+        Align(alignment:AlignmentDirectional.centerEnd,child:Text(location == 'المدينة المختارة' ? _tr(location) : location,style:const TextStyle(color:Colors.white70,fontSize:11))),
         if (dataUpdatedAt != null)
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Text(
               usingCachedData
                   ? '${_tr('بيانات محفوظة')} • ${_tr('آخر تحديث')}: ${dataUpdatedAt!.toLocal()}'
@@ -666,7 +793,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
         const SizedBox(height:8),
-        SizedBox(height:30,child:ClipRect(child:AnimatedBuilder(animation:ticker,builder:(context,_){
+        Container(height:34, margin: const EdgeInsets.only(top: 5), padding: const EdgeInsets.symmetric(horizontal: 8), decoration: BoxDecoration(color: const Color(0xFFD84332), borderRadius: BorderRadius.circular(10)), child: ClipRect(child:AnimatedBuilder(animation:ticker,builder:(context,_){
           final tickerText = headlines.isEmpty
               ? _tr('تنبيهات السفر • تحقق من الطقس قبل الانطلاق • راجع مواعيد النقل من المصادر الرسمية • تابع تحذيرات البحر المحلية')
               : headlines.map((item) => '${item.title} • ${item.source}').join('     |     ');
@@ -680,7 +807,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                     final first = headlines.first;
                     await launchUrl(Uri.parse(first.url), mode: LaunchMode.externalApplication);
                   },
-                  child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12)),
+                  child: Text(tickerText,maxLines:1,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w800)),
                 ),
               ),
             ]);
@@ -776,13 +903,57 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
           ),
         ],
-        Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(_tr('حالة البحر'),style:TextStyle(fontWeight:FontWeight.bold,fontSize:16)),
-          if(mc?['wave_height']==null)Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.')),
-          if(mc?['wave_height']!=null)...[Text('${_tr('ارتفاع الموج')}: ${mc!['wave_height']} m'),if(mc['wave_period']!=null)Text('${_tr('فترة الموج')}: ${mc['wave_period']} s'),if(md?['wave_height_max'] is List)Text('${_tr('أقصى ارتفاع متوقع غداً')}: ${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m')],
-          if(mc?['wave_height']!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_seaAdvice(mc?['wave_height']),style:const TextStyle(fontWeight:FontWeight.w600))),
-          Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),style:TextStyle(color:Colors.grey,fontSize:11)),
-        ]))),
+        Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/destinations/oued-laou.webp'),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(Color(0xB8001724), BlendMode.darken),
+            ),
+            gradient: const LinearGradient(colors: [Color(0xCC10283A), Color(0xD9224B56)]),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Icon(Icons.waves_rounded, color: Color(0xFFFFD36A)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_tr('حالة البحر'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17))),
+              Text(_tr('مؤشرات بحرية'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            ]),
+            const SizedBox(height: 10),
+            if(mc?['wave_height']==null)
+              Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.'), style: const TextStyle(color: Colors.white)),
+            if(mc?['wave_height']!=null)...[
+              Row(children: [
+                Expanded(child: _seaGlassMetric(_tr('ارتفاع الموج'), '${mc!['wave_height']} m')),
+                const SizedBox(width: 8),
+                Expanded(child: _seaGlassMetric(_tr('فترة الموج'), '${mc['wave_period'] ?? '--'} s')),
+              ]),
+              if(md?['wave_height_max'] is List) Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _seaGlassMetric(_tr('أقصى ارتفاع متوقع غداً'), '${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m'),
+              ),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(_seaAdvice(mc['wave_height']), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+            ],
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: _seaGlassMetric(
+                _tr('المدّ العالي'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['high']))),
+              const SizedBox(width: 8),
+              Expanded(child: _seaGlassMetric(
+                _tr('الجزر المنخفض'), _formatTide((sea?['tide_extremes'] as Map<String, dynamic>?)?['low']))),
+            ]),
+            const SizedBox(height: 8),
+            _seaGlassMetric(_tr('نشاط الأسماك'),
+              _fishActivity((sea?['tide_extremes'] as Map<String, dynamic>?)?['fish_activity_estimate'])),
+            const SizedBox(height: 8),
+            Text(_tr('أعلى وأدنى مستوى معروض هما قيمتا التوقع خلال الأيام الثلاثة، وليستا توقيتين فلكيين دقيقين للمد والجزر.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ]),
+        ),
         Container(
           margin: const EdgeInsets.only(top: 12, bottom: 12),
           padding: const EdgeInsets.all(16),
@@ -790,12 +961,24 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             color: const Color(0xFF172B43),
             borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(
-              colors: [Color(0xFF172B43), Color(0xFF244B56)],
+              colors: [Color(0xF008172B), Color(0xEE172B43), Color(0xF0082630)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Stack(children: [
+            Positioned.fill(child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: Image.asset('assets/images/destinations/kaaba.jpg', fit: BoxFit.cover)),
+                Expanded(child: Image.asset('assets/images/destinations/kaaba_2.jpg', fit: BoxFit.cover)),
+              ],
+            )),
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xB8000000), Color(0xD9000000)]),
+            ))),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.mosque_rounded, color: Color(0xFFE6C47A), size: 24),
               const SizedBox(width: 9),
@@ -823,6 +1006,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ),
             const SizedBox(height: 12),
             Text(_tr('طريقة الحساب عامة؛ يُرجى مطابقتها مع التوقيت المحلي المعتمد.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          ]),
           ]),
         ),
       ],

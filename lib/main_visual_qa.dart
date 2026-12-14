@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'main.dart' as app;
+import 'screens/fan_2030_hub_screen.dart';
 import 'theme/sirsir_theme.dart';
 
 /// Deterministic web-only entrypoint used by Playwright visual QA.
@@ -19,6 +20,7 @@ Future<void> main() async {
         travelDate: DateTime(2026, 12, 15),
       ),
     'discover' => const app.DiscoverScreen(),
+    'fan2030' => const Fan2030HubScreen(language: 'ar'),
     _ => const app.DiscoverScreen(),
   };
 

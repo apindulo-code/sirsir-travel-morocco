@@ -97,6 +97,46 @@ class Fan2030HubScreen extends StatelessWidget {
     return names[stadium.city]?[language] ?? stadium.city;
   }
 
+  List<String> _stadiumPhotos(Stadium stadium) {
+    if (stadium.city == 'طنجة') {
+      return const [
+        'assets/images/destinations/stadium_tanger.jpg',
+        'assets/images/destinations/stadium_tanger_outside.jpg',
+      ];
+    }
+    if (stadium.city == 'مراكش') {
+      return const ['assets/images/destinations/stadium_marrakech.jpg'];
+    }
+    // No Hassan II Stadium image is included by design.
+    return const [];
+  }
+
+  Widget _stadiumLeading(Stadium stadium, Color red) {
+    final photos = _stadiumPhotos(stadium);
+    if (photos.isEmpty) {
+      return CircleAvatar(
+        backgroundColor: const Color(0xFFFFE8EC),
+        child: Icon(Icons.stadium_outlined, color: red),
+      );
+    }
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Row(children: [
+          for (final asset in photos)
+            Expanded(child: Image.asset(
+              asset,
+              width: double.infinity,
+              height: 56,
+              fit: BoxFit.cover,
+            )),
+        ]),
+      ),
+    );
+  }
+
   String _phraseMeaning(_Phrase phrase) {
     switch (language) {
       case 'en':
@@ -197,10 +237,7 @@ class Fan2030HubScreen extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                leading: CircleAvatar(
-                  backgroundColor: const Color(0xFFFFE8EC),
-                  child: Icon(Icons.stadium_outlined, color: red),
-                ),
+                leading: _stadiumLeading(stadium, red),
                 title: Text(_stadiumName(stadium), key: ValueKey('stadium-name-${stadium.name}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(
                   '${_cityName(stadium)} • ${_statusName(stadium)}',
@@ -228,6 +265,7 @@ class Fan2030HubScreen extends StatelessWidget {
     final status = stadium.status == 'candidate'
         ? _t('مرشح ضمن برنامج SONARGES', 'Candidate in the SONARGES programme', 'Candidat au programme SONARGES', 'Candidato al programa SONARGES')
         : stadium.status;
+    final photos = _stadiumPhotos(stadium);
     final operational = switch (stadium.operationalStatus) {
       'ready' => _t('جاهز', 'Ready', 'Prêt', 'Listo'),
       'operational' => _t('قيد التشغيل', 'Operational', 'En service', 'En funcionamiento'),
@@ -245,6 +283,41 @@ class Fan2030HubScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                height: 148,
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+                  ),
+                ),
+                child: photos.isEmpty
+                    ? Stack(fit: StackFit.expand, children: [
+                        Positioned(
+                          right: 18, bottom: 12,
+                          child: Icon(Icons.stadium_rounded, size: 104, color: Colors.white.withValues(alpha: .16)),
+                        ),
+                        Center(child: Text(
+                          _t('لا تتوفر صورة معتمدة لهذا الملعب حالياً', 'No verified photo is available for this stadium yet', 'Aucune photo vérifiée disponible pour ce stade', 'Aún no hay una foto verificada de este estadio'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
+                        )),
+                      ])
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Row(children: [
+                          for (final asset in photos)
+                            Expanded(child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 1),
+                              child: Image.asset(asset, width: double.infinity, height: 148, fit: BoxFit.cover),
+                            )),
+                        ]),
+                      ),
+              ),
               Text('${_t('المدينة', 'City', 'Ville', 'Ciudad')}: ${_cityName(stadium)}'),
               const SizedBox(height: 8),
               Text('${_t('حالة الترشيح', 'Programme status', 'Statut du programme', 'Estado del programa')}: $status'),
