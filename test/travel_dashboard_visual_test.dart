@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sirsir_travel_morocco/travel_dashboard.dart';
+import 'package:sirsir_travel_morocco/main.dart' as app;
+
+void main() {
+  test('hero title retains the four required localized brand strings', () {
+    app.appLanguage.value = 'ar';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'سير سير للسياحة في المغرب');
+    app.appLanguage.value = 'en';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Travel Morocco');
+    app.appLanguage.value = 'fr';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Voyage Maroc');
+    app.appLanguage.value = 'es';
+    expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Viajes Marruecos');
+    app.appLanguage.value = 'ar';
+  });
+  test('news ticker uses a readable 50-second cycle', () {
+    expect(travelNewsTickerDuration, const Duration(seconds: 50));
+  });
+
+  testWidgets('news ticker keeps its complete headline without ellipsis', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      child: TravelDashboard(language: 'ar', useMockData: true, animateTickerInMock: true),
+    ))));
+    await tester.pump(const Duration(milliseconds: 100));
+    final tickerFinder = find.textContaining('تنبيهات السفر');
+    expect(tickerFinder, findsOneWidget);
+    final ticker = tester.widget<Text>(tickerFinder);
+    expect(ticker.data, contains('تابع تحذيرات البحر المحلية'));
+    expect(ticker.maxLines, 1);
+    expect(ticker.softWrap, isFalse);
+    expect(ticker.overflow, TextOverflow.visible);
+    expect(find.textContaining('لا يوجد اتصال حالياً'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('marine card restores estimated fish activity and tide times', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      padding: EdgeInsets.all(12),
+      child: TravelDashboard(language: 'ar', useMockData: true),
+    ))));
+    await tester.pump(const Duration(milliseconds: 100));
+    final fish = find.textContaining('نشاط الأسماك');
+    await tester.scrollUntilVisible(fish, 350, scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('مؤشر نشاط متوسط (تقديري)'), findsOneWidget);
+    expect(find.text('المدّ العالي'), findsOneWidget);
+    expect(find.text('الجزر المنخفض'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

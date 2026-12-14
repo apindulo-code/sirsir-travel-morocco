@@ -518,17 +518,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Build release APK
+      - name: Build split-per-ABI release APKs
         if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
-        timeout-minutes: 20
-        run: flutter build apk --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
+        timeout-minutes: 25
+        run: flutter build apk --release --split-per-abi --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Verify APK Android v2 signature with apksigner
         if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-release.apk"
+          APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           test -s "$APK"
           # GitHub-hosted Ubuntu images expose the SDK as ANDROID_SDK_ROOT; retain
           # ANDROID_HOME compatibility and use the documented hosted-runner path as fallback.
@@ -557,7 +557,7 @@ jobs:
         with:
           compression-level: 0
           name: sirsir-travel-morocco-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
 
       - name: Build signed Android App Bundle for Google Play
@@ -701,7 +701,8 @@ jobs:
   publish-release:
     name: Publish APK from pubspec version to GitHub Release
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    # Publishing is deliberately manual; a normal merge/push only uploads build artifacts.
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -733,7 +734,7 @@ jobs:
           PY
           )"
           TAG="v${VERSION}"
-          APK="release-assets/app-release.apk"
+          APK="release-assets/app-arm64-v8a-release.apk"
           test -s "$APK"
 
           # Never mutate an existing release (especially the protected v1.0.1).
@@ -742,7 +743,7 @@ jobs:
             exit 0
           fi
 
-          APK_NAME="SirSir-Travel-Morocco-$TAG.apk"
+          APK_NAME="SirSir-Travel-Morocco-$TAG-arm64-v8a.apk"
           CHECKSUM_NAME="SHA256SUMS.txt"
           cp "$APK" "release-assets/$APK_NAME"
           sha256sum "release-assets/$APK_NAME" \

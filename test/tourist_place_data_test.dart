@@ -28,6 +28,12 @@ void main() {
     }
   });
 
+  test('Stehat destination uses the corrected Arabic spelling', () {
+    final stehat = touristPlaces.singleWhere((place) => place.city == 'اسطيحات');
+    expect(stehat.name, 'شاطئ اسطيحات');
+    expect(stehat.imageAsset, 'assets/images/destinations/stehat.webp');
+  });
+
   test('Morocco discovery includes northern, imperial, coastal and Saharan regions', () {
     final cities = touristPlaces.map((place) => place.city).toSet();
     expect(cities, containsAll(['طنجة', 'تطوان', 'شفشاون', 'مراكش', 'فاس']));
