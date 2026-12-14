@@ -935,7 +935,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 padding: const EdgeInsets.only(top: 8),
                 child: _seaGlassMetric(_tr('أقصى ارتفاع متوقع غداً'), '${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m'),
               ),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(_seaAdvice(mc?['wave_height']), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(_seaAdvice(mc['wave_height']), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
             ],
             const SizedBox(height: 8),
             Row(children: [
