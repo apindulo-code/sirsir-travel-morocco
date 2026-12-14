@@ -834,20 +834,31 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             return Stack(clipBehavior: Clip.hardEdge, children:[
               Positioned(
                 left: horizontalOffset,
-                top:5,
+                top: 0,
+                width: textWidth,
+                height: 34,
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: headlines.isEmpty ? null : () async {
                     final first = headlines.first;
                     await launchUrl(Uri.parse(first.url), mode: LaunchMode.externalApplication);
                   },
-                  child: Directionality(
-                    textDirection: textDirection,
-                    child: Text(
-                      tickerText,
-                      maxLines: 1,
-                      softWrap: false,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Directionality(
                       textDirection: textDirection,
-                      style: tickerStyle,
+                      child: SizedBox(
+                        width: textWidth,
+                        child: Text(
+                          tickerText,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          textAlign: TextAlign.start,
+                          textDirection: textDirection,
+                          style: tickerStyle,
+                        ),
+                      ),
                     ),
                   ),
                 ),
