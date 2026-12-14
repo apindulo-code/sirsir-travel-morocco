@@ -21,12 +21,19 @@ bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
       savedAt.day == now.day;
 }
 
+typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
+  required double latitude,
+  required double longitude,
+  required String city,
+});
+
 class TravelDashboard extends StatefulWidget {
   const TravelDashboard({
     super.key,
     this.language = 'ar',
     this.useMockData = false,
     this.animateTickerInMock = false,
+    this.dataLoader,
   });
 
   final String language;
@@ -35,6 +42,11 @@ class TravelDashboard extends StatefulWidget {
   /// This is intended for automated UI, golden and integration tests only.
   final bool useMockData;
   final bool animateTickerInMock;
+
+  /// Optional data source seam for deterministic city-refresh widget tests.
+  /// Production continues to use the live weather, prayer and marine endpoints.
+  final TravelDashboardDataLoader? dataLoader;
+
   @override
   State<TravelDashboard> createState() => _TravelDashboardState();
 }
@@ -245,7 +257,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     }
 
     // Restore the last selected city. The user can still request GPS manually.
-    WidgetsBinding.instance.addPostFrameCallback((_) { _restoreCity(); _loadNews(); });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restoreCity();
+      if (widget.dataLoader == null) _loadNews();
+    });
   }
   @override
   void didUpdateWidget(covariant TravelDashboard oldWidget) {
@@ -501,6 +516,33 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       usingCachedData = false;
     });
     try {
+      final injectedLoader = widget.dataLoader;
+      if (injectedLoader != null) {
+        final payload = await injectedLoader(
+          latitude: lat,
+          longitude: lon,
+          city: label,
+        );
+        if (!mounted || requestGeneration != _weatherRequestGeneration) return;
+        final injectedWeather = payload['weather'];
+        final injectedPrayer = payload['prayer'];
+        final injectedMarine = payload['sea'];
+        if (injectedWeather is! Map<String, dynamic> ||
+            injectedPrayer is! Map<String, dynamic>) {
+          throw const FormatException('Injected travel data is incomplete');
+        }
+        setState(() {
+          weather = injectedWeather;
+          prayer = injectedPrayer;
+          sea = injectedMarine is Map<String, dynamic> ? injectedMarine : null;
+          dataUpdatedAt = DateTime.now();
+          usingCachedData = false;
+          loading = false;
+          error = null;
+        });
+        return;
+      }
+
       final w=Uri.https('api.open-meteo.com','/v1/forecast',{
         'latitude':'$lat','longitude':'$lon',
         'current':'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,pressure_msl',
