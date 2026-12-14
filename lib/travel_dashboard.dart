@@ -26,6 +26,7 @@ class TravelDashboard extends StatefulWidget {
     super.key,
     this.language = 'ar',
     this.useMockData = false,
+    this.animateTickerInMock = false,
   });
 
   final String language;
@@ -33,6 +34,7 @@ class TravelDashboard extends StatefulWidget {
   /// Uses local deterministic fixtures and performs no network/plugin calls.
   /// This is intended for automated UI, golden and integration tests only.
   final bool useMockData;
+  final bool animateTickerInMock;
   @override
   State<TravelDashboard> createState() => _TravelDashboardState();
 }
@@ -191,7 +193,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       vsync: this,
       duration: travelNewsTickerDuration,
     );
-    if (!widget.useMockData) ticker.repeat();
+    if (!widget.useMockData || widget.animateTickerInMock) ticker.repeat();
     if (widget.useMockData) {
       // Keep visual tests deterministic and independent from weather, prayer,
       // marine, news, location, Firebase and home-widget services.
