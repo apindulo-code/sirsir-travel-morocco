@@ -2,8 +2,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
@@ -13,7 +11,6 @@ import 'screens/fan_2030_hub_screen.dart';
 import 'models/stadium.dart';
 import 'models/tourist_place.dart';
 import 'data/tourist_places_data.dart';
-import 'services/firestore_service.dart';
 import 'services/favorites_service.dart';
 import 'services/background_service.dart';
 import 'package:flutter/foundation.dart';
@@ -64,11 +61,6 @@ const Map<String, List<String>> appTranslations = {
   'اكتشف المغرب معنا': ['Discover Morocco with us', 'Découvrez le Maroc avec nous', 'Descubre Marruecos con nosotros'],
   'رحلتك القادمة تبدأ من هنا': ['Your next journey starts here', 'Votre prochain voyage commence ici', 'Tu próximo viaje comienza aquí'],
   'من الشمال إلى الجنوب': ['From north to south', 'Du nord au sud', 'De norte a sur'],
-  'ابحث عن رحلتك': ['Find your trip', 'Recherchez votre trajet', 'Busca tu viaje'],
-  'مدينة الانطلاق': ['Departure city', 'Ville de départ', 'Ciudad de salida'],
-  'مدينة الوصول': ['Destination city', 'Ville d’arrivée', 'Ciudad de destino'],
-  'ابحث عن الرحلات': ['Search trips', 'Rechercher des trajets', 'Buscar viajes'],
-  'اختر مدينتين مختلفتين': ['Choose two different cities', 'Choisissez deux villes différentes', 'Elige dos ciudades diferentes'],
   'خدمات سير سير': ['SirSir services', 'Services SirSir', 'Servicios SirSir'],
   'تذاكرك': ['Your tickets', 'Vos billets', 'Tus billetes'],
   'مركز المشجعين 2030': ['Fan & Visitor Hub 2030', 'Espace supporters et visiteurs 2030', 'Centro de aficionados y visitantes 2030'],
@@ -110,8 +102,12 @@ const Map<String, List<String>> appTranslations = {
   'لا توجد معالم مسجلة لهذه المدينة بعد.': ['No attractions are listed for this city yet.', 'Aucun site n’est encore répertorié pour cette ville.', 'Todavía no hay lugares registrados para esta ciudad.'],
   'أماكن سياحية وخرائط': ['Places and maps', 'Lieux touristiques et cartes', 'Lugares turísticos y mapas'],
   'الحجز الرسمي للتذاكر': ['Official ticket booking', 'Réservation officielle des billets', 'Reserva oficial de billetes'],
+  'الحجز يتم على الموقع الرسمي للشركة': ['Booking is completed on the company\'s official website.', 'La réservation s’effectue sur le site officiel de la compagnie.', 'La reserva se completa en el sitio web oficial de la compañía.'],
+  'القطارات والقطار فائق السرعة': ['Trains and high-speed rail', 'Trains et grande vitesse', 'Trenes y alta velocidad'],
+  'الحافلات بين المدن': ['Intercity buses', 'Cars interurbains', 'Autobuses interurbanos'],
+  'الرحلات الجوية': ['Flights', 'Vols', 'Vuelos'],
+  'الطرق السيارة': ['Motorways', 'Autoroutes', 'Autopistas'],
   'انتقل إلى المنصات الرسمية للتحقق من المواعيد والأسعار وإتمام الدفع بأمان.': ['Visit official platforms to check schedules and prices and pay securely.', 'Consultez les plateformes officielles pour vérifier les horaires et les prix et payer en toute sécurité.', 'Visita las plataformas oficiales para consultar horarios y precios y pagar de forma segura.'],
-  'هذه نسخة تجريبية. مواعيد الرحلات والأسعار المعروضة ليست بيانات مباشرة أو عروض حجز مؤكدة.': ['This is a demo. Trip times and prices are not live data or confirmed booking offers.', 'Ceci est une version démo. Les horaires et les prix ne sont pas des données en direct ni des offres confirmées.', 'Esta es una versión de prueba. Los horarios y precios no son datos en directo ni ofertas confirmadas.'],
   'تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.': ['Could not open the website. Check your internet connection and try again.', 'Impossible d’ouvrir le site. Vérifiez votre connexion Internet et réessayez.', 'No se pudo abrir el sitio. Comprueba tu conexión a Internet e inténtalo de nuevo.'],
   'المدينة العتيقة': ['Old Medina', 'Ancienne médina', 'Medina antigua'],
   'قصبة شفشاون': ['Chefchaouen Kasbah', 'Kasbah de Chefchaouen', 'Kasbah de Chefchaouen'],
@@ -124,15 +120,6 @@ const Map<String, List<String>> appTranslations = {
   'قصبة أكادير أوفلا': ['Agadir Oufella Kasbah', 'Kasbah d’Agadir Oufella', 'Kasbah de Agadir Oufella'],
   'مسجد الحسن الثاني': ['Hassan II Mosque', 'Mosquée Hassan II', 'Mezquita Hassan II'],
   'لا توجد رحلات تجريبية لهذا المسار حالياً.': ['No demo trips are currently listed for this route.', 'Aucun trajet démo n’est actuellement proposé pour cet itinéraire.', 'No hay viajes de prueba disponibles para esta ruta.'],
-  'نتائج تجريبية': ['Demo results', 'Résultats de démonstration', 'Resultados de prueba'],
-  'بيانات المسافر': ['Passenger details', 'Informations du voyageur', 'Datos del pasajero'],
-  'الاسم الكامل': ['Full name', 'Nom complet', 'Nombre completo'],
-  'رقم الهاتف': ['Phone number', 'Numéro de téléphone', 'Número de teléfono'],
-  'إنشاء حجز تجريبي': ['Create demo booking', 'Créer une réservation démo', 'Crear reserva de prueba'],
-  'تفاصيل الحجز': ['Booking details', 'Détails de la réservation', 'Detalles de la reserva'],
-  'تم إنشاء الحجز التجريبي': ['Demo booking created', 'Réservation démo créée', 'Reserva de prueba creada'],
-  'العودة إلى الرئيسية': ['Back to home', 'Retour à l’accueil', 'Volver al inicio'],
-  'لا توجد حجوزات في هذه الجلسة': ['No bookings in this session', 'Aucune réservation dans cette session', 'No hay reservas en esta sesión'],
   'معلومات الملعب': ['Stadium information', 'Informations sur le stade', 'Información del estadio'],
   'المدينة': ['City', 'Ville', 'Ciudad'],
   'السعة': ['Capacity', 'Capacité', 'Capacidad'],
@@ -165,19 +152,9 @@ const Map<String, List<String>> appTranslations = {
   'آخر تحقق': ['Last verified', 'Dernière vérification', 'Última verificación'],
   'لم يتم التحقق بعد': ['Not verified yet', 'Pas encore vérifié', 'Aún no verificado'],
 
-  'الرحلات المتاحة': ['Available trips', 'Trajets disponibles', 'Viajes disponibles'],
   'تاريخ السفر: ': ['Travel date: ', 'Date du voyage : ', 'Fecha del viaje: '],
   'هذا لا يعني عدم وجود رحلات حقيقية؛ التطبيق لم يتصل بعد بمصادر الشركات.': ['This does not mean real trips are unavailable; the app is not yet connected to transport providers.', 'Cela ne signifie pas qu’il n’existe aucun trajet réel ; l’application n’est pas encore connectée aux transporteurs.', 'Esto no significa que no haya viajes reales; la aplicación aún no está conectada a los proveedores.'],
-  'الانطلاق': ['Departure', 'Départ', 'Salida'],
-  'الوصول': ['Arrival', 'Arrivée', 'Llegada'],
-  'متابعة الحجز': ['Continue booking', 'Continuer la réservation', 'Continuar reserva'],
-  'ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.': ['Note: This is a local demo booking. Your details are not sent to a transport company and no valid travel ticket is issued.', 'Remarque : il s’agit d’une réservation démo locale. Vos données ne sont pas envoyées à un transporteur et aucun billet valide n’est émis.', 'Nota: Esta es una reserva de prueba local. Tus datos no se envían a ninguna empresa de transporte ni se emite un billete válido.'],
   'يرجى إدخال الاسم ورقم هاتف صحيح': ['Please enter your name and a valid phone number', 'Veuillez saisir votre nom et un numéro de téléphone valide', 'Introduce tu nombre y un número de teléfono válido'],
-  'رقم الحجز': ['Booking reference', 'Référence de réservation', 'Referencia de reserva'],
-  'الشركة': ['Operator', 'Compagnie', 'Compañía'],
-  'ساعة السفر': ['Departure time', 'Heure de départ', 'Hora de salida'],
-  'التاريخ': ['Date', 'Date', 'Fecha'],
-  'السعر التجريبي': ['Demo price', 'Prix indicatif', 'Precio de prueba'],
   'هذا ليس تذكرة نقل رسمية ولا يؤكد مقعداً لدى الشركة.': ['This is not an official transport ticket and does not confirm a seat with the operator.', 'Ceci n’est pas un billet officiel et ne confirme aucune place auprès du transporteur.', 'Esto no es un billete oficial ni confirma un asiento con la compañía.'],
   'المرجع: ': ['Reference: ', 'Référence : ', 'Referencia: '],
   'ملعب ابن بطوطة': ['Ibn Batouta Stadium', 'Stade Ibn Batouta', 'Estadio Ibn Batouta'],
@@ -310,130 +287,9 @@ class SirSirApp extends StatelessWidget {
   }
 }
 
-// -------------------- DATA --------------------
-
-class Trip {
-  final String company;
-  final String origin;
-  final String destination;
-  final String departure;
-  final String arrival;
-  final int price;
-  final String type;
-
-  const Trip({
-    required this.company,
-    required this.origin,
-    required this.destination,
-    required this.departure,
-    required this.arrival,
-    required this.price,
-    required this.type,
-  });
-}
-
-class Booking {
-  final String reference;
-  final Trip trip;
-  final DateTime date;
-
-  Booking({
-    required this.reference,
-    required this.trip,
-    required this.date,
-  });
-}
-
-const List<String> moroccanCities = [
-  'طنجة',
-  'تطوان',
-  'المضيق',
-  'مرتيل',
-  'العرائش',
-  'القنيطرة',
-  'الرباط',
-  'الدار البيضاء',
-  'المحمدية',
-  'الجديدة',
-  'آسفي',
-  'الصويرة',
-  'أكادير',
-  'مراكش',
-  'بني ملال',
-  'خريبكة',
-  'فاس',
-  'مكناس',
-  'وجدة',
-  'الناظور',
-  'الحسيمة',
-  'شفشاون',
-  'ورزازات',
-  'آيت بن حدو',
-  'مولاي إدريس زرهون',
-  'أزيلال',
-  'مرزوكة',
-  'العيون',
-  'الداخلة',
-];
-
-const List<Trip> sampleTrips = [
-  Trip(
-    company: 'CTM',
-    origin: 'طنجة',
-    destination: 'الدار البيضاء',
-    departure: '08:30',
-    arrival: '13:30',
-    price: 140,
-    type: 'حافلة عادية',
-  ),
-  Trip(
-    company: 'Supratours',
-    origin: 'طنجة',
-    destination: 'الدار البيضاء',
-    departure: '10:15',
-    arrival: '15:15',
-    price: 130,
-    type: 'حافلة مريحة',
-  ),
-  Trip(
-    company: 'CTM',
-    origin: 'طنجة',
-    destination: 'الدار البيضاء',
-    departure: '14:00',
-    arrival: '19:00',
-    price: 170,
-    type: 'VIP',
-  ),
-  Trip(
-    company: 'CTM',
-    origin: 'تطوان',
-    destination: 'الرباط',
-    departure: '09:00',
-    arrival: '14:30',
-    price: 120,
-    type: 'حافلة عادية',
-  ),
-  Trip(
-    company: 'Supratours',
-    origin: 'مراكش',
-    destination: 'أكادير',
-    departure: '11:00',
-    arrival: '14:00',
-    price: 90,
-    type: 'حافلة مريحة',
-  ),
-  Trip(
-    company: 'CTM',
-    origin: 'الرباط',
-    destination: 'فاس',
-    departure: '08:00',
-    arrival: '11:00',
-    price: 85,
-    type: 'حافلة عادية',
-  ),
-];
-
 // -------------------- HOME --------------------
+
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.useMockData = false});
@@ -445,9 +301,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String origin = 'طنجة';
-  String destination = 'الدار البيضاء';
-  DateTime selectedDate = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -566,49 +419,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Text(tr('ابحث عن رحلتك'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: darkNavy)),
-            const SizedBox(height: 12),
-            _citySelector(
-              label: tr('مدينة الانطلاق'),
-              value: origin,
-              icon: Icons.trip_origin,
-              onChanged: (value) { if (value != null) setState(() => origin = value); },
-            ),
-            const SizedBox(height: 10),
-            _citySelector(
-              label: tr('مدينة الوصول'),
-              value: destination,
-              icon: Icons.location_on,
-              onChanged: (value) { if (value != null) setState(() => destination = value); },
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () async {
-                final date = await showDatePicker(
-                  context: context,
-                  initialDate: selectedDate,
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(const Duration(days: 365)),
-                );
-                if (date != null) setState(() => selectedDate = date);
-              },
-              icon: const Icon(Icons.calendar_month),
-              label: Text('تاريخ السفر: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}'),
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(15)),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 54,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.search),
-                label: Text(tr('ابحث عن الرحلات'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                onPressed: () {
-                  if (origin == destination) { _message(tr('اختر مدينتين مختلفتين')); return; }
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => ResultsScreen(origin: origin, destination: destination, travelDate: selectedDate)));
-                },
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.confirmation_number_outlined)),
+                title: Text(tr('الحجز الرسمي للتذاكر'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(tr('الحجز يتم على الموقع الرسمي للشركة')),
+                trailing: const Icon(Icons.open_in_new, size: 17),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingsScreen())),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 12),
             Card(
               child: ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.mosque_rounded)),
@@ -633,45 +453,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _citySelector({
-    required String label,
-    required String value,
-    required IconData icon,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: DropdownButtonFormField<String>(
-        value: value,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon, color: primaryRed),
-          border: InputBorder.none,
-        ),
-        isExpanded: true,
-        items: moroccanCities.map((city) {
-          return DropdownMenuItem(
-            value: city,
-            child: Text(cityLabel(city)),
-          );
-        }).toList(),
-        onChanged: onChanged,
-      ),
-    );
-  }
-
   void _openMoroccoMap() {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const MoroccoMapScreen()));
-  }
-
-  void _message(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
   }
 
   @override
@@ -1477,588 +1260,59 @@ class MoroccoMapScreen extends StatelessWidget {
   }
 }
 
-// -------------------- RESULTS --------------------
-
-class ResultsScreen extends StatelessWidget {
-  final String origin;
-  final String destination;
-  final DateTime travelDate;
-
-  const ResultsScreen({
-    super.key,
-    required this.origin,
-    required this.destination,
-    required this.travelDate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final trips = sampleTrips.where((trip) {
-      return trip.origin == origin &&
-          trip.destination == destination;
-    }).toList();
-
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('الرحلات المتاحة'))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    cityLabel(origin),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-                Icon(Icons.arrow_forward, color: primaryRed),
-                Expanded(
-                  child: Text(
-                    cityLabel(destination),
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'تاريخ السفر: ${travelDate.day}/${travelDate.month}/${travelDate.year}',
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 18),
-          if (trips.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(25),
-              child: Column(
-                children: [
-                  Icon(Icons.directions_bus_outlined,
-                      size: 55, color: Colors.grey),
-                  SizedBox(height: 12),
-                  Text(
-                    tr('لا توجد رحلات تجريبية لهذا المسار حالياً.'),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'هذا لا يعني عدم وجود رحلات حقيقية؛ التطبيق لم يتصل بعد بمصادر الشركات.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              ),
-            )
-          else ...[
-            Text(
-              tr('نتائج تجريبية'),
-              style: TextStyle(
-                color: primaryRed,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 10),
-            ...trips.map(
-              (trip) => TripCard(
-                trip: trip,
-                onBook: () => _book(context, trip),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  void _book(BuildContext context, Trip trip) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => BookingScreen(
-          trip: trip,
-          travelDate: travelDate,
-        ),
-      ),
-    );
-  }
-}
-
-class TripCard extends StatelessWidget {
-  final Trip trip;
-  final VoidCallback onBook;
-
-  const TripCard({
-    super.key,
-    required this.trip,
-    required this.onBook,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 13),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: Color(0xFFFFEBEE),
-                  child: Icon(Icons.directions_bus, color: primaryRed),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    trip.company,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${trip.price} DH',
-                  style: const TextStyle(
-                    color: primaryRed,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 19,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 25),
-            Row(
-              children: [
-                Expanded(
-                  child: _timeColumn(tr('الانطلاق'), trip.departure),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.arrow_forward, color: Colors.grey),
-                ),
-                Expanded(
-                  child: _timeColumn(tr('الوصول'), trip.arrival),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final tripType = Text(
-                  trip.type,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                );
-                final bookingButton = FilledButton(
-                  onPressed: onBook,
-                  child: Text(tr('متابعة الحجز')),
-                );
-                if (constraints.maxWidth < 340) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      tripType,
-                      const SizedBox(height: 8),
-                      bookingButton,
-                    ],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: tripType),
-                    const SizedBox(width: 8),
-                    bookingButton,
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _timeColumn(String label, String time) {
-    return Column(
-      children: [
-        Text(label, style: const TextStyle(color: Colors.grey)),
-        Text(
-          time,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// -------------------- BOOKING --------------------
-
-class BookingScreen extends StatefulWidget {
-  final Trip trip;
-  final DateTime travelDate;
-
-  const BookingScreen({
-    super.key,
-    required this.trip,
-    required this.travelDate,
-  });
-
-  @override
-  State<BookingScreen> createState() => _BookingScreenState();
-}
-
-class _BookingScreenState extends State<BookingScreen> {
-  final nameController = TextEditingController();
-  final phoneController = TextEditingController();
-  bool confirmed = false;
-  bool saving = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('بيانات المسافر'))),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          TripCard(
-            trip: widget.trip,
-            onBook: () {},
-          ),
-          SizedBox(height: 16),
-          TextField(
-            controller: nameController,
-            decoration: InputDecoration(
-              labelText: tr('الاسم الكامل'),
-              prefixIcon: Icon(Icons.person),
-            ),
-          ),
-          SizedBox(height: 12),
-          TextField(
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(
-              labelText: tr('رقم الهاتف'),
-              prefixIcon: Icon(Icons.phone),
-            ),
-          ),
-          SizedBox(height: 16),
-          Text(
-            tr('ملاحظة: هذا حجز تجريبي محلي، ولا يتم إرسال بياناتك إلى شركة نقل أو إصدار تذكرة سفر صالحة.'),
-            style: TextStyle(
-              color: Colors.grey.shade800,
-              fontSize: 12,
-              height: 1.45,
-            ),
-          ),
-          SizedBox(height: 20),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              onPressed: confirmed || saving ? null : _confirmBooking,
-              child: Text(saving ? 'جارٍ الحفظ…' : (firebaseReady && FirebaseAuth.instance.currentUser != null ? 'إرسال طلب الحجز' : tr('إنشاء حجز تجريبي'))),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _confirmBooking() async {
-    final name = nameController.text.trim();
-    final phone = phoneController.text.trim();
-
-    if (name.isEmpty || phone.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('يرجى إدخال الاسم ورقم هاتف صحيح'))),
-      );
-      return;
-    }
-
-    setState(() => saving = true);
-    try {
-      var reference = 'SSR${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
-      final signedIn = firebaseReady && FirebaseAuth.instance.currentUser != null;
-
-      if (signedIn) {
-        // This stores a request in the user's Firestore account. It is not a
-        // confirmed seat or a ticket issued by the transport operator.
-        reference = await FirestoreService().createBooking(
-          origin: widget.trip.origin,
-          destination: widget.trip.destination,
-          travelDate: widget.travelDate,
-          passengerName: name,
-          passengerPhone: phone,
-          providerName: widget.trip.company,
-          displayedPrice: widget.trip.price,
-        );
-      }
-
-      final booking = Booking(
-        reference: reference,
-        trip: widget.trip,
-        date: widget.travelDate,
-      );
-      BookingStore.add(booking);
-      if (!mounted) return;
-      setState(() { confirmed = true; saving = false; });
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => TicketScreen(booking: booking)),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تعذر حفظ طلب الحجز في حسابك. تحقق من اتصال الإنترنت وقواعد Firestore ثم حاول مجدداً.'),
-        ),
-      );
-    }
-  }
-  @override
-  void dispose() {
-    nameController.dispose();
-    phoneController.dispose();
-    super.dispose();
-  }
-}
-
-class BookingStore {
-  static final List<Booking> bookings = [];
-
-  static void add(Booking booking) {
-    bookings.add(booking);
-  }
-}
-
-// -------------------- TICKET --------------------
-
-class TicketScreen extends StatelessWidget {
-  final Booking booking;
-
-  const TicketScreen({super.key, required this.booking});
-
-  @override
-  Widget build(BuildContext context) {
-    final trip = booking.trip;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('تفاصيل الحجز'))),
-      body: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          children: [
-            Icon(
-              Icons.confirmation_number,
-              size: 65,
-              color: primaryRed,
-            ),
-            SizedBox(height: 12),
-            Text(
-              tr('تم إنشاء الحجز التجريبي'),
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 20),
-            Card(
-              color: Colors.white,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ticketLine(tr('رقم الحجز'), booking.reference),
-                    _ticketLine(tr('الشركة'), trip.company),
-                    _ticketLine(tr('الانطلاق'), cityLabel(trip.origin)),
-                    _ticketLine(tr('الوصول'), cityLabel(trip.destination)),
-                    _ticketLine(tr('ساعة السفر'), trip.departure),
-                    _ticketLine(
-                      tr('التاريخ'),
-                      '${booking.date.day}/${booking.date.month}/${booking.date.year}',
-                    ),
-                    _ticketLine(tr('السعر التجريبي'), '${trip.price} DH'),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'هذا ليس تذكرة نقل رسمية ولا يؤكد مقعداً لدى الشركة.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.red, fontSize: 12),
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                },
-                child: Text(tr('العودة إلى الرئيسية')),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _ticketLine(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// -------------------- MY BOOKINGS --------------------
+// -------------------- OFFICIAL BOOKING PORTALS --------------------
 
 class BookingsScreen extends StatelessWidget {
   const BookingsScreen({super.key});
 
+  Future<void> _open(BuildContext context, String url) async {
+    final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('تعذر فتح الموقع. تحقق من اتصال الإنترنت وحاول مجدداً.'))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final signedIn = firebaseReady && FirebaseAuth.instance.currentUser != null;
+    final portals = <(IconData, String, String, String)>[
+      (Icons.train_rounded, 'ONCF', 'القطارات والقطار فائق السرعة', 'https://www.oncf-voyages.ma/'),
+      (Icons.directions_bus_rounded, 'CTM', 'الحافلات بين المدن', 'https://booking.ctm.ma/'),
+      (Icons.flight_rounded, 'RAM', 'الرحلات الجوية', 'https://www.royalairmaroc.com/'),
+      (Icons.toll_rounded, 'ADM', 'الطرق السيارة', 'https://www.adm.co.ma/'),
+    ];
     return Scaffold(
-      appBar: AppBar(title: Text(tr('حجوزاتي'))),
-      body: signedIn
-          ? StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: FirestoreService().watchMyBookings(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text(
-                        'تعذر تحميل حجوزاتك السحابية. تحقق من نشر قواعد Firestore واتصال الإنترنت.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  );
-                }
-                final docs = snapshot.data?.docs ?? [];
-                if (docs.isEmpty) return _emptyBookings();
-                return ListView.builder(
-                  padding: const EdgeInsets.all(15),
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final doc = docs[index];
-                    final data = doc.data();
-                    final date = data['travelDate'] is Timestamp
-                        ? (data['travelDate'] as Timestamp).toDate()
-                        : null;
-                    final status = data['status']?.toString() ?? 'requested';
-                    return Card(
-                      color: Colors.white,
-                      child: ListTile(
-                        leading: const Icon(Icons.confirmation_number, color: primaryRed),
-                        title: Text('${data['origin'] ?? ''} ← ${data['destination'] ?? ''}'),
-                        subtitle: Text(
-                          'المرجع: ${doc.id}\n${data['providerName'] ?? ''} • ${date == null ? 'تاريخ غير محدد' : '${date.day}/${date.month}/${date.year}'}\nالحالة: ${status == 'cancelled' ? 'ملغى' : 'طلب قيد المعالجة'}',
-                        ),
-                        isThreeLine: true,
-                        trailing: status == 'cancelled'
-                            ? const Icon(Icons.cancel_outlined, color: Colors.grey)
-                            : IconButton(
-                                tooltip: 'إلغاء طلب الحجز',
-                                icon: const Icon(Icons.delete_outline, color: Colors.red),
-                                onPressed: () async {
-                                  try {
-                                    await FirestoreService().cancelMyBooking(doc.id);
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('تم إلغاء طلب الحجز.')),
-                                      );
-                                    }
-                                  } catch (_) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('تعذر إلغاء الطلب. حاول لاحقاً.')),
-                                      );
-                                    }
-                                  }
-                                },
-                              ),
-                      ),
-                    );
-                  },
-                );
-              },
-            )
-          : _guestBookings(),
-    );
-  }
-
-  Widget _emptyBookings() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      appBar: AppBar(title: Text(tr('الحجز الرسمي للتذاكر'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          const Icon(Icons.luggage, size: 60, color: Colors.grey),
-          const SizedBox(height: 12),
-          Text(tr('لا توجد حجوزات في هذه الجلسة')),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                const Icon(Icons.verified_outlined, color: Color(0xFF087E78)),
+                const SizedBox(width: 10),
+                Expanded(child: Text(
+                  tr('الحجز يتم على الموقع الرسمي للشركة'),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                )),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final portal in portals)
+            Card(
+              child: ListTile(
+                leading: CircleAvatar(child: Icon(portal.$1)),
+                title: Text(portal.$2, style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(tr(portal.$3)),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _open(context, portal.$4),
+              ),
+            ),
         ],
       ),
-    );
-  }
-
-  Widget _guestBookings() {
-    final bookings = BookingStore.bookings.reversed.toList();
-    if (bookings.isEmpty) return _emptyBookings();
-    return ListView.builder(
-      padding: const EdgeInsets.all(15),
-      itemCount: bookings.length,
-      itemBuilder: (context, index) {
-        final booking = bookings[index];
-        return Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: const Icon(Icons.confirmation_number, color: primaryRed),
-            title: Text('${booking.trip.origin} ← ${booking.trip.destination}'),
-            subtitle: Text(
-              '${tr('المرجع: ')}${booking.reference}\n${booking.trip.company} - ${booking.trip.price} DH',
-            ),
-            isThreeLine: true,
-          ),
-        );
-      },
     );
   }
 }
