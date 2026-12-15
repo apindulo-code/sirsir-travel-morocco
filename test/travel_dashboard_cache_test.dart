@@ -75,6 +75,8 @@ void main() {
   test('weather cache accepts only timestamps from now through six hours ago', () {
     final now = DateTime.now();
     expect(isTravelWeatherCacheFresh(now.subtract(const Duration(hours: 2)), now), isTrue);
+    expect(isTravelWeatherCacheFresh(now.subtract(const Duration(hours: 6)), now), isTrue);
+    expect(isTravelWeatherCacheFresh(now.subtract(const Duration(hours: 6, seconds: 1)), now), isFalse);
     expect(isTravelWeatherCacheFresh(now.subtract(const Duration(hours: 7)), now), isFalse);
     expect(isTravelWeatherCacheFresh(now.add(const Duration(minutes: 1)), now), isFalse);
   });
