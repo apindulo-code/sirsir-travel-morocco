@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const baseURL = process.env.VISUAL_QA_BASE_URL ?? 'http://127.0.0.1:4173';
 const output = 'artifacts/visual-qa';
@@ -12,7 +12,45 @@ const report = {
   assets: [],
   browserErrors: [],
   overflowWarnings: [],
+  assertions: [],
 };
+
+async function dartFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async entry => {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) return dartFiles(path);
+    return entry.isFile() && path.endsWith('.dart') ? [path] : [];
+  }));
+  return nested.flat();
+}
+const sourceFiles = await dartFiles('lib');
+const source = (await Promise.all(sourceFiles.map(path => readFile(path, 'utf8')))).join('\n');
+const forbiddenBookingTokens = [
+  'ResultsScreen',
+  'BookingScreen',
+  'TicketScreen',
+  'TripCard',
+  'sampleTrips',
+  'BookingStore',
+  'createBooking',
+  'watchMyBookings',
+  'cancelMyBooking',
+  'ابحث عن رحلتك',
+  'ابحث عن الرحلات',
+  'إنشاء حجز تجريبي',
+  'لا يصدر تذكرة',
+];
+const remainingBookingTokens = forbiddenBookingTokens.filter(token => source.includes(token));
+if (remainingBookingTokens.length) {
+  throw new Error(`Simulated booking code or route remains: ${remainingBookingTokens.join(', ')}`);
+}
+report.assertions.push({
+  name: 'simulated-trip-search-and-booking-removed',
+  passed: true,
+  sourceFilesScanned: sourceFiles.length,
+  checkedTokens: forbiddenBookingTokens,
+});
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
@@ -76,6 +114,8 @@ try {
   const weather = await openScreen('weather-dashboard', 390, 844, 'ar', 'weather');
   await weather.screenshot({ path: `${output}/weather-dashboard-loaded.png`, fullPage: false });
   report.screens.push({ name: 'weather-dashboard-loaded', screenshot: `${output}/weather-dashboard-loaded.png` });
+  await weather.screenshot({ path: `${output}/weather-dashboard-full.png`, fullPage: true });
+  report.screens.push({ name: 'weather-dashboard-full', fullPage: true, screenshot: `${output}/weather-dashboard-full.png` });
   await weather.screenshot({ path: `${output}/news-ticker-arabic-frame-1.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-arabic-frame-1', language: 'ar', screenshot: `${output}/news-ticker-arabic-frame-1.png` });
   await weather.waitForTimeout(2200);
@@ -136,6 +176,7 @@ try {
     'stadium_tanger.jpg',
     'stadium_tanger_outside.jpg',
     'stadium_marrakech.jpg',
+    'morocco_map.svg',
   ]) {
     const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
     const response = await discover.request.get(url);

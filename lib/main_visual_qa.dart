@@ -20,10 +20,7 @@ Future<void> main() async {
     'home' => app.HomeScreen(useMockData: true),
     'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true, animateTickerInMock: true)))),
     'transport' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: V2TransportPanorama(onBookings: () {}, onRoute: () {})))),
-    'booking' => app.BookingScreen(
-        trip: app.sampleTrips.first,
-        travelDate: DateTime(2026, 12, 15),
-      ),
+    'booking' => const app.BookingsScreen(),
     'discover' => const app.DiscoverScreen(),
     'fan2030' => Fan2030HubScreen(language: language),
     _ => const app.DiscoverScreen(),

@@ -35,7 +35,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('marine card restores estimated fish activity and tide times', (tester) async {
+  testWidgets('marine card shows estimated fish activity and forecast sea-level extremes', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 900);
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,8 +49,13 @@ void main() {
     await tester.scrollUntilVisible(fish, 350, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('مؤشر نشاط متوسط (تقديري)'), findsOneWidget);
-    expect(find.text('المدّ العالي'), findsOneWidget);
-    expect(find.text('الجزر المنخفض'), findsOneWidget);
+    expect(find.text('أعلى مستوى متوقع'), findsOneWidget);
+    expect(find.text('أدنى مستوى متوقع'), findsOneWidget);
+    expect(find.textContaining('مؤشر تقديري (نافذة 3 أيام)'), findsOneWidget);
+    expect(
+      find.textContaining('المؤشر مبني على مستوى البحر المتوقع فقط'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

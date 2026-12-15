@@ -135,6 +135,78 @@ class _V2SeaForestCarouselState extends State<V2SeaForestCarousel> {
   }
 }
 
+class RotatingRedNeonBorder extends StatefulWidget {
+  const RotatingRedNeonBorder({super.key, required this.child, this.radius = 18});
+  final Widget child;
+  final double radius;
+
+  @override
+  State<RotatingRedNeonBorder> createState() => _RotatingRedNeonBorderState();
+}
+
+class _RotatingRedNeonBorderState extends State<RotatingRedNeonBorder>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2500),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _rotation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _rotation,
+      builder: (context, child) => ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: CustomPaint(
+          painter: _RotatingRedNeonBorderPainter(_rotation.value),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: child,
+          ),
+        ),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _RotatingRedNeonBorderPainter extends CustomPainter {
+  const _RotatingRedNeonBorderPainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final borderRect = rect.deflate(1.6);
+    final rrect = RRect.fromRectAndRadius(borderRect, const Radius.circular(16));
+    final shader = SweepGradient(
+      colors: [Colors.red, Colors.transparent, Colors.red],
+      transform: GradientRotation(progress * 2 * 3.141592653589793),
+    ).createShader(rect);
+    final glow = Paint()
+      ..shader = shader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawRRect(rrect, glow);
+    final crisp = Paint()
+      ..shader = shader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8;
+    canvas.drawRRect(rrect, crisp);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RotatingRedNeonBorderPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}
+
 class V2TransportPanorama extends StatelessWidget {
   const V2TransportPanorama({super.key, required this.onBookings, required this.onRoute});
   final VoidCallback onBookings;
@@ -151,25 +223,31 @@ class V2TransportPanorama extends StatelessWidget {
     final entries = [
       (Icons.train_rounded, 'ONCF / TGV', 'القطار والقطار فائق السرعة', 'Train & high-speed rail', 'Train et grande vitesse', 'Tren y alta velocidad', 'https://www.oncf-voyages.ma/', 'assets/images/destinations/tgv.jpg'),
       (Icons.tram_rounded, 'TRAMWAY', 'الترامواي', 'Tramway', 'Tramway', 'Tranvía', 'https://www.casatramway.ma/', 'assets/images/destinations/tramway.jpg'),
-      (Icons.flight_rounded, 'AIR', 'الرحلات الجوية', 'Flights', 'Vols', 'Vuelos', 'https://www.royalairmaroc.com/', 'assets/images/destinations/airplane.jpg'),
+      (Icons.flight_rounded, 'RAM', 'الرحلات الجوية', 'Flights', 'Vols', 'Vuelos', 'https://www.royalairmaroc.com/', 'assets/images/destinations/airplane.jpg'),
       (Icons.directions_bus_rounded, 'CTM', 'الحافلات بين المدن', 'Intercity buses', 'Cars interurbains', 'Autobuses interurbanos', 'https://booking.ctm.ma/', null),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(_v2Label(language, 'بانوراما النقل', 'Transport panorama', 'Panorama des transports', 'Panorama de transporte'),
         style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF14243A))),
       const SizedBox(height: 10),
-      SizedBox(height: 116, child: ListView.separated(
+      SizedBox(height: 136, child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: entries.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final item = entries[index];
-          return _TransportPanoramaCard(
+          final isOfficialBookingGate = item.$2 == 'ONCF / TGV' || item.$2 == 'CTM' || item.$2 == 'RAM';
+          final card = _TransportPanoramaCard(
             onTap: () => _open(item.$7),
             child: Stack(children: [
-              if (item.$8 != null)
+              if (item.$2 == 'CTM')
+                Positioned.fill(child: Row(children: [
+                  Expanded(child: Image.asset('assets/images/destinations/ctm_bus_front.jpg', fit: BoxFit.cover)),
+                  Expanded(child: Image.asset('assets/images/destinations/ctm_bus_rear.jpg', fit: BoxFit.cover)),
+                ])),
+              if (item.$2 != 'CTM' && item.$8 != null)
                 Positioned.fill(child: Image.asset(item.$8!, fit: BoxFit.cover)),
-              if (item.$8 == null)
+              if (item.$2 != 'CTM' && item.$8 == null)
                 const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                     colors: [Color(0xFF153C56), Color(0xFF087E78), Color(0xFF17243A)]),
@@ -189,6 +267,9 @@ class V2TransportPanorama extends StatelessWidget {
                 ])),
             ]),
           );
+          return isOfficialBookingGate
+              ? RotatingRedNeonBorder(child: card)
+              : card;
         },
       )),
       const SizedBox(height: 10),
@@ -217,7 +298,7 @@ class _PulseBookingsButton extends StatefulWidget {
 class _PulseBookingsButtonState extends State<_PulseBookingsButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
-  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 1.05).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
+  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 1.04).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
 
   @override
   void dispose() { _pulse.dispose(); super.dispose(); }
@@ -230,13 +311,13 @@ class _PulseBookingsButtonState extends State<_PulseBookingsButton>
         final phase = _pulse.value;
         return ScaleTransition(
           scale: _scale,
-          child: DecoratedBox(
+          child: RotatingRedNeonBorder(child: DecoratedBox(
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: [
               BoxShadow(color: const Color(0xFF00C987).withValues(alpha: .42 + phase * .38), blurRadius: 18 + phase * 16, spreadRadius: 3 + phase * 4),
               BoxShadow(color: const Color(0xFFFFD45E).withValues(alpha: .30 + phase * .34), blurRadius: 13 + phase * 13, spreadRadius: 1 + phase * 3),
             ]),
             child: child,
-          ),
+          )),
         );
       },
       child: FilledButton.icon(

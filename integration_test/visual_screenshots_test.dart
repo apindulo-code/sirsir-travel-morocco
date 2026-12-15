@@ -176,30 +176,6 @@ void main() {
     await tester.pumpAndSettle();
     await binding.takeScreenshot('04-discover-southern-photos-bottom');
 
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        theme: SirSirTheme.light,
-        home: app.BookingScreen(
-          trip: const app.Trip(
-            company: 'CTM',
-            origin: 'طنجة',
-            destination: 'الدار البيضاء',
-            departure: '08:30',
-            arrival: '13:30',
-            price: 140,
-            type: 'حافلة عادية',
-          ),
-          travelDate: DateTime(2026, 12, 15),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('بيانات المسافر'), findsOneWidget);
-    expect(find.text('الاسم الكامل'), findsOneWidget);
-    expect(find.text('رقم الهاتف'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await binding.takeScreenshot('05-booking-screen');
   });
 
   testWidgets('capture offline 2030 hub and Hajj guidance screens', (tester) async {

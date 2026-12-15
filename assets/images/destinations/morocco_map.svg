@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 600" role="img" aria-label="Decorative outline map of Morocco">
+  <title>Morocco outline — decorative forecast background</title>
+  <desc>A simplified, locally redrawn country silhouette used only as a low-contrast background behind the five-day forecast cards. It is not a geographic navigation reference and should not be used to infer borders, distances, or travel routes.</desc>
+  <path d="M118 58
+    C145 43 174 34 204 38
+    L247 45 276 64 303 67 326 83
+    349 89 365 108 361 132 345 151
+    363 171 379 195 371 220 386 244
+    374 268 387 292 370 319 362 347
+    343 372 333 401 320 430 304 456
+    291 485 276 513 254 537 231 550
+    208 544 191 526 178 500 159 479
+    146 452 130 432 123 405 132 377
+    143 350 154 322 163 294 173 266
+    183 237 190 208 201 181 195 158
+    179 143 164 127 144 112 126 91 Z"
+    fill="#123B35" fill-opacity="0.22"
+    stroke="#087E78" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M207 58 C226 78 244 93 264 111 M175 158 C204 177 225 195 241 222 M147 350 C182 364 205 388 221 416"
+    fill="none" stroke="#087E78" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="236" cy="255" r="8" fill="#B4233A" fill-opacity="0.65"/>
+</svg>

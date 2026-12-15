@@ -5,7 +5,7 @@ void main() {
   group('isTravelWeatherCacheFresh', () {
     final now = DateTime(2026, 12, 7, 12);
 
-    test('accepts cache younger than six hours on the same local date', () {
+    test('accepts weather cache younger than six hours', () {
       expect(
         isTravelWeatherCacheFresh(DateTime(2026, 12, 7, 7), now),
         isTrue,
@@ -19,10 +19,10 @@ void main() {
       );
     });
 
-    test('rejects previous-day prayer times even when less than six hours old', () {
+    test('accepts weather cache across midnight when younger than six hours', () {
       expect(
         isTravelWeatherCacheFresh(DateTime(2026, 12, 7, 23), DateTime(2026, 12, 8, 1)),
-        isFalse,
+        isTrue,
       );
     });
 
@@ -33,4 +33,39 @@ void main() {
       );
     });
   });
+  group('isTravelPrayerTimesCacheFresh', () {
+    final now = DateTime(2026, 12, 7, 12);
+
+    test('accepts prayer times from the same local day when younger than six hours', () {
+      expect(
+        isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 7, 7), now),
+        isTrue,
+      );
+    });
+
+    test('rejects previous-day prayer times even when less than six hours old', () {
+      expect(
+        isTravelPrayerTimesCacheFresh(
+          DateTime(2026, 12, 6, 23),
+          DateTime(2026, 12, 7, 1),
+        ),
+        isFalse,
+      );
+    });
+
+    test('rejects prayer times at or beyond six hours', () {
+      expect(
+        isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 7, 6), now),
+        isFalse,
+      );
+    });
+
+    test('rejects future prayer timestamps', () {
+      expect(
+        isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 7, 12, 1), now),
+        isFalse,
+      );
+    });
+  });
+
 }

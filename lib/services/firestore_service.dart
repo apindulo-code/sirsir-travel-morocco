@@ -108,56 +108,6 @@ class FirestoreService {
   Stream<QuerySnapshot<Map<String, dynamic>>> watchTravelNews() =>
       _db.collection('travel_news').snapshots();
 
-  /// Stores a booking for the authenticated user.
-  /// This records an in-app request, not a confirmed carrier reservation.
-  Future<String> createBooking({
-    required String origin,
-    required String destination,
-    required DateTime travelDate,
-    required String passengerName,
-    required String passengerPhone,
-    required String providerName,
-    required num displayedPrice,
-    String currency = 'MAD',
-  }) async {
-    final uid = _uid;
-    final ref = await _db.collection('bookings').add({
-      'userId': uid,
-      'origin': origin,
-      'destination': destination,
-      'travelDate': Timestamp.fromDate(travelDate),
-      'passengerName': passengerName.trim(),
-      'passengerPhone': passengerPhone.trim(),
-      'providerName': providerName,
-      'displayedPrice': displayedPrice,
-      'currency': currency,
-      'status': 'requested',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-    return ref.id;
-  }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchMyBookings() {
-    final uid = _uid;
-    return _db
-        .collection('bookings')
-        .where('userId', isEqualTo: uid)
-        .snapshots();
-  }
-
-  Future<void> cancelMyBooking(String bookingId) async {
-    final uid = _uid;
-    final ref = _db.collection('bookings').doc(bookingId);
-    final snapshot = await ref.get();
-    if (!snapshot.exists || snapshot.data()?['userId'] != uid) {
-      throw StateError('الحجز غير موجود أو لا تملك صلاحية تعديله.');
-    }
-    await ref.update({
-      'status': 'cancelled',
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-  }
-
   /// Reviews are private to their author because documents contain a UID.
   Stream<QuerySnapshot<Map<String, dynamic>>> watchReviews() {
     final uid = _uid;

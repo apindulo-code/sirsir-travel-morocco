@@ -33,9 +33,12 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | `stadium_adrar_agadir.jpg` | Adrar Stadium, Agadir (provided by project owner) | Project owner | Not stated by provider | https://drive.google.com/file/d/1we7Uq7L0Nrj95c-2RTAgjkPtRSAwoeKK/view | 2026-12-14 |
 | `stadium_fes.jpg` | ملعب فاس (provided by project owner) | Project owner | Not stated by provider | https://drive.google.com/file/d/1jcOljDSxVMY4C9M2P5TANrUwBzaKscY-/view | 2026-12-14 |
 
+| `ctm_bus_front.jpg` | Irizar i6 n°5309 (vue avant gauche) - Compagnie de Transports au Maroc (Chambéry).jpg | Anthony Levrot | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Irizar_i6_n%C2%B05309_(vue_avant_gauche)_-_Compagnie_de_Transports_au_Maroc_(Chamb%C3%A9ry).jpg | 2026-12-15 |
+| `ctm_bus_rear.jpg` | Irizar i6 n°5309 (vue arrière gauche) - Compagnie de Transports au Maroc (Chambéry).jpg | Anthony Levrot | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Irizar_i6_n%C2%B05309_(vue_arri%C3%A8re_gauche)_-_Compagnie_de_Transports_au_Maroc_(Chamb%C3%A9ry).jpg | 2026-12-15 |
+
 ## Conversion and attribution record
 
-Destination photographs are resized to a maximum 1800 px on the longest edge and JPEG-recompressed for app performance. The image content is not composited or otherwise altered. Source checksums are verified before optimization.
+Destination photographs are resized to a maximum 1800 px on the longest edge (the CTM images are 1600 px) and JPEG-recompressed for app performance. The image content is not composited or otherwise altered. Source checksums are verified before optimization.
 
 ## Original in-app vector artwork
 
@@ -46,3 +49,6 @@ The following assets are original SirSir Travel Morocco designs created for this
 | `home/north-morocco-hero.svg` | Original northern Morocco landscape illustration | Internal project artwork |
 | `banners/world-cup-2030.svg` | Original Morocco–Spain–Portugal 2030 promotional banner illustration | Internal project artwork |
 | `lib/widgets/north_morocco_hero.dart` | `_NorthMoroccoHeroPainter` Canvas-based offline hero background | Original in-app code artwork |
+
+
+- `morocco_map.svg` — decorative Morocco outline used behind the five-day forecast. Redrawn locally as a low-contrast UI illustration with reference to [Wikimedia Commons — Map of Morocco.svg](https://commons.wikimedia.org/wiki/File:Map_of_Morocco.svg), by Amjahed; the referenced source is released into the public domain. The local illustration is not a navigation map.
