@@ -1476,7 +1476,7 @@ class StadiumDetailsScreen extends StatelessWidget {
               ),
             SizedBox(height: 20),
             Text(
-              'هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.',
+              tr('هذه الملاعب ضمن برنامج SONARGES للطريق إلى 2030. لا تعتبر هذه الصفحة إعلاناً عن تخصيص مباريات FIFA أو استضافة مباراة بعينها.'),
               style: TextStyle(color: Colors.grey),
             ),
           ],
