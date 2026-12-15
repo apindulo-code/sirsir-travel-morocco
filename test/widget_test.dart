@@ -250,39 +250,24 @@ void main() {
     }
   });
 
-  testWidgets('booking form avoids overflow on a narrow phone viewport', (tester) async {
-    tester.view.physicalSize = const Size(320, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          size: Size(320, 800),
-          textScaler: TextScaler.linear(1.4),
-        ),
-        child: MaterialApp(
-          home: BookingScreen(
-            trip: const Trip(
-              company: 'CTM',
-              origin: 'طنجة',
-              destination: 'الدار البيضاء',
-              departure: '08:30',
-              arrival: '13:30',
-              price: 140,
-              type: 'حافلة عادية',
-            ),
-            travelDate: DateTime(2026, 12, 15),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('بيانات المسافر'), findsOneWidget);
-    expect(find.text('الاسم الكامل'), findsOneWidget);
-    expect(find.text('رقم الهاتف'), findsOneWidget);
+  testWidgets('home no longer exposes the simulated trip search', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen(useMockData: true)));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('ابحث عن رحلتك'), findsNothing);
+    expect(find.text('ابحث عن الرحلات'), findsNothing);
+    expect(find.text('إنشاء حجز تجريبي'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('booking shortcut opens official provider portals only', (tester) async {
+    appLanguage.value = 'ar';
+    await tester.pumpWidget(const MaterialApp(home: BookingsScreen()));
+    expect(find.text('الحجز يتم على الموقع الرسمي للشركة'), findsOneWidget);
+    expect(find.text('ONCF'), findsOneWidget);
+    expect(find.text('CTM'), findsOneWidget);
+    expect(find.text('RAM'), findsOneWidget);
+    expect(find.text('ADM'), findsOneWidget);
   });
 
   testWidgets('mock weather and prayer dashboard fits a narrow viewport without overflow', (tester) async {
