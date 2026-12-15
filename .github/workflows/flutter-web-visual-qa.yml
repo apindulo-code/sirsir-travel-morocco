@@ -8,6 +8,7 @@ on:
       - feature/sirsir-final-validation
       - feature/v2.2-final-polish
       - feature/v2.3-final-fixes
+      - feature/v2.4.0-final-fixes
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,13 @@ jobs:
       - name: Run Flutter unit and widget tests
         run: flutter test
 
+      - name: Install free image audit dependencies
+        run: python3 -m pip install --disable-pip-version-check Pillow ImageHash
+
+      - name: Audit destination images for perceptual duplicates
+        run: python3 scripts/check_image_duplicates.py --output-dir artifacts/image-duplicates
+
+
       - name: Build deterministic Flutter Web QA app
         run: flutter build web --debug --target lib/main_visual_qa.dart
 
@@ -85,6 +93,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-flutter-web-visual-qa
-          path: artifacts/visual-qa/
+          path: |
+            artifacts/visual-qa/
+            artifacts/image-duplicates/
           if-no-files-found: error
           retention-days: 14
