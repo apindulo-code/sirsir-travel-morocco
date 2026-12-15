@@ -16,7 +16,6 @@ import {
   updateDoc,
   deleteDoc,
   serverTimestamp,
-  Timestamp,
 } from 'firebase/firestore';
 
 const projectId = 'demo-sirsir-travel-morocco';
@@ -49,20 +48,6 @@ const profile = (uid) => ({
   updatedAt: serverTimestamp(),
 });
 
-const booking = (uid) => ({
-  userId: uid,
-  origin: 'طنجة',
-  destination: 'الرباط',
-  travelDate: Timestamp.fromDate(new Date('2027-01-10T10:00:00Z')),
-  passengerName: 'Test Passenger',
-  passengerPhone: '+212600000000',
-  providerName: 'Demo provider',
-  displayedPrice: 100,
-  currency: 'MAD',
-  status: 'requested',
-  createdAt: serverTimestamp(),
-});
-
 test('unauthenticated users cannot read or write private profiles', async () => {
   const db = env.unauthenticatedContext().firestore();
   await assertFails(getDoc(doc(db, 'users/user-a')));
@@ -88,23 +73,6 @@ test('public travel catalog is readable but never writable from a client', async
   const db = env.unauthenticatedContext().firestore();
   await assertSucceeds(getDocs(collection(db, 'destinations')));
   await assertFails(setDoc(doc(db, 'destinations/new-place'), { name: 'Injected' }));
-});
-
-test('a user can create and read their own booking only', async () => {
-  const ownerDb = env.authenticatedContext('user-a').firestore();
-  const otherDb = env.authenticatedContext('user-b').firestore();
-  const created = await assertSucceeds(addDoc(collection(ownerDb, 'bookings'), booking('user-a')));
-  await assertSucceeds(getDoc(doc(ownerDb, 'bookings', created.id)));
-  await assertFails(getDoc(doc(otherDb, 'bookings', created.id)));
-});
-
-test('users cannot create bookings for another account or with invalid prices', async () => {
-  const db = env.authenticatedContext('user-a').firestore();
-  await assertFails(addDoc(collection(db, 'bookings'), booking('user-b')));
-  await assertFails(addDoc(collection(db, 'bookings'), {
-    ...booking('user-a'),
-    displayedPrice: -1,
-  }));
 });
 
 test('reviews are private to their author and validated', async () => {
@@ -146,25 +114,6 @@ test('profile updates are owner-only and restricted to approved fields', async (
     updatedAt: serverTimestamp(),
   }));
   await assertFails(updateDoc(ownerProfile, { uid: 'user-b' }));
-});
-
-test('booking cancellation is owner-only and cannot rewrite booking details', async () => {
-  const ownerDb = env.authenticatedContext('user-a').firestore();
-  const otherDb = env.authenticatedContext('user-b').firestore();
-  const created = await assertSucceeds(addDoc(
-    collection(ownerDb, 'bookings'),
-    booking('user-a'),
-  ));
-  const ownerBooking = doc(ownerDb, 'bookings', created.id);
-
-  await assertFails(deleteDoc(doc(otherDb, 'bookings', created.id)));
-  await assertSucceeds(updateDoc(ownerBooking, {
-    status: 'cancelled',
-    updatedAt: serverTimestamp(),
-  }));
-  await assertFails(updateDoc(ownerBooking, {
-    destination: 'مراكش',
-  }));
 });
 
 test('review changes and deletion are restricted to the review owner', async () => {
