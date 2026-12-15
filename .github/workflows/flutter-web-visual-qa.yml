@@ -58,7 +58,6 @@ jobs:
           .venv-image-audit/bin/python -m pip install --disable-pip-version-check Pillow ImageHash
 
       - name: Audit destination images for perceptual duplicates
-        continue-on-error: true
         run: .venv-image-audit/bin/python scripts/check_image_duplicates.py --output-dir artifacts/image-duplicates
 
 

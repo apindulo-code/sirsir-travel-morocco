@@ -205,5 +205,8 @@ test('legacy booking documents are read-delete only; new booking writes are deni
     userId: 'user-a',
     status: 'requested',
   }));
+  await assertFails(updateDoc(doc(ownerDb, 'bookings/legacy-record'), {
+    status: 'confirmed',
+  }));
   await assertSucceeds(deleteDoc(doc(ownerDb, 'bookings/legacy-record')));
 });

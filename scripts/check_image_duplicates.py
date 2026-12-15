@@ -29,7 +29,7 @@ def main() -> int:
     parser.add_argument(
         "--threshold",
         type=int,
-        default=8,
+        default=9,
         help="Report pairs with Hamming distance strictly below this value.",
     )
     args = parser.parse_args()
@@ -95,7 +95,7 @@ def main() -> int:
 
     print(json.dumps(report, indent=2, ensure_ascii=False))
     print(f"\nReports written to: {json_path} and {markdown_path}")
-    return 1 if unreadable else 0
+    return 1 if pairs or unreadable else 0
 
 
 if __name__ == "__main__":
