@@ -230,7 +230,7 @@ class V2TransportPanorama extends StatelessWidget {
       Text(_v2Label(language, 'بانوراما النقل', 'Transport panorama', 'Panorama des transports', 'Panorama de transporte'),
         style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF14243A))),
       const SizedBox(height: 10),
-      SizedBox(height: 116, child: ListView.separated(
+      SizedBox(height: 136, child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: entries.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
