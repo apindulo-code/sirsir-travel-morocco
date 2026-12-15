@@ -159,6 +159,7 @@ try {
     'stadium_tanger.jpg',
     'stadium_tanger_outside.jpg',
     'stadium_marrakech.jpg',
+    'morocco_map.svg',
   ]) {
     const url = `${baseURL}/assets/assets/images/destinations/${asset}`;
     const response = await discover.request.get(url);
