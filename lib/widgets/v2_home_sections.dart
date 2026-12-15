@@ -240,9 +240,14 @@ class V2TransportPanorama extends StatelessWidget {
           final card = _TransportPanoramaCard(
             onTap: () => _open(item.$7),
             child: Stack(children: [
-              if (item.$8 != null)
+              if (item.$2 == 'CTM')
+                Positioned.fill(child: Row(children: [
+                  Expanded(child: Image.asset('assets/images/destinations/ctm_bus_front.jpg', fit: BoxFit.cover)),
+                  Expanded(child: Image.asset('assets/images/destinations/ctm_bus_rear.jpg', fit: BoxFit.cover)),
+                ])),
+              if (item.$2 != 'CTM' && item.$8 != null)
                 Positioned.fill(child: Image.asset(item.$8!, fit: BoxFit.cover)),
-              if (item.$8 == null)
+              if (item.$2 != 'CTM' && item.$8 == null)
                 const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
                     colors: [Color(0xFF153C56), Color(0xFF087E78), Color(0xFF17243A)]),
