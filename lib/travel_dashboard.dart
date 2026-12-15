@@ -14,7 +14,13 @@ const Duration travelNewsTickerDuration = Duration(seconds: 50);
 
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
   final age = now.difference(savedAt);
-  return !age.isNegative && age <= const Duration(hours: 6);
+  final isSameLocalDate =
+      savedAt.year == now.year &&
+      savedAt.month == now.month &&
+      savedAt.day == now.day;
+  return isSameLocalDate &&
+      !age.isNegative &&
+      age <= const Duration(hours: 6);
 }
 
 typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
