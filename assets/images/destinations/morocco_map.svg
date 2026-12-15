@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 600" role="img" aria-label="Decorative outline map of Morocco">
+  <title>Morocco outline — decorative forecast background</title>
+  <desc>A simplified, locally redrawn country silhouette used only as a low-contrast background behind the five-day forecast cards. It is not a geographic navigation reference and should not be used to infer borders, distances, or travel routes.</desc>
   <path d="M118 58
     C145 43 174 34 204 38
     L247 45 276 64 303 67 326 83
