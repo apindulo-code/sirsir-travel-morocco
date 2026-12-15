@@ -31,6 +31,11 @@ void main() {
     const approvedBrandLiterals = {
       'SirSir Travel Morocco',
       'SIIR SIIR TRAVEL MOROCCO',
+      'العربية',
+      'English',
+      'Français',
+      'Español',
+      '•  ',
       'Nusuk',
       'haj.gov.sa',
       'nusuk.sa',
