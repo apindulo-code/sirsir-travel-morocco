@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const baseURL = process.env.VISUAL_QA_BASE_URL ?? 'http://127.0.0.1:4173';
 const output = 'artifacts/visual-qa';
@@ -12,7 +12,30 @@ const report = {
   assets: [],
   browserErrors: [],
   overflowWarnings: [],
+  assertions: [],
 };
+
+const source = await readFile('lib/main.dart', 'utf8');
+const forbiddenBookingTokens = [
+  'ResultsScreen',
+  'BookingScreen',
+  'TicketScreen',
+  'TripCard',
+  'sampleTrips',
+  'BookingStore',
+  'ابحث عن رحلتك',
+  'ابحث عن الرحلات',
+  'إنشاء حجز تجريبي',
+];
+const remainingBookingTokens = forbiddenBookingTokens.filter(token => source.includes(token));
+if (remainingBookingTokens.length) {
+  throw new Error(`Simulated booking code remains: ${remainingBookingTokens.join(', ')}`);
+}
+report.assertions.push({
+  name: 'simulated-trip-search-and-booking-removed',
+  passed: true,
+  checkedTokens: forbiddenBookingTokens,
+});
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
