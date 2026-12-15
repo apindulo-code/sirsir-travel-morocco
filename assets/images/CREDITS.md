@@ -46,3 +46,6 @@ The following assets are original SirSir Travel Morocco designs created for this
 | `home/north-morocco-hero.svg` | Original northern Morocco landscape illustration | Internal project artwork |
 | `banners/world-cup-2030.svg` | Original Morocco–Spain–Portugal 2030 promotional banner illustration | Internal project artwork |
 | `lib/widgets/north_morocco_hero.dart` | `_NorthMoroccoHeroPainter` Canvas-based offline hero background | Original in-app code artwork |
+
+
+- `morocco_map.svg` — decorative Morocco outline used behind the five-day forecast. Redrawn locally as a low-contrast UI illustration with reference to [Wikimedia Commons — Map of Morocco.svg](https://commons.wikimedia.org/wiki/File:Map_of_Morocco.svg), by Amjahed; the referenced source is released into the public domain. The local illustration is not a navigation map.
