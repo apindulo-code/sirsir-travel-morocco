@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'services/widget_data_service.dart';
 import 'services/file_storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,11 +15,7 @@ const Duration travelNewsTickerDuration = Duration(seconds: 50);
 
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
   final age = now.difference(savedAt);
-  return !age.isNegative &&
-      age <= const Duration(hours: 6) &&
-      savedAt.year == now.year &&
-      savedAt.month == now.month &&
-      savedAt.day == now.day;
+  return !age.isNegative && age <= const Duration(hours: 6);
 }
 
 typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
@@ -84,8 +81,12 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.": ["Wave height is low in the current reading, but this does not guarantee safe swimming or fishing.", "La hauteur des vagues est faible selon la mesure actuelle, mais cela ne garantit pas la sécurité de la baignade ou de la pêche.", "La altura del oleaje es baja según la lectura actual, pero esto no garantiza que nadar o pescar sea seguro."],
       "تحديث البيانات": ["Refresh data", "Actualiser les données", "Actualizar datos"],
       "مؤشرات بحرية": ["Marine indicators", "Indicateurs marins", "Indicadores marinos"],
-      "المدّ العالي": ["High tide", "Marée haute", "Marea alta"],
-      "الجزر المنخفض": ["Low tide", "Marée basse", "Marea baja"],
+      "أعلى مستوى متوقع": ["Highest forecast level", "Niveau maximal prévu", "Nivel máximo previsto"],
+      "أدنى مستوى متوقع": ["Lowest forecast level", "Niveau minimal prévu", "Nivel mínimo previsto"],
+      "مؤشر تقديري (نافذة 3 أيام)": ["Indicative estimate (3-day window)", "Indicateur estimatif (fenêtre de 3 jours)", "Indicador estimativo (ventana de 3 días)"],
+      "القيم مشتقة من نموذج Open-Meteo Marine API، وليست توقيتات مد وجزر فلكية دقيقة.": ["Values are derived from the Open-Meteo Marine API model and are not precise astronomical tide times.", "Les valeurs proviennent du modèle Open-Meteo Marine API et ne sont pas des horaires astronomiques précis des marées.", "Los valores proceden del modelo Open-Meteo Marine API y no son horarios astronómicos precisos de mareas."],
+      "نشاط الأسماك: تقديري بناءً على مستوى البحر": ["Fish activity: estimated from sea level", "Activité des poissons : estimation basée sur le niveau de la mer", "Actividad de los peces: estimación basada en el nivel del mar"],
+      "البيانات قديمة - يرجى التحديث": ["Saved data is stale — please refresh", "Les données enregistrées sont obsolètes — veuillez actualiser", "Los datos guardados están desactualizados — actualiza"],
       "غير متاح حالياً": ["Currently unavailable", "Indisponible actuellement", "No disponible actualmente"],
       "نشاط الأسماك": ["Fish activity", "Activité des poissons", "Actividad de los peces"],
       "لا توجد بيانات موثوقة متاحة": ["No reliable data available", "Aucune donnée fiable disponible", "No hay datos fiables disponibles"],
@@ -486,6 +487,20 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         return false;
       }
       final cachedAt = DateTime.fromMillisecondsSinceEpoch(savedAt);
+      if (!isTravelWeatherCacheFresh(cachedAt, DateTime.now())) {
+        if (mounted && requestGeneration == _weatherRequestGeneration) {
+          setState(() {
+            weather = null;
+            prayer = null;
+            sea = null;
+            dataUpdatedAt = null;
+            usingCachedData = false;
+            loading = false;
+            error = _tr('البيانات قديمة - يرجى التحديث');
+          });
+        }
+        return false;
+      }
       setState(() {
         weather = cachedWeather;
         prayer = cachedPrayer;
@@ -613,7 +628,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         lon,
         requestGeneration: requestGeneration,
       );
-      if (!restored && mounted && requestGeneration == _weatherRequestGeneration) {
+      if (!restored && mounted && requestGeneration == _weatherRequestGeneration && error == null) {
         setState(() {
           loading = false;
           usingCachedData = false;
@@ -978,13 +993,21 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 colors: [Color(0xFFE7F1F0), Color(0xFFD9E8EA), Color(0xFFF1E9E4)],
               ),
             ),
-            child: Stack(children: [
-              PositionedDirectional(
-                end: -18,
-                top: -38,
-                child: Icon(Icons.map_outlined, size: 190,
-                    color: Color(0xFF123B35).withValues(alpha: .055)),
-              ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: .36,
+                      child: SvgPicture.asset(
+                        'assets/images/destinations/morocco_map.svg',
+                        fit: BoxFit.contain,
+                        alignment: AlignmentDirectional.centerEnd,
+                      ),
+                    ),
+                  ),
+                ),
               ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: (d['time'] as List).length,
@@ -1033,7 +1056,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 );
               },
             ),
-          ]),
+          ])),
         ),
         ],
         Container(
@@ -1072,15 +1095,23 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ],
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: _seaGlassMetric(_tr('المدّ العالي'), _formatTide(tideExtremes?['high']))),
+              Expanded(child: _seaGlassMetric(_tr('أعلى مستوى متوقع'), _formatTide(tideExtremes?['high']))),
               const SizedBox(width: 8),
-              Expanded(child: _seaGlassMetric(_tr('الجزر المنخفض'), _formatTide(tideExtremes?['low']))),
+              Expanded(child: _seaGlassMetric(_tr('أدنى مستوى متوقع'), _formatTide(tideExtremes?['low']))),
+            ]),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(child: Text(_tr('مؤشر تقديري (نافذة 3 أيام)'), style: const TextStyle(color: Colors.white70, fontSize: 10))),
+              Tooltip(
+                message: _tr('القيم مشتقة من نموذج Open-Meteo Marine API، وليست توقيتات مد وجزر فلكية دقيقة.'),
+                child: const Icon(Icons.info_outline, color: Colors.white70, size: 18),
+              ),
             ]),
             const SizedBox(height: 9),
             Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               decoration: BoxDecoration(color: const Color(0xFFFFD45E).withValues(alpha: .17), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFFD45E).withValues(alpha: .52))),
               child: Row(children: [const Icon(Icons.set_meal_rounded, color: Color(0xFFFFD45E), size: 20), const SizedBox(width: 9),
-                Expanded(child: Text('${_tr('نشاط الأسماك')}: $fishActivityLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
+                Expanded(child: Text('${_tr('نشاط الأسماك: تقديري بناءً على مستوى البحر')} • $fishActivityLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
               ]),
             ),
             const SizedBox(height: 6),
