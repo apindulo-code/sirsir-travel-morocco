@@ -68,49 +68,6 @@ service cloud.firestore {
       // No user subcollections are used by the app. Unmatched paths are denied below.
     }
 
-    match /bookings/{bookingId} {
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly([
-          'userId', 'origin', 'destination', 'travelDate',
-          'passengerName', 'passengerPhone', 'providerName',
-          'displayedPrice', 'currency', 'status', 'createdAt'
-        ])
-        && request.resource.data.keys().hasAll([
-          'userId', 'origin', 'destination', 'travelDate',
-          'passengerName', 'passengerPhone', 'providerName',
-          'displayedPrice', 'currency', 'status', 'createdAt'
-        ])
-        && request.resource.data.userId == request.auth.uid
-        && request.resource.data.origin is string
-        && request.resource.data.origin.size() > 0
-        && request.resource.data.origin.size() <= 100
-        && request.resource.data.destination is string
-        && request.resource.data.destination.size() > 0
-        && request.resource.data.destination.size() <= 100
-        && request.resource.data.travelDate is timestamp
-        && request.resource.data.passengerName is string
-        && request.resource.data.passengerName.size() > 0
-        && request.resource.data.passengerName.size() <= 100
-        && request.resource.data.passengerPhone is string
-        && request.resource.data.passengerPhone.size() >= 6
-        && request.resource.data.passengerPhone.size() <= 24
-        && request.resource.data.providerName is string
-        && request.resource.data.providerName.size() > 0
-        && request.resource.data.providerName.size() <= 100
-        && request.resource.data.displayedPrice is number
-        && request.resource.data.displayedPrice >= 0
-        && request.resource.data.currency == 'MAD'
-        && request.resource.data.status == 'requested'
-        && request.resource.data.createdAt is timestamp;
-      allow read, delete: if owns(resource.data.userId);
-      allow update: if owns(resource.data.userId)
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status == 'cancelled'
-        && request.resource.data.updatedAt is timestamp;
-    }
-
     match /reviews/{reviewId} {
       // Reviews contain a Firebase UID; keep them private to their author.
       allow read: if owns(resource.data.userId);
