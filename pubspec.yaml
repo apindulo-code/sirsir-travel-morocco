@@ -25,7 +25,7 @@ dependencies:
   workmanager: ^0.10.10
   path_provider: ^2.1.5
   share_plus: ^13.3.1
-  xml: ^7.1.0
+  xml: ^7.0.1
   flutter_svg: ^2.2.0
 
 dev_dependencies:
