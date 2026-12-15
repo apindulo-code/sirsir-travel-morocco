@@ -53,10 +53,12 @@ jobs:
         run: flutter test
 
       - name: Install free image audit dependencies
-        run: python3 -m pip install --disable-pip-version-check Pillow ImageHash
+        run: |
+          python3 -m venv .venv-image-audit
+          .venv-image-audit/bin/python -m pip install --disable-pip-version-check Pillow ImageHash
 
       - name: Audit destination images for perceptual duplicates
-        run: python3 scripts/check_image_duplicates.py --output-dir artifacts/image-duplicates
+        run: .venv-image-audit/bin/python scripts/check_image_duplicates.py --output-dir artifacts/image-duplicates
 
 
       - name: Build deterministic Flutter Web QA app
