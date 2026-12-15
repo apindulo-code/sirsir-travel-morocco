@@ -114,6 +114,8 @@ try {
   const weather = await openScreen('weather-dashboard', 390, 844, 'ar', 'weather');
   await weather.screenshot({ path: `${output}/weather-dashboard-loaded.png`, fullPage: false });
   report.screens.push({ name: 'weather-dashboard-loaded', screenshot: `${output}/weather-dashboard-loaded.png` });
+  await weather.screenshot({ path: `${output}/weather-dashboard-full.png`, fullPage: true });
+  report.screens.push({ name: 'weather-dashboard-full', fullPage: true, screenshot: `${output}/weather-dashboard-full.png` });
   await weather.screenshot({ path: `${output}/news-ticker-arabic-frame-1.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-arabic-frame-1', language: 'ar', screenshot: `${output}/news-ticker-arabic-frame-1.png` });
   await weather.waitForTimeout(2200);
