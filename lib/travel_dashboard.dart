@@ -9,8 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
-/// Weather and prayer data are travel-sensitive: never show an old cache as current.
-/// Prayer times also expire at the device's local date boundary.
+/// Weather and prayer cache entries expire after six hours; future timestamps are rejected.
 const Duration travelNewsTickerDuration = Duration(seconds: 50);
 
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
@@ -1023,7 +1022,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                   width: 126,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5F2F0).withValues(alpha: .96),
+                    color: Colors.white.withValues(alpha: .96),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFF087E78).withValues(alpha: .30)),
                   ),
