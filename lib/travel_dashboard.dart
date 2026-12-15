@@ -1007,6 +1007,23 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                     ),
                   ),
                 ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: .12),
+                          Colors.transparent,
+                          const Color(0xFF123B35).withValues(alpha: .06),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: (d['time'] as List).length,
