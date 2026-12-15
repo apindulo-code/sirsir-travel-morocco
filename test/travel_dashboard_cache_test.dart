@@ -50,7 +50,8 @@ Future<void> _pumpDashboardWithCache(
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: TravelDashboard(
+        body: SingleChildScrollView(
+          child: TravelDashboard(
           language: 'ar',
           dataLoader: ({
             required double latitude,
@@ -59,6 +60,7 @@ Future<void> _pumpDashboardWithCache(
           }) async {
             throw StateError('offline test fixture');
           },
+          ),
         ),
       ),
     ),
