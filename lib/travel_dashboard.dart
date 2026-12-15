@@ -9,10 +9,16 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
-/// Weather and prayer cache entries expire after six hours; future timestamps are rejected.
+/// Weather cache entries expire after six hours; future timestamps are rejected.
 const Duration travelNewsTickerDuration = Duration(seconds: 50);
 
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
+  final age = now.difference(savedAt);
+  return !age.isNegative && age <= const Duration(hours: 6);
+}
+
+/// Prayer times are valid only on the local calendar day they were saved.
+bool isTravelPrayerTimesCacheFresh(DateTime savedAt, DateTime now) {
   final age = now.difference(savedAt);
   final isSameLocalDate =
       savedAt.year == now.year &&
@@ -20,7 +26,7 @@ bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
       savedAt.day == now.day;
   return isSameLocalDate &&
       !age.isNegative &&
-      age <= const Duration(hours: 6);
+      age < const Duration(hours: 6);
 }
 
 typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
@@ -508,7 +514,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       }
       setState(() {
         weather = cachedWeather;
-        prayer = cachedPrayer;
+        prayer = isTravelPrayerTimesCacheFresh(cachedAt, DateTime.now())
+            ? cachedPrayer
+            : null;
         sea = cachedSea is Map<String, dynamic> ? cachedSea : null;
         dataUpdatedAt = cachedAt;
         usingCachedData = true;
