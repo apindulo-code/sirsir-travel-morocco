@@ -68,6 +68,13 @@ service cloud.firestore {
       // No user subcollections are used by the app. Unmatched paths are denied below.
     }
 
+    // Legacy booking documents are retained only so account deletion can
+    // read and remove the owner's historical records. New booking writes are disabled.
+    match /bookings/{bookingId} {
+      allow read, delete: if owns(resource.data.userId);
+      allow create, update: if false;
+    }
+
     match /reviews/{reviewId} {
       // Reviews contain a Firebase UID; keep them private to their author.
       allow read: if owns(resource.data.userId);
