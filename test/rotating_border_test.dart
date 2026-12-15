@@ -5,7 +5,7 @@ import 'package:sirsir_travel_morocco/widgets/v2_home_sections.dart';
 void main() {
   testWidgets('Bookings, ONCF, CTM and RAM render animated rotating red borders',
       (tester) async {
-    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -27,7 +27,7 @@ void main() {
             child: SizedBox(
               height: 900,
               child: MediaQuery(
-                data: const MediaQueryData(size: Size(400, 1000)),
+                data: const MediaQueryData(size: Size(800, 1000)),
                 child: const TickerMode(
                   enabled: true,
                   child: V2TransportPanorama(
