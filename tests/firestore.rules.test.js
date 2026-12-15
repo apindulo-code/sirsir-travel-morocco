@@ -190,19 +190,20 @@ test('profile creation rejects unsupported languages and unexpected fields', asy
   }));
 });
 
-test('booking creation rejects unexpected fields, currencies and statuses', async () => {
-  const db = env.authenticatedContext('user-a').firestore();
-
-  await assertFails(addDoc(collection(db, 'bookings'), {
-    ...booking('user-a'),
-    currency: 'USD',
+test('legacy booking documents are read-delete only; new booking writes are denied', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'bookings/legacy-record'), {
+      userId: 'user-a',
+      status: 'requested',
+    });
+  });
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+  const otherDb = env.authenticatedContext('user-b').firestore();
+  await assertSucceeds(getDoc(doc(ownerDb, 'bookings/legacy-record')));
+  await assertFails(getDoc(doc(otherDb, 'bookings/legacy-record')));
+  await assertFails(addDoc(collection(ownerDb, 'bookings'), {
+    userId: 'user-a',
+    status: 'requested',
   }));
-  await assertFails(addDoc(collection(db, 'bookings'), {
-    ...booking('user-a'),
-    status: 'confirmed',
-  }));
-  await assertFails(addDoc(collection(db, 'bookings'), {
-    ...booking('user-a'),
-    isAdmin: true,
-  }));
+  await assertSucceeds(deleteDoc(doc(ownerDb, 'bookings/legacy-record')));
 });
