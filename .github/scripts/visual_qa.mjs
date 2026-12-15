@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const baseURL = process.env.VISUAL_QA_BASE_URL ?? 'http://127.0.0.1:4173';
 const output = 'artifacts/visual-qa';
@@ -15,7 +15,17 @@ const report = {
   assertions: [],
 };
 
-const source = await readFile('lib/main.dart', 'utf8');
+async function dartFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async entry => {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) return dartFiles(path);
+    return entry.isFile() && path.endsWith('.dart') ? [path] : [];
+  }));
+  return nested.flat();
+}
+const sourceFiles = await dartFiles('lib');
+const source = (await Promise.all(sourceFiles.map(path => readFile(path, 'utf8')))).join('\n');
 const forbiddenBookingTokens = [
   'ResultsScreen',
   'BookingScreen',
@@ -23,17 +33,22 @@ const forbiddenBookingTokens = [
   'TripCard',
   'sampleTrips',
   'BookingStore',
+  'createBooking',
+  'watchMyBookings',
+  'cancelMyBooking',
   'ابحث عن رحلتك',
   'ابحث عن الرحلات',
   'إنشاء حجز تجريبي',
+  'لا يصدر تذكرة',
 ];
 const remainingBookingTokens = forbiddenBookingTokens.filter(token => source.includes(token));
 if (remainingBookingTokens.length) {
-  throw new Error(`Simulated booking code remains: ${remainingBookingTokens.join(', ')}`);
+  throw new Error(`Simulated booking code or route remains: ${remainingBookingTokens.join(', ')}`);
 }
 report.assertions.push({
   name: 'simulated-trip-search-and-booking-removed',
   passed: true,
+  sourceFilesScanned: sourceFiles.length,
   checkedTokens: forbiddenBookingTokens,
 });
 
