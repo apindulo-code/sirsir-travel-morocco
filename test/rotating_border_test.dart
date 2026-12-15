@@ -5,15 +5,36 @@ import 'package:sirsir_travel_morocco/widgets/v2_home_sections.dart';
 void main() {
   testWidgets('Bookings, ONCF, CTM and RAM render animated rotating red borders',
       (tester) async {
+    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      debugPrint('═══ FLUTTER ERROR DETAILS ═══');
+      debugPrint('message: ${details.exceptionAsString()}');
+      debugPrint('context: ${details.context}');
+      debugPrint('library: ${details.library}');
+      debugPrint('stack: ${details.stack}');
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: TickerMode(
-              enabled: true,
-              child: V2TransportPanorama(
-                onBookings: _noop,
-                onRoute: _noop,
+            child: SizedBox(
+              height: 900,
+              child: MediaQuery(
+                data: const MediaQueryData(size: Size(400, 1000)),
+                child: const TickerMode(
+                  enabled: true,
+                  child: V2TransportPanorama(
+                    onBookings: _noop,
+                    onRoute: _noop,
+                  ),
+                ),
               ),
             ),
           ),
