@@ -194,7 +194,7 @@ def _license_metadata(ext: dict) -> dict:
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not license_url.startswith("https://creativecommons.org/licenses/") and "CC0" not in license_name.upper():
+    if not re.match(r"^https?://creativecommons\\.org/licenses/", license_url, re.I):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
@@ -311,7 +311,10 @@ def _matches_target(filename: str, page: dict, info: dict) -> bool:
         slug = Path(filename).stem.split("_", 1)[1].replace("_", " ").lower()
         words = [w for w in re.findall(r"[a-z0-9]+", slug) if w not in {"morocco", "traditional"}]
         groups = [(w,) for w in words]
-    return all(any(term in text for term in alternatives) for alternatives in groups)
+    def contains_term(term: str) -> bool:
+        pattern = r"(?<![a-z0-9])" + re.escape(term.lower()).replace(r"\\ ", r"\\s+") + r"(?![a-z0-9])"
+        return re.search(pattern, text) is not None
+    return all(any(contains_term(term) for term in alternatives) for alternatives in groups)
 
 def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
     phrase = _query_for(filename, category)
@@ -345,15 +348,18 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 rejected.append(f"{title}: rejected because title/description does not match target")
                 continue
             source_page = info.get("descriptionurl", "")
-            if not source_page or source_page in USED_SOURCE_PAGES or not source_page.startswith("https://commons.wikimedia.org/wiki/File:"):
-                rejected.append(f"{title}: missing or duplicate Commons source page")
+            file_url = info.get("url", "")
+            if (not source_page or source_page in USED_SOURCE_PAGES
+                    or not source_page.startswith("https://commons.wikimedia.org/wiki/File:")
+                    or not file_url.startswith("https://upload.wikimedia.org/")):
+                rejected.append(f"{title}: missing/duplicate Commons page or original file URL")
                 continue
-            image_url = info.get("thumburl") or info.get("url")
+            image_url = info.get("thumburl") or file_url
             if image_url:
                 candidates[title] = {
                     "commons_filename": title.removeprefix("File:"),
                     "source_page": source_page,
-                    "source_file_url": info.get("url", ""),
+                    "source_file_url": file_url,
                     "download_url": image_url, **license_data,
                 }
         if candidates:
@@ -484,6 +490,8 @@ def main() -> int:
         and counts == expected
         and len({x["source_page"] for x in manifest}) == 106
         and len({x["sha256"] for x in manifest}) == 106
+        and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
+        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/", "http://creativecommons.org/licenses/")) for x in manifest)
         and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
     )
     if complete:
