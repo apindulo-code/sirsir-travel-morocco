@@ -32,6 +32,8 @@ jobs:
           python-version: '3.12'
       - name: Install image dependencies
         run: python -m pip install --disable-pip-version-check requests Pillow
+      - name: Validate downloader syntax
+        run: python -m py_compile scripts/download_photo_library.py
       - name: Download and validate Commons images
         run: python scripts/download_photo_library.py
       - name: Preserve partial download results

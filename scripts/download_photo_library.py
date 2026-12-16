@@ -29,8 +29,9 @@ STAGING = ROOT / ".photo-library-staging"
 REPORTS = ROOT / "reports"
 MANIFEST_PATH = REPORTS / "photo_library_manifest.json"
 FAILURES_PATH = REPORTS / "failures.json"
-MAX_WIDTH = 1600
-MAX_BYTES = 500_000
+MAX_WIDTH = 1080
+MAX_HEIGHT = 1080
+MAX_BYTES = 5_000_000  # 5 MB (decimal)
 TIMEOUT = 35
 MAX_ATTEMPTS = 4
 RETRY_DELAYS = (4, 12, 30)
@@ -192,10 +193,16 @@ def _license_metadata(ext: dict) -> dict:
     license_name = field("LicenseShortName") or field("UsageTerms")
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
+    license_url = field("LicenseUrl")
+    if not license_url.startswith("https://creativecommons.org/licenses/") and "CC0" not in license_name.upper():
+        raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
+    author = field("Artist")
+    if not author:
+        raise ValueError("Missing creator/author attribution metadata")
     return {
-        "author": field("Artist") or "Not stated in Commons metadata",
-        "license": license_name, "license_url": field("LicenseUrl"),
-        "attribution": field("Credit") or field("Artist"),
+        "author": author,
+        "license": license_name, "license_url": license_url,
+        "attribution": field("Attribution") or field("Credit") or author,
     }
 
 
@@ -293,7 +300,9 @@ TARGET_GROUPS = {
 def _candidate_text(page: dict, info: dict) -> str:
     ext = info.get("extmetadata", {})
     description = _clean(str(ext.get("ImageDescription", {}).get("value", "")))
-    return (page.get("title", "") + " " + description).lower()
+    categories = _clean(str(ext.get("Categories", {}).get("value", "")))
+    credit = _clean(str(ext.get("Credit", {}).get("value", "")))
+    return " ".join((page.get("title", ""), description, categories, credit)).lower()
 
 def _matches_target(filename: str, page: dict, info: dict) -> bool:
     text = _candidate_text(page, info)
@@ -336,7 +345,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 rejected.append(f"{title}: rejected because title/description does not match target")
                 continue
             source_page = info.get("descriptionurl", "")
-            if not source_page or source_page in USED_SOURCE_PAGES:
+            if not source_page or source_page in USED_SOURCE_PAGES or not source_page.startswith("https://commons.wikimedia.org/wiki/File:"):
                 rejected.append(f"{title}: missing or duplicate Commons source page")
                 continue
             image_url = info.get("thumburl") or info.get("url")
@@ -344,6 +353,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 candidates[title] = {
                     "commons_filename": title.removeprefix("File:"),
                     "source_page": source_page,
+                    "source_file_url": info.get("url", ""),
                     "download_url": image_url, **license_data,
                 }
         if candidates:
@@ -355,7 +365,6 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
     chosen = sorted(candidates.values(), key=lambda item: (
         "CC BY-SA" not in item["license"], len(item["commons_filename"])
     ))[0]
-    USED_SOURCE_PAGES.add(chosen["source_page"])
     return chosen
 
 def _compress_image(content: bytes) -> tuple[bytes, int, int]:
@@ -363,17 +372,15 @@ def _compress_image(content: bytes) -> tuple[bytes, int, int]:
         source.verify()
     with Image.open(BytesIO(content)) as source:
         original = source.convert("RGB")
-        for max_dimension in (MAX_WIDTH, 1400, 1200, 1000, 800, 600):
+        for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
             image = original.copy()
-            if image.width > max_dimension:
-                height = round(image.height * max_dimension / image.width)
-                image = image.resize((max_dimension, height), Image.Resampling.LANCZOS)
+            image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
             for quality in (84, 78, 72, 66, 60, 54, 48, 42, 36):
                 output = BytesIO()
                 image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
                 if output.tell() <= MAX_BYTES:
                     return output.getvalue(), image.width, image.height
-    raise ValueError("Image cannot be compressed below 500,000 bytes after controlled resizing")
+    raise ValueError("Image cannot be compressed below 5,000,000 bytes after resizing to at most 1080x1080")
 
 def download_one(session: requests.Session, filename: str, category: str, _legacy_url: str) -> dict:
     last_error = "unknown error"
@@ -393,6 +400,7 @@ def download_one(session: requests.Session, filename: str, category: str, _legac
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(encoded)
             USED_SHA256.add(digest)
+            USED_SOURCE_PAGES.add(metadata["source_page"])
             return {
                 "filename": filename, "category": category,
                 "path": str((OUTPUT / category / filename).relative_to(ROOT)),
@@ -476,7 +484,7 @@ def main() -> int:
         and counts == expected
         and len({x["source_page"] for x in manifest}) == 106
         and len({x["sha256"] for x in manifest}) == 106
-        and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH for x in manifest)
+        and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
     )
     if complete:
         shutil.rmtree(OUTPUT, ignore_errors=True)
@@ -485,11 +493,11 @@ def main() -> int:
         logging.info("All 106 images passed strict validation; atomically replaced collection.")
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "Wikimedia Commons",
+        "source": "Wikimedia Commons", "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
         "accepted_licenses": ["CC BY-SA", "CC0"],
         "expected_count": 106, "downloaded_count": len(manifest),
         "failure_count": len(failures), "category_counts": counts,
-        "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH,
+        "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
         "complete": complete, "images": manifest,
     }
     MANIFEST_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
