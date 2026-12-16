@@ -11,6 +11,7 @@ import json
 import logging
 import random
 import re
+import socket
 import time
 from datetime import datetime, timezone
 from io import BytesIO
@@ -227,6 +228,17 @@ def download_one(session: requests.Session, filename: str, category: str, url: s
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     REPORTS.mkdir(parents=True, exist_ok=True)
+    # Fail fast when the execution environment has no DNS; do not waste minutes
+    # retrying all 106 files against a resolver that cannot resolve Wikimedia.
+    for attempt, delay in enumerate((0, 5, 15), 1):
+        try:
+            socket.getaddrinfo("commons.wikimedia.org", 443)
+            break
+        except socket.gaierror as exc:
+            logging.error("Wikimedia DNS preflight %d/3 failed: %s", attempt, exc)
+            if attempt == 3:
+                raise SystemExit("Wikimedia DNS unavailable after 3 preflight attempts; no images were downloaded.") from exc
+            time.sleep(delay)
     session = make_session()
     manifest, failures = [], []
     entries = [line.split("|", 2) for line in SOURCES.splitlines() if line.strip()]
