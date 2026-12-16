@@ -397,6 +397,64 @@ def _candidate_score(filename: str, page: dict, info: dict) -> int:
     return score
 
 
+def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
+    phrase = _query_for(filename, category)
+    slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
+    query_variants = list(dict.fromkeys([phrase, f'"{slug}" Morocco']))
+    candidates = {}
+    rejected = []
+    for query_index, query in enumerate(query_variants):
+        response = session.get("https://commons.wikimedia.org/w/api.php", params={
+            "action": "query", "format": "json", "formatversion": 2,
+            "generator": "search", "gsrsearch": "filetype:bitmap " + query,
+            "gsrnamespace": 6, "gsrlimit": 20, "prop": "imageinfo",
+            "iiprop": "url|extmetadata", "iiurlwidth": MAX_WIDTH,
+        }, timeout=TIMEOUT)
+        response.raise_for_status()
+        pages = response.json().get("query", {}).get("pages", [])
+        for page in pages:
+            infos = page.get("imageinfo") or []
+            if not infos:
+                continue
+            info = infos[0]
+            title = page.get("title", "")
+            if title in candidates or title in REJECTED_COMMONS_TITLES:
+                continue
+            try:
+                license_data = _license_metadata(info.get("extmetadata", {}))
+            except ValueError as exc:
+                rejected.append(f"{title}: {exc}")
+                continue
+            if not _matches_target(filename, page, info):
+                rejected.append(f"{title}: rejected by target-specific relevance rules")
+                continue
+            source_page = info.get("descriptionurl", "")
+            file_url = info.get("url", "")
+            if (not source_page or source_page in USED_SOURCE_PAGES
+                    or not source_page.startswith("https://commons.wikimedia.org/wiki/File:")
+                    or not file_url.startswith("https://upload.wikimedia.org/")):
+                rejected.append(f"{title}: missing/duplicate Commons page or original file URL")
+                continue
+            image_url = info.get("thumburl") or file_url
+            if image_url:
+                title_text, description, categories = _metadata_parts(page, info)
+                candidates[title] = {
+                    "commons_filename": title.removeprefix("File:"),
+                    "source_page": source_page, "source_file_url": file_url,
+                    "commons_description": description, "commons_categories": categories,
+                    "relevance_score": _candidate_score(filename, page, info),
+                    "download_url": image_url, **license_data,
+                }
+        if query_index < len(query_variants) - 1:
+            time.sleep(QUERY_GAP_SECONDS)
+    if not candidates:
+        detail = "; ".join(rejected[:5]) or "No relevant Commons image pages found"
+        raise ValueError(f"No relevant CC BY-SA/CC0 Commons image found for {filename}. {detail}")
+    return sorted(candidates.values(), key=lambda item: (
+        -item["relevance_score"], "CC BY-SA" not in item["license"], len(item["commons_filename"])
+    ))[0]
+
+
 def _compress_image(content: bytes) -> tuple[bytes, int, int]:
     with Image.open(BytesIO(content)) as source:
         source.verify()
@@ -405,7 +463,7 @@ def _compress_image(content: bytes) -> tuple[bytes, int, int]:
         for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
             image = original.copy()
             image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
-            for quality in (92, 88, 84, 80, 76, 72, 68, 64):
+            for quality in (84, 78, 72, 66, 60, 54, 48, 42, 36):
                 output = BytesIO()
                 image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
                 if output.tell() <= MAX_BYTES:
@@ -538,63 +596,7 @@ def main() -> int:
     return 0 if complete else 2
 
 if __name__ == "__main__":
-    raise SystemExit(main())def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
-    phrase = _query_for(filename, category)
-    slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
-    query_variants = list(dict.fromkeys([phrase, f'"{slug}" Morocco']))
-    candidates = {}
-    rejected = []
-    for query_index, query in enumerate(query_variants):
-        response = session.get("https://commons.wikimedia.org/w/api.php", params={
-            "action": "query", "format": "json", "formatversion": 2,
-            "generator": "search", "gsrsearch": "filetype:bitmap " + query,
-            "gsrnamespace": 6, "gsrlimit": 20, "prop": "imageinfo",
-            "iiprop": "url|extmetadata", "iiurlwidth": MAX_WIDTH,
-        }, timeout=TIMEOUT)
-        response.raise_for_status()
-        pages = response.json().get("query", {}).get("pages", [])
-        for page in pages:
-            infos = page.get("imageinfo") or []
-            if not infos:
-                continue
-            info = infos[0]
-            title = page.get("title", "")
-            if title in candidates or title in REJECTED_COMMONS_TITLES:
-                continue
-            try:
-                license_data = _license_metadata(info.get("extmetadata", {}))
-            except ValueError as exc:
-                rejected.append(f"{title}: {exc}")
-                continue
-            if not _matches_target(filename, page, info):
-                rejected.append(f"{title}: rejected by target-specific relevance rules")
-                continue
-            source_page = info.get("descriptionurl", "")
-            file_url = info.get("url", "")
-            if (not source_page or source_page in USED_SOURCE_PAGES
-                    or not source_page.startswith("https://commons.wikimedia.org/wiki/File:")
-                    or not file_url.startswith("https://upload.wikimedia.org/")):
-                rejected.append(f"{title}: missing/duplicate Commons page or original file URL")
-                continue
-            image_url = info.get("thumburl") or file_url
-            if image_url:
-                title_text, description, categories = _metadata_parts(page, info)
-                candidates[title] = {
-                    "commons_filename": title.removeprefix("File:"),
-                    "source_page": source_page, "source_file_url": file_url,
-                    "commons_description": description, "commons_categories": categories,
-                    "relevance_score": _candidate_score(filename, page, info),
-                    "download_url": image_url, **license_data,
-                }
-        if query_index < len(query_variants) - 1:
-            time.sleep(QUERY_GAP_SECONDS)
-    if not candidates:
-        detail = "; ".join(rejected[:5]) or "No relevant Commons image pages found"
-        raise ValueError(f"No relevant CC BY-SA/CC0 Commons image found for {filename}. {detail}")
-    return sorted(candidates.values(), key=lambda item: (
-        -item["relevance_score"], "CC BY-SA" not in item["license"], len(item["commons_filename"])
-    ))[0]
-
+    raise SystemExit(main())
 
 def _compress_image(content: bytes) -> tuple[bytes, int, int]:
     with Image.open(BytesIO(content)) as source:
@@ -604,7 +606,7 @@ def _compress_image(content: bytes) -> tuple[bytes, int, int]:
         for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
             image = original.copy()
             image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
-            for quality in (84, 78, 72, 66, 60, 54, 48, 42, 36):
+            for quality in (92, 88, 84, 80, 76, 72, 68, 64):
                 output = BytesIO()
                 image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
                 if output.tell() <= MAX_BYTES:
