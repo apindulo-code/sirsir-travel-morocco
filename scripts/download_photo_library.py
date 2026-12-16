@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import random
+import signal
 import re
 import socket
 import time
@@ -28,10 +29,12 @@ MANIFEST_PATH = REPORTS / "photo_library_manifest.json"
 FAILURES_PATH = REPORTS / "failures.json"
 MAX_WIDTH = 1600
 MAX_BYTES = 500 * 1024
-TIMEOUT = 60
-MAX_ATTEMPTS = 4  # initial request plus three retries
-RETRY_DELAYS = (5, 15, 30)
-ALLOWED_LICENSE = re.compile(r"(CC0|CC BY-SA)", re.IGNORECASE)
+TIMEOUT = 35
+MAX_ATTEMPTS = 4
+RETRY_DELAYS = (4, 12, 30)
+REQUEST_GAP_SECONDS = 2.5
+ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\\s|$)|CC BY-SA(?:\\s|$))", re.IGNORECASE)
+STOP_REQUESTED = False
 
 # filename | category | Wikimedia Commons Special:FilePath URL
 SOURCES = """
@@ -145,85 +148,152 @@ city_ouarzazate.jpg|city|https://commons.wikimedia.org/wiki/Special:FilePath/Oua
 
 def make_session() -> requests.Session:
     session = requests.Session()
-    ua = random.choice([
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_6) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
-    ])
-    session.headers.update({"User-Agent": f"{ua} SirSirTravelPhotoLibrary/1.0 (Wikimedia Commons attribution audit)"})
+    session.headers.update({"User-Agent": "SirSirTravelMoroccoPhotoLibrary/2.0 (Wikimedia Commons licensed image audit; contact: project repository)"})
     return session
 
-def commons_metadata(session: requests.Session, final_url: str) -> dict:
-    filename = unquote(Path(urlparse(final_url).path).name)
-    if not filename:
-        raise ValueError(f"Could not determine Commons filename from redirect URL: {final_url}")
-    api = "https://commons.wikimedia.org/w/api.php"
-    response = session.get(api, params={
-        "action": "query", "format": "json", "formatversion": 2,
-        "titles": f"File:{filename}", "prop": "imageinfo",
-        "iiprop": "url|extmetadata",
-    }, timeout=TIMEOUT)
-    response.raise_for_status()
-    pages = response.json().get("query", {}).get("pages", [])
-    if not pages or pages[0].get("missing") or not pages[0].get("imageinfo"):
-        raise ValueError(f"Commons file metadata not found for File:{filename}")
-    info = pages[0]["imageinfo"][0]
-    ext = info.get("extmetadata", {})
+def _clean(value: str) -> str:
+    return re.sub(r"<[^>]+>", "", value or "").strip()
+
+
+def _query_for(filename: str, category: str) -> str:
+    slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
+    overrides = {
+        "tagine meat": "Moroccan lamb tagine", "tagine chicken": "Moroccan chicken tagine",
+        "mint tea": "Moroccan mint tea", "kaab ghazal": "Moroccan kaab el ghazal cookies",
+        "grilled meat": "Moroccan mechoui roast lamb", "grilled fish": "Moroccan grilled fish",
+        "souk vegetables": "Morocco souk vegetables market", "hassan2": "Hassan II Mosque Casablanca",
+        "qarawiyyin": "Al Quaraouiyine Mosque Fez", "ben youssef": "Ben Youssef Madrasa Marrakech",
+        "hassan mosque": "Hassan Tower Rabat", "high atlas": "High Atlas Mountains Morocco",
+        "merzouga": "Erg Chebbi dunes Merzouga Morocco", "ouzoud": "Ouzoud waterfalls Morocco",
+        "beach atlantic": "Atlantic coast beach Morocco", "beach med": "Mediterranean coast beach Morocco",
+        "wedding": "Moroccan traditional wedding", "hotel luxury": "luxury hotel Morocco",
+        "desert camp": "Sahara desert camp Morocco", "camel ride": "camel trekking Sahara Morocco",
+        "horse ride": "horse riding Morocco", "fes festival": "Fez Festival of World Sacred Music Morocco",
+        "grand taxi": "Morocco grand taxi", "petit taxi": "Morocco petit taxi",
+        "jemaa el fna": "Jemaa el-Fnaa Marrakech square", "ouarzazate": "Ouarzazate Morocco city",
+    }
+    phrase = overrides.get(slug.lower(), slug)
+    prefixes = {
+        "food": "Moroccan food", "craft": "Moroccan traditional craft", "arch": "Morocco architecture",
+        "nature": "Morocco landscape nature", "culture": "Moroccan culture tradition",
+        "stay": "Morocco accommodation", "exp": "Morocco tourism activity",
+        "event": "Morocco festival event", "transport": "Morocco transport", "city": "Morocco city",
+    }
+    return f'{prefixes[category]} "{phrase}"'
+
+
+def _license_metadata(ext: dict) -> dict:
     def field(key: str) -> str:
-        return re.sub(r"<[^>]+>", "", str(ext.get(key, {}).get("value", ""))).strip()
+        return _clean(str(ext.get(key, {}).get("value", "")))
     license_name = field("LicenseShortName") or field("UsageTerms")
-    if not ALLOWED_LICENSE.search(license_name):
+    if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
     return {
-        "commons_filename": filename,
-        "source_page": info.get("descriptionurl", ""),
         "author": field("Artist") or "Not stated in Commons metadata",
-        "license": license_name,
-        "license_url": field("LicenseUrl"),
+        "license": license_name, "license_url": field("LicenseUrl"),
         "attribution": field("Credit") or field("Artist"),
     }
 
-def download_one(session: requests.Session, filename: str, category: str, url: str) -> dict:
+
+def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
+    response = session.get("https://commons.wikimedia.org/w/api.php", params={
+        "action": "query", "format": "json", "formatversion": 2,
+        "generator": "search", "gsrsearch": "filetype:bitmap " + _query_for(filename, category),
+        "gsrnamespace": 6, "gsrlimit": 10, "prop": "imageinfo",
+        "iiprop": "url|extmetadata", "iiurlwidth": MAX_WIDTH,
+    }, timeout=TIMEOUT)
+    response.raise_for_status()
+    pages = response.json().get("query", {}).get("pages", [])
+    rejected = []
+    for page in pages:
+        infos = page.get("imageinfo") or []
+        if not infos:
+            continue
+        info = infos[0]
+        try:
+            license_data = _license_metadata(info.get("extmetadata", {}))
+        except ValueError as exc:
+            rejected.append(f'{page.get("title")}: {exc}')
+            continue
+        image_url = info.get("thumburl") or info.get("url")
+        if image_url:
+            return {
+                "commons_filename": page.get("title", "").removeprefix("File:"),
+                "source_page": info.get("descriptionurl", ""),
+                "download_url": image_url, **license_data,
+            }
+    detail = "; ".join(rejected[:3]) or "No matching image pages with image metadata"
+    raise ValueError(f"No Commons image found with an accepted license for {filename}. {detail}")
+
+
+def _compress_image(content: bytes) -> tuple[bytes, int, int]:
+    with Image.open(BytesIO(content)) as source:
+        source.verify()
+    with Image.open(BytesIO(content)) as source:
+        original = source.convert("RGB")
+        for max_dimension in (MAX_WIDTH, 1400, 1200, 1000):
+            image = original.copy()
+            if image.width > max_dimension:
+                height = round(image.height * max_dimension / image.width)
+                image = image.resize((max_dimension, height), Image.Resampling.LANCZOS)
+            for quality in (82, 75, 68, 60, 52):
+                output = BytesIO()
+                image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
+                if output.tell() <= MAX_BYTES:
+                    return output.getvalue(), image.width, image.height
+    raise ValueError("Image cannot be compressed below 500 KB without excessive downscaling")
+
+
+def download_one(session: requests.Session, filename: str, category: str, _legacy_url: str) -> dict:
     last_error = "unknown error"
     for attempt in range(MAX_ATTEMPTS):
         try:
-            response = session.get(url, timeout=TIMEOUT, allow_redirects=True)
+            metadata = _find_commons_image(session, filename, category)
+            response = session.get(metadata.pop("download_url"), timeout=TIMEOUT)
             response.raise_for_status()
             content_type = response.headers.get("Content-Type", "").lower()
             if not content_type.startswith("image/"):
-                raise ValueError(f"Non-image response: Content-Type={content_type!r}, final_url={response.url}")
-            metadata = commons_metadata(session, response.url)
-            with Image.open(BytesIO(response.content)) as source:
-                source.verify()
-            with Image.open(BytesIO(response.content)) as source:
-                image = source.convert("RGB")
-                if image.width > MAX_WIDTH:
-                    height = round(image.height * MAX_WIDTH / image.width)
-                    image = image.resize((MAX_WIDTH, height), Image.Resampling.LANCZOS)
-                output = BytesIO()
-                image.save(output, format="JPEG", quality=82, optimize=True, progressive=True)
-                if output.tell() > MAX_BYTES:
-                    output = BytesIO()
-                    image.save(output, format="JPEG", quality=75, optimize=True, progressive=True)
-                if output.tell() > MAX_BYTES:
-                    raise ValueError(f"Compressed image remains over 500 KB ({output.tell()} bytes)")
-                target = OUTPUT / category / filename
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(output.getvalue())
+                raise ValueError(f"Non-image response: Content-Type={content_type!r}")
+            encoded, width, height = _compress_image(response.content)
+            target = OUTPUT / category / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(encoded)
             return {
                 "filename": filename, "category": category,
-                "path": str(target.relative_to(ROOT)),
-                "source_url": url, **metadata,
-                "width": image.width, "height": image.height,
-                "bytes": target.stat().st_size,
+                "path": str(target.relative_to(ROOT)), **metadata,
+                "width": width, "height": height, "bytes": target.stat().st_size,
                 "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
             }
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else 0
+            last_error = f"HTTP {status}: {exc}"
+            if status == 404 or status in (400, 401, 403):
+                raise RuntimeError(last_error) from exc
+            if status == 429:
+                retry_after = exc.response.headers.get("Retry-After", "") if exc.response is not None else ""
+                try:
+                    delay = min(180, max(5, int(retry_after)))
+                except (TypeError, ValueError):
+                    delay = min(120, RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] * 2)
+            elif status >= 500 or status == 0:
+                delay = RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)]
+            else:
+                raise RuntimeError(last_error) from exc
+            logging.warning("%s attempt %d/%d: %s; waiting %ss", filename, attempt + 1, MAX_ATTEMPTS, last_error, delay)
+            if attempt < MAX_ATTEMPTS - 1:
+                time.sleep(delay + random.uniform(0, 2))
         except (requests.RequestException, ValueError, UnidentifiedImageError, OSError, KeyError) as exc:
             last_error = f"{type(exc).__name__}: {exc}"
             logging.warning("%s attempt %d/%d failed: %s", filename, attempt + 1, MAX_ATTEMPTS, last_error)
             if attempt < MAX_ATTEMPTS - 1:
-                time.sleep(RETRY_DELAYS[attempt])
+                time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] + random.uniform(0, 2))
     raise RuntimeError(last_error)
+
+
+def _handle_stop(_signum, _frame):
+    global STOP_REQUESTED
+    STOP_REQUESTED = True
+    logging.warning("Stop signal received; saving partial manifest and failures before exit.")
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -239,17 +309,23 @@ def main() -> int:
             if attempt == 3:
                 raise SystemExit("Wikimedia DNS unavailable after 3 preflight attempts; no images were downloaded.") from exc
             time.sleep(delay)
+    signal.signal(signal.SIGTERM, _handle_stop)
+    signal.signal(signal.SIGINT, _handle_stop)
     session = make_session()
     manifest, failures = [], []
     entries = [line.split("|", 2) for line in SOURCES.splitlines() if line.strip()]
     if len(entries) != 106:
         raise SystemExit(f"Source inventory must contain exactly 106 entries; found {len(entries)}")
     for index, (filename, category, url) in enumerate(entries, 1):
+        if STOP_REQUESTED:
+            break
         logging.info("[%d/106] %s", index, filename)
         try:
             manifest.append(download_one(session, filename, category, url))
         except Exception as exc:
             failures.append({"filename": filename, "category": category, "url": url, "error": str(exc)})
+        if index < len(entries) and not STOP_REQUESTED:
+            time.sleep(REQUEST_GAP_SECONDS)
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "Wikimedia Commons",
@@ -262,7 +338,7 @@ def main() -> int:
     MANIFEST_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     FAILURES_PATH.write_text(json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     logging.info("Finished: %d/106 images; %d failures", len(manifest), len(failures))
-    return 0 if len(manifest) >= 50 else 2
+    return 0 if len(manifest) == 106 and not STOP_REQUESTED else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
