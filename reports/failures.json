@@ -1,0 +1,380 @@
+[
+  {
+    "filename": "food_tagine_meat.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tajine_marocain.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_tagine_meat.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_tanjia.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tanjia.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_tanjia.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_baghrir.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Baghrir.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_baghrir.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_kaab_ghazal.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kaab_el_ghazel.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_kaab_ghazal.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_grilled_meat.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mechoui.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_grilled_meat.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_grilled_fish.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grilled_fish_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_grilled_fish.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "food_souk_vegetables.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_Marrakech.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for food_souk_vegetables.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_zellige.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zellige.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_zellige.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_lantern.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_lantern.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_lantern.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_door.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_door.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_door.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_souk.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_el_Had.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_souk.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_clay.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pottery_Safi.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_clay.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_henna.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Henna_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_henna.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "craft_soap.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_soap.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for craft_soap.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "arch_hassan2.jpg",
+    "category": "arch",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan_II_Mosque.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for arch_hassan2.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "arch_qarawiyyin.jpg",
+    "category": "arch",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Qarawiyyin_Mosque.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for arch_qarawiyyin.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "arch_ben_youssef.jpg",
+    "category": "arch",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ben_Youssef_Madrasa.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for arch_ben_youssef.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "arch_bab_mansour.jpg",
+    "category": "arch",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Mansour.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for arch_bab_mansour.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_high_atlas.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/High_Atlas.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_high_atlas.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_merzouga.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erg_Chebbi.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_merzouga.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_oasis.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Oasis_Ziz.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_oasis.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_ouzoud.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ouzoud_Falls.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_ouzoud.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_argan.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Argan_tree.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_argan.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_beach_atlantic.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Atlantic_beach_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_beach_atlantic.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_beach_med.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mediterranean_beach_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_beach_med.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_valley.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dades_Valley.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_valley.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "nature_forest.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Forest_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for nature_forest.jpg. File:Self-Portrait (c. 1907 ) - Adriano de Sousa Lopes (1879-1944) (32163840060).jpg: License not accepted (only CC BY-SA or CC0): CC BY 2.0; File:Self-Portrait (1917) - Adriano de Sousa Lopes (1879-1944) (39953870561).jpg: License not accepted (only CC BY-SA or CC0): CC BY 2.0; File:Portrait of Marguerite Sousa Lopes (1920) - Adriano de Sousa Lopes (1879-1944) (26154066528).jpg: License not accepted (only CC BY-SA or CC0): CC BY 2.0"
+  },
+  {
+    "filename": "culture_haik.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Haik.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_haik.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "culture_andalusian.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Andalusian_music.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_andalusian.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "culture_gnawa.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gnawa_music.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_gnawa.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "culture_wedding.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_wedding.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_wedding.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "culture_souk.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_souk.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_souk.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "culture_men.jpg",
+    "category": "culture",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_men_traditional.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for culture_men.jpg. File:Gravestone of a Tuskegee Airman.jpg: License not accepted (only CC BY-SA or CC0): CC BY 2.0; File:Maroc (Casablanca), 1947, Etienne, Charpentier (9428290449).jpg: License not accepted (only CC BY-SA or CC0): CC BY 2.0"
+  },
+  {
+    "filename": "stay_riad.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_Marrakech.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_riad.jpg. File:Accueil0003 NEW TERRASSE 3.jpg: License not accepted (only CC BY-SA or CC0): Public domain"
+  },
+  {
+    "filename": "stay_hotel_luxury.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Luxury_hotel_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_hotel_luxury.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_palace.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_palace_hotel.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_palace.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_desert_camp.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Desert_camp_Merzouga.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_desert_camp.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_guesthouse.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Guesthouse_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_guesthouse.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_modern_hotel.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Modern_hotel_Casablanca.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_modern_hotel.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_riad_fes.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_Fes.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_riad_fes.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "stay_tent.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Berber_tent.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for stay_tent.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_hammam.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hammam_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_hammam.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_spa.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Spa_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_spa.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_camel_ride.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Camel_ride_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_camel_ride.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_horse_ride.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Horse_ride_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_horse_ride.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_desert_bivouac.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bivouac_desert.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_desert_bivouac.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_trekking.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trekking_Atlas.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_trekking.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_cycling.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cycling_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_cycling.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "exp_fishing.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fishing_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_fishing.jpg. File:PIIGS Mk 4 map.png: License not accepted (only CC BY-SA or CC0): CC BY 3.0"
+  },
+  {
+    "filename": "exp_photography.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Photography_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_photography.jpg. File:La Palma in Canary Islands - satellite image ISS017-E-06820 lrg.jpg: License not accepted (only CC BY-SA or CC0): Public domain"
+  },
+  {
+    "filename": "exp_surf.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Surf_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for exp_surf.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_mawazine.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mawazine_Festival.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_mawazine.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_gnawa.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gnawa_Festival.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_gnawa.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_assilah.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Assilah_Festival.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_assilah.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_moussem.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moussem_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_moussem.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_souk.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_souk.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_fes_festival.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fes_Festival.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_fes_festival.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "event_eid.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eid_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for event_eid.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "transport_grand_taxi.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grand_taxi_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for transport_grand_taxi.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "transport_petit_taxi.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Petit_taxi_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for transport_petit_taxi.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "transport_rental.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Car_rental_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for transport_rental.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "city_rabat.jpg",
+    "category": "city",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat_Morocco.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for city_rabat.jpg. No matching image pages with image metadata"
+  },
+  {
+    "filename": "city_ouarzazate.jpg",
+    "category": "city",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ouarzazate.jpg",
+    "error": "ValueError: No Commons image found with an accepted license for city_ouarzazate.jpg. No matching image pages with image metadata"
+  }
+]
