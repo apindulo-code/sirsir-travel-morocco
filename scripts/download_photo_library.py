@@ -365,7 +365,7 @@ def _candidate_text(page: dict, info: dict) -> str:
 
 
 def _contains_term(text: str, term: str) -> bool:
-    pattern = r"(?<![a-z0-9])" + re.escape(term.lower()).replace(r"\\ ", r"\\s+") + r"(?![a-z0-9])"
+    pattern = r"(?<![a-z0-9])" + r"\\s+".join(re.escape(part.lower()) for part in term.split()) + r"(?![a-z0-9])"
     return re.search(pattern, text) is not None
 
 
