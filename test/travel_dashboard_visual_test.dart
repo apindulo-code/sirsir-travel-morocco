@@ -50,6 +50,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('مؤشر نشاط متوسط (تقديري)'), findsOneWidget);
     expect(find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is SeaStateGaugePainter), findsOneWidget);
+    expect(find.byIcon(Icons.navigation_rounded), findsOneWidget);
     expect(find.text('أعلى مستوى متوقع'), findsOneWidget);
     expect(find.text('أدنى مستوى متوقع'), findsOneWidget);
     expect(find.textContaining('مؤشر تقديري (نافذة 3 أيام)'), findsOneWidget);

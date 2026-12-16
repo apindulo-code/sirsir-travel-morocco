@@ -862,6 +862,31 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     return directions[((degrees.toDouble() % 360) / 45).round() % 8];
   }
 
+  Widget _seaWindMetric(dynamic speed, dynamic direction) {
+    final hasDirection = direction is num;
+    final directionLabel = hasDirection ? _compassDirection(direction) : _tr('غير متاح');
+    final speedLabel = speed is num ? '${speed.toString()} km/h' : _tr('غير متاحة');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: .24)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Transform.rotate(
+          angle: hasDirection ? direction.toDouble() * math.pi / 180 : 0,
+          child: Icon(hasDirection ? Icons.navigation_rounded : Icons.explore_outlined, color: const Color(0xFF58D7C8), size: 20),
+        ),
+        const SizedBox(width: 7),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_tr('الرياح'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          Text('$speedLabel • $directionLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+        ]),
+      ]),
+    );
+  }
+
   Widget _buildMarineTimeline() {
     final now = DateTime.now();
     final progress = (now.hour * 60 + now.minute) / 1440;
@@ -1203,8 +1228,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 _seaGlassMetric(_tr('درجة الحرارة'), c?['temperature_2m'] == null ? _tr('غير متاحة') : '${c!['temperature_2m']} °C'),
                 _seaGlassMetric(_tr('الضغط'), c?['pressure_msl'] == null ? _tr('غير متاح') : '${c!['pressure_msl']} hPa'),
                 _seaGlassMetric(_tr('الرطوبة'), c?['relative_humidity_2m'] == null ? _tr('غير متاحة') : '${c!['relative_humidity_2m']}%'),
-                _seaGlassMetric(_tr('الرياح'), c?['wind_speed_10m'] == null ? _tr('غير متاحة') : '${c!['wind_speed_10m']} km/h'),
-                _seaGlassMetric(_tr('اتجاه الرياح'), c?['wind_direction_10m'] == null ? _tr('غير متاح') : _compassDirection(c!['wind_direction_10m'])),
+                _seaWindMetric(c?['wind_speed_10m'], c?['wind_direction_10m']),
                 _seaGlassMetric(_tr('اتجاه الموج'), mc!['wave_direction'] == null ? _tr('غير متاح') : _compassDirection(mc!['wave_direction'])),
                 _seaGlassMetric(_tr('فترة الموج'), mc!['wave_period'] == null ? _tr('غير متاحة') : '${mc!['wave_period']} s'),
               ]),
