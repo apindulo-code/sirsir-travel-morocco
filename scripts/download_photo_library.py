@@ -194,7 +194,7 @@ def _license_metadata(ext: dict) -> dict:
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not re.match(r"^https?://creativecommons\\.org/licenses/", license_url, re.I):
+    if not re.match(r"^https?://creativecommons\.org/licenses/", license_url, re.I):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
