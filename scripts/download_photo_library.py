@@ -194,7 +194,7 @@ def _license_metadata(ext: dict) -> dict:
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not re.match(r"^https?://creativecommons\.org/licenses/", license_url, re.I):
+    if not re.match(r"^https?://creativecommons\.org/(?:licenses/by-sa/|publicdomain/zero/)", license_url, re.I):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
@@ -491,7 +491,7 @@ def main() -> int:
         and len({x["source_page"] for x in manifest}) == 106
         and len({x["sha256"] for x in manifest}) == 106
         and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
-        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/", "http://creativecommons.org/licenses/")) for x in manifest)
+        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/by-sa/", "http://creativecommons.org/licenses/by-sa/", "https://creativecommons.org/publicdomain/zero/", "http://creativecommons.org/publicdomain/zero/")) for x in manifest)
         and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
     )
     if complete:
