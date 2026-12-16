@@ -1307,7 +1307,7 @@ class BookingsScreen extends StatelessWidget {
                 leading: CircleAvatar(child: Icon(portal.$1)),
                 title: Text(portal.$2, style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(tr(portal.$3)),
-                trailing: const Icon(Icons.open_in_new),
+                trailing: const Icon(Icons.open_in_new, size: 17, color: Color(0xFF087E78)),
                 onTap: () => _open(context, portal.$4),
               ),
             ),
