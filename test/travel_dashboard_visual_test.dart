@@ -49,6 +49,7 @@ void main() {
     await tester.scrollUntilVisible(fish, 350, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('مؤشر نشاط متوسط (تقديري)'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is SeaStateGaugePainter), findsOneWidget);
     expect(find.text('أعلى مستوى متوقع'), findsOneWidget);
     expect(find.text('أدنى مستوى متوقع'), findsOneWidget);
     expect(find.textContaining('مؤشر تقديري (نافذة 3 أيام)'), findsOneWidget);
@@ -58,4 +59,23 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+  test('news ticker travels in the requested direction for each locale', () {
+    expect(
+      travelNewsTickerHorizontalOffset(isArabic: true, progress: 0, textWidth: 120, screenWidth: 360),
+      -120,
+    );
+    expect(
+      travelNewsTickerHorizontalOffset(isArabic: true, progress: 1, textWidth: 120, screenWidth: 360),
+      360,
+    );
+    expect(
+      travelNewsTickerHorizontalOffset(isArabic: false, progress: 0, textWidth: 120, screenWidth: 360),
+      360,
+    );
+    expect(
+      travelNewsTickerHorizontalOffset(isArabic: false, progress: 1, textWidth: 120, screenWidth: 360),
+      -120,
+    );
+  });
+
 }

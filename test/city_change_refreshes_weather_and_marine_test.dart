@@ -118,4 +118,55 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+
+  testWidgets('Dakhla keeps weather and prayer when marine data is unavailable', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    double? requestedLatitude;
+    double? requestedLongitude;
+    String? requestedCity;
+
+    Future<Map<String, dynamic>> dakhlaWeatherOnly({
+      required double latitude,
+      required double longitude,
+      required String city,
+    }) async {
+      requestedLatitude = latitude;
+      requestedLongitude = longitude;
+      requestedCity = city;
+      final today = DateTime.now();
+      return {
+        'weather': {
+          'current': {'temperature_2m': 21, 'relative_humidity_2m': 60, 'precipitation': 0, 'weather_code': 0, 'wind_speed_10m': 14, 'pressure_msl': 1012},
+          'daily': {
+            'time': List.generate(5, (i) => today.add(Duration(days: i)).toIso8601String().substring(0, 10)),
+            'weather_code': [0, 1, 2, 3, 0],
+            'temperature_2m_min': [15, 16, 14, 15, 16],
+            'temperature_2m_max': [24, 25, 23, 24, 25],
+            'precipitation_probability_max': [0, 5, 0, 10, 0],
+            'wind_speed_10m_max': [18, 19, 16, 20, 17],
+          },
+        },
+        'prayer': {'timings': {'Fajr': '05:30', 'Dhuhr': '12:20', 'Asr': '15:30', 'Maghrib': '18:05', 'Isha': '19:25'}},
+        'sea': null,
+      };
+    }
+
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: TravelDashboard(
+      language: 'ar', initialCity: 'الداخلة', dataLoader: dakhlaWeatherOnly,
+    )))));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(requestedCity, 'الداخلة');
+    expect(requestedLatitude, closeTo(23.6848, 0.00001));
+    expect(requestedLongitude, closeTo(-15.9580, 0.00001));
+    expect(find.text('21°'), findsOneWidget);
+    expect(find.text('مواقيت الصلاة'), findsOneWidget);
+    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
+    expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }

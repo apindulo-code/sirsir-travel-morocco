@@ -138,7 +138,28 @@ try {
   await weatherEnglish.waitForTimeout(2200);
   await weatherEnglish.screenshot({ path: `${output}/news-ticker-english-frame-2.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-english-frame-2', language: 'en', screenshot: `${output}/news-ticker-english-frame-2.png` });
+  await weatherEnglish.mouse.move(190, 720);
+  await weatherEnglish.mouse.wheel(0, 520);
+  await weatherEnglish.waitForTimeout(500);
+  await weatherEnglish.screenshot({ path: `${output}/weather-forecast-map-per-card.png`, fullPage: false });
+  report.screens.push({ name: 'weather-forecast-map-per-card', screenshot: `${output}/weather-forecast-map-per-card.png` });
+  await weatherEnglish.mouse.wheel(0, 520);
+  await weatherEnglish.waitForTimeout(500);
+  await weatherEnglish.screenshot({ path: `${output}/marine-dashboard-circular-gauge.png`, fullPage: false });
+  report.screens.push({ name: 'marine-dashboard-circular-gauge', screenshot: `${output}/marine-dashboard-circular-gauge.png` });
   await weatherEnglish.close();
+
+  const dakhlaPage = await chromium.launch({ headless: true });
+  const dakhlaBrowserPage = await dakhlaPage.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  await dakhlaBrowserPage.goto(`${baseURL}/?screen=weather&lang=ar&city=${encodeURIComponent('الداخلة')}`, { waitUntil: 'networkidle', timeout: 45000 });
+  const dakhlaText = await dakhlaBrowserPage.locator('body').innerText();
+  if (!dakhlaText.includes('بيانات البحر غير متاحة مؤقتاً') || dakhlaText.includes('تعذر جلب البيانات')) {
+    throw new Error('Dakhla partial-data visual assertion failed: weather/prayer must remain visible without the full-page error.');
+  }
+  await dakhlaBrowserPage.screenshot({ path: `${output}/weather-dakhla-partial-data.png`, fullPage: true });
+  report.screens.push({ name: 'weather-dakhla-partial-data', language: 'ar', screenshot: `${output}/weather-dakhla-partial-data.png` });
+  await dakhlaBrowserPage.close();
+  await dakhlaPage.close();
 
   const transport = await openScreen('transport', 390, 844, 'ar', 'transport');
   await transport.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
