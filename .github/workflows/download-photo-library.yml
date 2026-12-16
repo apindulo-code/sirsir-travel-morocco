@@ -19,7 +19,7 @@ concurrency:
 jobs:
   download-and-commit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out photo-library branch
         uses: actions/checkout@v4
@@ -34,7 +34,19 @@ jobs:
         run: python -m pip install --disable-pip-version-check requests Pillow
       - name: Download and validate Commons images
         run: python scripts/download_photo_library.py
+      - name: Preserve partial download results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo-library-results
+          path: |
+            assets/images/collection/
+            reports/photo_library_manifest.json
+            reports/failures.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Commit verified images and reports
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
