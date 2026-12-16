@@ -834,15 +834,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
   String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return _tr('ضباب');if(c>=51&&c<=67)return _tr('رذاذ أو أمطار');if(c>=71&&c<=86)return _tr('ثلوج');if(c>=95)return _tr('عواصف رعدية');return _tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return _tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return _tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return _tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
-  String _seaAdvice(dynamic value) {
-    final height = (value as num?)?.toDouble();
-    if (height == null) return _tr('لا تتوفر قراءة موثوقة للأمواج في هذه النقطة حالياً.');
-    if (height >= 2.5) return _tr('الأمواج مرتفعة: تجنب الاقتراب من الصخور والحواجز، واتبع تعليمات السلطات المحلية.');
-    if (height >= 1.5) return _tr('البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.');
-    if (height >= 0.8) return _tr('حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.');
-    return _tr('ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.');
-  }
-
   IconData _weatherIcon(dynamic value) {
     final code = (value as num?)?.toInt() ?? -1;
     if (code == 0) return Icons.wb_sunny_rounded;
