@@ -249,20 +249,20 @@ try {
   await discover.close();
 
   const booking = await openScreen('booking', 390, 844);
-  await booking.screenshot({ path: `${output}/booking-mobile.png`, fullPage: false });
+  await booking.screenshot({ path: `${output}/booking-official-portals-fixed-mobile.png`, fullPage: false });
   report.screens.push({
-    name: 'booking-mobile',
+    name: 'booking-official-portals-fixed-mobile',
     viewport: { width: 390, height: 844 },
-    screenshot: `${output}/booking-mobile.png`,
+    screenshot: `${output}/booking-official-portals-fixed-mobile.png`,
   });
   await booking.close();
 
   const bookingDesktop = await openScreen('booking', 1440, 1000);
-  await bookingDesktop.screenshot({ path: `${output}/booking-desktop.png`, fullPage: false });
+  await bookingDesktop.screenshot({ path: `${output}/booking-official-portals-fixed-desktop.png`, fullPage: false });
   report.screens.push({
-    name: 'booking-desktop',
+    name: 'booking-official-portals-fixed-desktop',
     viewport: { width: 1440, height: 1000 },
-    screenshot: `${output}/booking-desktop.png`,
+    screenshot: `${output}/booking-official-portals-fixed-desktop.png`,
   });
   await bookingDesktop.close();
 
