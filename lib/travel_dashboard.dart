@@ -1204,7 +1204,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               Text(_tr('مؤشرات بحرية'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
             ]),
             const SizedBox(height: 12),
-            if (mc?['wave_height'] == null) ...[
+            if (mc == null || mc['wave_height'] == null) ...[
               Row(children: [
                 const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFD36A)),
                 const SizedBox(width: 8),
