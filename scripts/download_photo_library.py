@@ -33,9 +33,10 @@ MAX_WIDTH = 1080
 MAX_HEIGHT = 1080
 MAX_BYTES = 5_000_000  # 5 MB (decimal)
 TIMEOUT = 35
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 3
 RETRY_DELAYS = (4, 12, 30)
-REQUEST_GAP_SECONDS = 1.25
+REQUEST_GAP_SECONDS = 3.0
+QUERY_GAP_SECONDS = 1.5
 ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY-SA(?:\s|$))", re.IGNORECASE)
 STOP_REQUESTED = False
 USED_SOURCE_PAGES: set[str] = set()
@@ -160,29 +161,43 @@ def _clean(value: str) -> str:
     return re.sub(r"<[^>]+>", "", value or "").strip()
 
 
+QUERY_OVERRIDES = {
+    "food_tagine_meat": "Moroccan lamb tagine tajine", "food_tagine_chicken": "Moroccan chicken tajine tagine",
+    "food_msemen": "Moroccan msemen msemmen rghaif", "food_grilled_meat": "Moroccan mechoui roast lamb",
+    "food_souk_vegetables": "Marrakech souk vegetables Morocco", "craft_zellige": "Moroccan zellige mosaic tiles Fes",
+    "craft_pottery": "Moroccan pottery ceramics Safi", "craft_carpet": "Moroccan Berber Amazigh carpet rug",
+    "craft_souk": "Morocco traditional souk craft market", "arch_hassan2": "Hassan II Mosque Casablanca Morocco",
+    "arch_hassan_mosque": "Hassan II Mosque Casablanca Morocco", "arch_qarawiyyin": "Al Quaraouiyine Mosque Fes Morocco",
+    "arch_koutoubia": "Koutoubia Mosque Marrakech Morocco", "arch_hassan_tower": "Hassan Tower Rabat Morocco",
+    "arch_badia": "El Badi Palace Marrakech Morocco", "arch_bab_mansour": "Bab Mansour Meknes Morocco",
+    "nature_ouzoud": "Ouzoud waterfalls Morocco", "nature_cedar": "Azrou Ifrane cedar forest Morocco",
+    "nature_beach_med": "Mediterranean beach Al Hoceima Tetouan Morocco", "nature_valley": "Dades Valley gorge Morocco",
+    "nature_lake": "Bin El Ouidane lake Morocco", "nature_forest": "Morocco cedar forest Ifrane Azrou",
+    "culture_amazigh": "Amazigh Berber traditional culture Morocco", "culture_men": "Moroccan men traditional clothing djellaba",
+    "stay_hotel_luxury": "luxury hotel resort Morocco Marrakech", "stay_guesthouse": "Moroccan guesthouse maison d'hotes",
+    "stay_modern_hotel": "modern hotel Casablanca Morocco", "stay_riad_fes": "traditional riad Fes Morocco",
+    "exp_hammam": "traditional Moroccan hammam", "exp_trekking": "High Atlas trekking hiking Morocco",
+    "exp_cycling": "cycling mountain bike Morocco Atlas", "event_mawazine": "Mawazine festival Rabat Morocco concert",
+    "event_gnawa": "Essaouira Gnaoua World Music Festival Morocco", "event_assilah": "Asilah International Cultural Festival Morocco",
+    "event_moussem": "Moussem Tan-Tan traditional festival Morocco", "event_festival": "Morocco traditional folk festival fantasia",
+    "event_fes_festival": "Fez Festival World Sacred Music Morocco", "event_eid": "Eid al Adha Morocco celebration",
+    "transport_train": "ONCF Morocco passenger train railway", "transport_bus": "Morocco city bus Marrakech Casablanca",
+    "transport_port": "Essaouira port Morocco fishing boats", "transport_airport": "Mohammed V International Airport Casablanca Morocco",
+    "transport_rental": "car rental agency Morocco", "city_agadir": "Agadir city panorama beach Morocco",
+    "city_essaouira": "Essaouira medina ramparts port Morocco", "city_tangier": "Tangier bay medina panorama Morocco",
+    "city_larache": "Larache old town port Morocco", "city_asilah": "Asilah medina ramparts Morocco",
+    "city_meknes": "Meknes medina Bab Mansour Morocco", "city_ouarzazate": "Ouarzazate city kasbah Morocco",
+}
+
 def _query_for(filename: str, category: str) -> str:
-    slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
-    overrides = {
-        "tagine meat": "Moroccan lamb tagine", "tagine chicken": "Moroccan chicken tagine",
-        "mint tea": "Moroccan mint tea", "kaab ghazal": "Moroccan kaab el ghazal cookies",
-        "grilled meat": "Moroccan mechoui roast lamb", "grilled fish": "Moroccan grilled fish",
-        "souk vegetables": "Morocco souk vegetables market", "hassan2": "Hassan II Mosque Casablanca",
-        "qarawiyyin": "Al Quaraouiyine Mosque Fez", "ben youssef": "Ben Youssef Madrasa Marrakech",
-        "hassan mosque": "Hassan Tower Rabat", "high atlas": "High Atlas Mountains Morocco",
-        "merzouga": "Erg Chebbi dunes Merzouga Morocco", "ouzoud": "Ouzoud waterfalls Morocco",
-        "beach atlantic": "Atlantic coast beach Morocco", "beach med": "Mediterranean coast beach Morocco",
-        "wedding": "Moroccan traditional wedding", "hotel luxury": "luxury hotel Morocco",
-        "desert camp": "Sahara desert camp Morocco", "camel ride": "camel trekking Sahara Morocco",
-        "horse ride": "horse riding Morocco", "fes festival": "Fez Festival of World Sacred Music Morocco",
-        "grand taxi": "Morocco grand taxi", "petit taxi": "Morocco petit taxi",
-        "jemaa el fna": "Jemaa el-Fnaa Marrakech square", "ouarzazate": "Ouarzazate Morocco city",
-    }
-    phrase = overrides.get(slug.lower(), slug)
+    slug = Path(filename).stem
+    if slug in QUERY_OVERRIDES:
+        return QUERY_OVERRIDES[slug]
+    phrase = slug.split("_", 1)[1].replace("_", " ")
     prefixes = {
         "food": "Moroccan food", "craft": "Moroccan traditional craft", "arch": "Morocco architecture",
-        "nature": "Morocco landscape nature", "culture": "Moroccan culture tradition",
-        "stay": "Morocco accommodation", "exp": "Morocco tourism activity",
-        "event": "Morocco festival event", "transport": "Morocco transport", "city": "Morocco city",
+        "nature": "Morocco landscape nature", "culture": "Moroccan culture tradition", "stay": "Morocco accommodation",
+        "exp": "Morocco tourism activity", "event": "Morocco festival event", "transport": "Morocco transport", "city": "Morocco city",
     }
     return f'{prefixes[category]} "{phrase}"'
 
@@ -207,126 +222,333 @@ def _license_metadata(ext: dict) -> dict:
 
 
 TARGET_GROUPS = {
-    "food_tagine_meat": [("tagine", "tajine"), ("lamb", "meat", "viande", "agneau", "beef")],
+    # Every tuple is required; terms inside each tuple are synonyms.
+    "food_tagine_meat": [("tagine", "tajine"), ("lamb", "meat", "viande", "agneau", "beef", "boeuf", "méchoui")],
     "food_tagine_chicken": [("tagine", "tajine"), ("chicken", "poulet")],
-    "food_tanjia": [("tanjia", "tangia")],
-    "food_baghrir": [("baghrir", "beghrir")],
-    "food_kaab_ghazal": [("kaab", "kaab el ghazal", "gazelle horn")],
-    "food_grilled_meat": [("mechoui", "grilled meat", "roast lamb")],
-    "food_grilled_fish": [("fish", "poisson"), ("grilled", "grill")],
-    "food_souk_vegetables": [("vegetable", "vegetables", "legume"), ("market", "souk")],
-    "craft_zellige": [("zellige", "mosaic tile", "moroccan tile")],
-    "craft_pottery": [("pottery", "ceramic", "ceramics", "poterie")],
-    "craft_leather": [("leather", "tannery", "tanner", "cuir")],
-    "craft_copper": [("copper", "metalwork", "brass")],
-    "craft_lantern": [("lantern", "lamp", "lampe")],
-    "craft_door": [("door", "porte"), ("moroccan", "fes", "marrakech")],
-    "craft_clay": [("clay", "pottery", "poterie")],
-    "craft_henna": [("henna", "henné")],
-    "craft_basket": [("basket", "baskets", "woven")],
-    "craft_soap": [("soap", "savon")],
-    "arch_hassan2": [("hassan ii", "hassan 2"), ("mosque", "mosquée")],
-    "arch_qarawiyyin": [("qarawiyyin", "quaraouiyine", "al qarawiyyin")],
-    "arch_hassan_tower": [("hassan",), ("tower", "tour")],
-    "arch_ben_youssef": [("ben youssef",), ("madrasa", "medersa")],
-    "arch_bahia": [("bahia",), ("palace", "palais")],
-    "arch_badia": [("badi", "badia"), ("palace", "palais")],
-    "arch_bab_mansour": [("bab mansour",), ("meknes", "morocco")],
-    "arch_hassan_mosque": [("hassan",), ("mosque", "mosquée")],
-    "arch_minaret": [("minaret",), ("morocco", "marrakech", "rabat", "fes")],
-    "nature_high_atlas": [("high atlas", "haut atlas", "atlas mountains")],
-    "nature_rif": [("rif",), ("mountain", "mountains", "montagne")],
-    "nature_merzouga": [("merzouga", "erg chebbi", "sahara dunes")],
+    "food_couscous": [("couscous", "couscos"), ("morocco", "maroc", "fes", "fez")],
+    "food_pastilla": [("pastilla", "bastilla", "bestilla"), ("morocco", "maroc", "chicken", "seafood")],
+    "food_harira": [("harira",), ("morocco", "maroc")],
+    "food_tanjia": [("tanjia", "tangia"), ("marrakech", "morocco", "maroc")],
+    "food_mint_tea": [("mint tea", "thé marocain", "thé à la menthe"), ("morocco", "maroc", "mint")],
+    "food_msemen": [("msemen", "msemmen", "rghaif", "rghayef"), ("morocco", "maroc")],
+    "food_baghrir": [("baghrir", "beghrir"), ("morocco", "maroc")],
+    "food_chebakia": [("chebakia", "chebakiya", "krioch"), ("morocco", "maroc")],
+    "food_kaab_ghazal": [("kaab el ghazal", "kaab", "gazelle horn"), ("morocco", "maroc", "moroccan")],
+    "food_grilled_meat": [("mechoui", "méchoui", "roast lamb", "grilled meat"), ("morocco", "maroc", "lamb", "agneau")],
+    "food_grilled_fish": [("fish", "poisson"), ("grilled", "grill"), ("morocco", "maroc")],
+    "food_souk_vegetables": [("vegetable", "vegetables", "légumes"), ("market", "souk"), ("morocco", "maroc", "marrakech")],
+    "food_bread": [("moroccan bread", "khobz", "pain marocain"), ("morocco", "maroc")],
+    "craft_zellige": [("zellige", "mosaic tile", "moroccan tile"), ("morocco", "maroc", "fes", "marrakech")],
+    "craft_pottery": [("pottery", "ceramic", "ceramics", "poterie"), ("morocco", "maroc", "safi", "fes")],
+    "craft_carpet": [("carpet", "rug", "tapis", "kilim"), ("berber", "amazigh", "morocco", "maroc")],
+    "craft_leather": [("leather", "tannery", "tanner", "cuir"), ("fes", "fez", "morocco", "maroc")],
+    "craft_copper": [("copper", "metalwork", "brass"), ("morocco", "maroc", "marrakech")],
+    "craft_lantern": [("lantern", "lamp", "lampe"), ("morocco", "maroc", "moroccan")],
+    "craft_door": [("door", "porte"), ("moroccan", "morocco", "maroc", "fes", "marrakech")],
+    "craft_souk": [("souk", "market"), ("morocco", "maroc", "marrakech", "agadir")],
+    "craft_clay": [("clay", "pottery", "poterie"), ("safi", "morocco", "maroc")],
+    "craft_henna": [("henna", "henné"), ("morocco", "maroc")],
+    "craft_basket": [("basket", "baskets", "woven"), ("morocco", "maroc", "berber", "amazigh")],
+    "craft_soap": [("soap", "savon", "savon beldi", "black soap"), ("morocco", "maroc", "beldi")],
+    "arch_hassan2": [("hassan ii", "hassan 2"), ("mosque", "mosquée"), ("casablanca", "morocco", "maroc")],
+    "arch_qarawiyyin": [("qarawiyyin", "quaraouiyine", "al qarawiyyin"), ("mosque", "mosquée", "university")],
+    "arch_koutoubia": [("koutoubia",), ("mosque", "mosquée", "minaret"), ("marrakech", "morocco", "maroc")],
+    "arch_hassan_tower": [("hassan tower", "tour hassan"), ("rabat", "morocco", "maroc")],
+    "arch_ben_youssef": [("ben youssef",), ("madrasa", "medersa"), ("marrakech", "morocco", "maroc")],
+    "arch_bahia": [("bahia",), ("palace", "palais"), ("marrakech", "morocco", "maroc")],
+    "arch_badia": [("badi", "badia", "el badi"), ("palace", "palais"), ("marrakech", "morocco", "maroc")],
+    "arch_bab_mansour": [("bab mansour",), ("meknes", "morocco", "maroc")],
+    "arch_hassan_mosque": [("hassan ii", "hassan 2"), ("mosque", "mosquée"), ("casablanca", "morocco", "maroc")],
+    "arch_minaret": [("minaret",), ("morocco", "maroc", "marrakech", "rabat", "fes", "fez")],
+    "nature_high_atlas": [("high atlas", "haut atlas", "atlas mountains"), ("morocco", "maroc")],
+    "nature_rif": [("rif",), ("mountain", "mountains", "montagne"), ("morocco", "maroc")],
+    "nature_merzouga": [("merzouga", "erg chebbi"), ("dune", "dunes", "sahara")],
     "nature_oasis": [("oasis",), ("morocco", "maroc", "ziz")],
     "nature_ouzoud": [("ouzoud",), ("waterfall", "falls", "cascade")],
-    "nature_argan": [("argan",), ("tree", "trees", "forest")],
-    "nature_beach_atlantic": [("atlantic",), ("beach", "coast", "ocean")],
-    "nature_beach_med": [("mediterranean",), ("beach", "coast", "plage")],
-    "nature_dunes": [("dune", "dunes"), ("sand", "sahara", "morocco")],
-    "nature_valley": [("dades", "valley", "gorge"), ("morocco", "maroc")],
-    "nature_sunset": [("sunset", "coucher de soleil"), ("morocco", "mehdia", "beach")],
+    "nature_cedar": [("cedar", "cedars", "cèdre"), ("morocco", "maroc", "azrou", "ifrane", "atlas")],
+    "nature_argan": [("argan",), ("tree", "trees", "forest", "arganeraie"), ("morocco", "maroc")],
+    "nature_beach_atlantic": [("atlantic",), ("beach", "coast", "ocean", "plage"), ("morocco", "maroc", "imsouane", "taghazout")],
+    "nature_beach_med": [("mediterranean", "méditerranée"), ("beach", "coast", "plage"), ("morocco", "maroc", "al hoceima", "tetouan", "nador")],
+    "nature_dunes": [("dune", "dunes"), ("sand", "sahara", "merzouga", "morocco", "maroc")],
+    "nature_valley": [("dades", "dadès", "valley", "gorge"), ("morocco", "maroc")],
+    "nature_sunset": [("sunset", "coucher de soleil"), ("morocco", "maroc", "mehdia", "taghazout", "beach")],
     "nature_toubkal": [("toubkal",), ("mountain", "national park", "atlas")],
     "nature_lake": [("lake", "lac"), ("morocco", "maroc", "bin el ouidane")],
-    "nature_forest": [("forest", "woodland", "forêt"), ("morocco", "maroc", "cedar")],
-    "culture_haik": [("haik", "hayek", "haïk")],
-    "culture_andalusian": [("andalusian", "andalou"), ("music", "musician")],
-    "culture_gnawa": [("gnawa", "gnaoua")],
-    "culture_amazigh": [("amazigh", "berber"), ("woman", "women", "costume", "dress", "music")],
-    "culture_wedding": [("wedding", "marriage", "mariage"), ("moroccan", "maroc")],
-    "culture_souk": [("souk", "market"), ("morocco", "maroc", "marrakech", "fes")],
-    "culture_women": [("woman", "women", "berber woman"), ("morocco", "maroc", "berber")],
-    "culture_men": [("man", "men", "homme"), ("morocco", "maroc", "traditional")],
+    "nature_forest": [("forest", "woodland", "forêt"), ("morocco", "maroc", "cedar", "azrou", "ifrane")],
+    "culture_djellaba": [("djellaba", "jellaba"), ("morocco", "maroc", "moroccan")],
+    "culture_caftan": [("caftan", "kaftan", "takchita"), ("morocco", "maroc", "moroccan")],
+    "culture_haik": [("haik", "hayek", "haïk"), ("morocco", "maroc", "moroccan")],
+    "culture_andalusian": [("andalusian", "andalou"), ("music", "musician"), ("morocco", "maroc", "moroccan")],
+    "culture_gnawa": [("gnawa", "gnaoua"), ("music", "musician", "band"), ("morocco", "maroc", "essaouira")],
+    "culture_amazigh": [("amazigh", "berber"), ("morocco", "maroc", "moroccan")],
+    "culture_wedding": [("wedding", "marriage", "mariage"), ("morocco", "maroc", "moroccan")],
+    "culture_souk": [("souk", "market"), ("morocco", "maroc", "marrakech", "fes", "tiznit")],
+    "culture_women": [("woman", "women", "berber woman"), ("morocco", "maroc", "berber", "amazigh")],
+    "culture_men": [("man", "men", "homme"), ("morocco", "maroc", "moroccan", "traditional", "djellaba")],
     "stay_riad": [("riad",), ("marrakech", "morocco", "maroc")],
-    "stay_hotel_luxury": [("hotel",), ("luxury", "luxurious", "resort"), ("morocco", "maroc")],
-    "stay_palace": [("palace", "palais"), ("hotel", "riad", "morocco")],
-    "stay_desert_camp": [("camp", "bivouac", "tent"), ("desert", "sahara", "merzouga")],
-    "stay_guesthouse": [("guesthouse", "guest house", "maison d'hôtes"), ("morocco", "maroc")],
-    "stay_modern_hotel": [("hotel",), ("modern", "contemporary"), ("morocco", "maroc")],
+    "stay_hotel_luxury": [("hotel", "resort"), ("luxury", "luxurious", "luxe"), ("morocco", "maroc", "marrakech", "casablanca")],
+    "stay_palace": [("palace", "palais"), ("hotel", "riad", "morocco", "maroc")],
+    "stay_desert_camp": [("camp", "bivouac", "tent"), ("desert", "sahara", "merzouga", "morocco")],
+    "stay_guesthouse": [("guesthouse", "guest house", "maison d'hôtes", "maison d hotes"), ("morocco", "maroc")],
+    "stay_modern_hotel": [("hotel",), ("modern", "contemporary"), ("morocco", "maroc", "casablanca")],
     "stay_riad_fes": [("riad",), ("fes", "fez")],
-    "stay_tent": [("tent", "tente"), ("berber", "amazigh", "sahara", "morocco")],
-    "exp_hammam": [("hammam",), ("morocco", "maroc", "traditional")],
-    "exp_spa": [("spa",), ("morocco", "maroc", "marrakech")],
+    "stay_tent": [("tent", "tente"), ("berber", "amazigh", "sahara", "morocco", "maroc")],
+    "exp_hammam": [("hammam",), ("morocco", "maroc", "traditional", "marrakech")],
+    "exp_spa": [("spa",), ("morocco", "maroc", "marrakech", "casablanca")],
     "exp_camel_ride": [("camel",), ("ride", "trekking", "sahara", "merzouga")],
-    "exp_horse_ride": [("horse",), ("ride", "riding", "equestrian")],
-    "exp_desert_bivouac": [("bivouac", "camp", "camping"), ("desert", "sahara")],
-    "exp_trekking": [("trekking", "hiking", "randonnée"), ("atlas", "morocco", "maroc")],
-    "exp_cycling": [("cycling", "bicycle", "bike", "cyclisme"), ("morocco", "maroc", "atlas")],
-    "exp_fishing": [("fishing", "angling", "pêche"), ("morocco", "maroc", "mehdia")],
-    "exp_photography": [("photography", "photographer", "photographie"), ("morocco", "maroc")],
-    "exp_surf": [("surf", "surfing"), ("morocco", "maroc", "taghazout", "essaouira")],
-    "event_mawazine": [("mawazine",), ("festival", "concert", "rabat")],
-    "event_gnawa": [("gnawa", "gnaoua"), ("festival", "music", "essaouira")],
-    "event_assilah": [("assilah",), ("festival", "moussem", "arts")],
-    "event_moussem": [("moussem",), ("festival", "morocco", "maroc")],
-    "event_souk": [("souk", "market"), ("festival", "morocco", "maroc", "marrakech")],
-    "event_festival": [("festival", "folklore", "moussem"), ("morocco", "fes", "rabat")],
-    "event_fes_festival": [("fes", "fez"), ("festival", "music", "sacred")],
-    "event_eid": [("eid", "aid"), ("morocco", "maroc", "celebration")],
-    "transport_train": [("train", "railway", "oncf")],
-    "transport_grand_taxi": [("grand taxi", "taxi"), ("morocco", "maroc")],
-    "transport_petit_taxi": [("petit taxi", "taxi"), ("morocco", "maroc")],
-    "transport_bus": [("bus", "coach"), ("morocco", "maroc", "city")],
-    "transport_port": [("port", "harbour", "harbor"), ("morocco", "tanger", "tangier")],
-    "transport_airport": [("airport", "aéroport"), ("morocco", "casablanca", "marrakech", "rabat")],
+    "exp_horse_ride": [("horse",), ("ride", "riding", "equestrian"), ("morocco", "maroc", "marrakech")],
+    "exp_desert_bivouac": [("bivouac", "camp", "camping"), ("desert", "sahara", "morocco", "maroc")],
+    "exp_trekking": [("trekking", "hiking", "randonnée", "mountaineering"), ("atlas", "morocco", "maroc")],
+    "exp_cycling": [("cycling", "bicycle", "bike", "cyclisme"), ("morocco", "maroc", "atlas", "marrakech")],
+    "exp_fishing": [("fishing", "angling", "pêche"), ("morocco", "maroc", "mehdia", "essaouira")],
+    "exp_photography": [("photography", "photographer", "photographie", "photo museum"), ("morocco", "maroc", "marrakech")],
+    "exp_surf": [("surf", "surfing"), ("morocco", "maroc", "taghazout", "essaouira", "imsouane")],
+    "event_mawazine": [("mawazine",), ("festival", "concert"), ("rabat", "morocco", "maroc")],
+    "event_gnawa": [("gnawa", "gnaoua"), ("festival", "music"), ("essaouira", "morocco", "maroc")],
+    "event_assilah": [("asilah", "assilah"), ("festival", "moussem", "arts", "cultural"), ("morocco", "maroc")],
+    "event_moussem": [("moussem",), ("festival", "celebration", "pilgrimage"), ("morocco", "maroc", "tan-tan", "tan tan")],
+    "event_souk": [("souk", "market"), ("festival", "moussem", "celebration"), ("morocco", "maroc", "marrakech", "tiznit")],
+    "event_festival": [("festival", "folklore", "moussem", "fantasia"), ("morocco", "maroc", "fes", "rabat", "marrakech")],
+    "event_fes_festival": [("fes", "fez"), ("festival",), ("music", "sacred", "world music")],
+    "event_eid": [("eid", "aid"), ("morocco", "maroc"), ("celebration", "prayer", "al adha", "al fitr")],
+    "transport_train": [("train", "railway", "oncf"), ("morocco", "maroc", "casablanca", "rabat", "fes", "marrakech")],
+    "transport_grand_taxi": [("grand taxi",), ("morocco", "maroc")],
+    "transport_petit_taxi": [("petit taxi", "taxi"), ("morocco", "maroc", "casablanca", "marrakech", "fes")],
+    "transport_bus": [("bus", "coach"), ("morocco", "maroc", "marrakech", "casablanca", "rabat")],
+    "transport_port": [("port", "harbour", "harbor"), ("morocco", "maroc", "tanger", "tangier", "essaouira")],
+    "transport_airport": [("airport", "aéroport"), ("morocco", "maroc", "casablanca", "marrakech", "rabat", "tanger")],
     "transport_rental": [("car rental", "rental car", "location de voiture"), ("morocco", "maroc")],
     "transport_bike": [("bicycle", "bike", "cycling"), ("morocco", "maroc", "marrakech", "agadir", "fes")],
-    "city_agadir": [("agadir",), ("city", "beach", "port", "medina", "panorama", "skyline")],
-    "city_essaouira": [("essaouira",), ("city", "medina", "port", "ramparts", "street")],
-    "city_asilah": [("asilah",), ("city", "medina", "street", "ramparts")],
-    "city_meknes": [("meknes",), ("city", "medina", "bab", "morocco")],
+    "city_fes": [("fes", "fez"), ("city", "medina", "old town", "morocco", "maroc")],
+    "city_marrakech": [("marrakech",), ("city", "medina", "jemaa", "square", "morocco", "maroc")],
+    "city_rabat": [("rabat",), ("city", "medina", "kasbah", "panorama", "morocco", "maroc")],
+    "city_agadir": [("agadir",), ("city", "beach", "port", "medina", "panorama", "skyline"), ("morocco", "maroc")],
+    "city_essaouira": [("essaouira",), ("city", "medina", "port", "ramparts", "street", "morocco", "maroc")],
+    "city_tangier": [("tangier", "tanger"), ("city", "medina", "bay", "port", "panorama", "morocco", "maroc")],
+    "city_larache": [("larache",), ("city", "medina", "port", "street", "morocco", "maroc")],
+    "city_asilah": [("asilah", "assilah"), ("city", "medina", "ramparts", "street", "morocco", "maroc")],
+    "city_meknes": [("meknes",), ("city", "medina", "bab", "morocco", "maroc")],
     "city_ouarzazate": [("ouarzazate",), ("city", "kasbah", "morocco", "maroc")],
 }
 
-def _candidate_text(page: dict, info: dict) -> str:
+FORBIDDEN_TARGET_TERMS = {
+    "food_grilled_meat": ("burger", "hamburger", "sandwich"),
+    "food_souk_vegetables": ("dubai", "uae", "sharjah", "souq al jubail"),
+    "craft_souk": ("souk ahres", "souk-ahras", "algeria"),
+    "arch_hassan_mosque": ("hassan tower", "tour hassan"),
+    "event_moussem": ("bab boujloud", "place boujoud", "blue gate"),
+    "transport_airport": ("train", "railway", "station"),
+    "transport_bus": ("pedestrian", "crosswalk", "sidewalk"),
+    "city_agadir": ("taxi", "grand taxi", "petit taxi"),
+    "city_asilah": ("cave", "grotto", "sea arch"),
+    "city_meknes": ("tannery", "leather tannery"),
+}
+
+REJECTED_COMMONS_TITLES = {
+    "File:Homemade burgers.jpg", "File:Souq Al Jubail.jpg", "File:Souk-ahras barage.jpg",
+    "File:Agadir, Morocco - Hotel de Ville - City Hall.jpg", "File:Assilah city Morocco.jpg",
+    "File:Place Boujoud 9.jpg", "File:Nice day in nature.JPG", "File:Taxi (2357061895).jpg",
+}
+
+
+def _metadata_parts(page: dict, info: dict) -> tuple[str, str, str]:
     ext = info.get("extmetadata", {})
-    description = _clean(str(ext.get("ImageDescription", {}).get("value", "")))
-    categories = _clean(str(ext.get("Categories", {}).get("value", "")))
-    credit = _clean(str(ext.get("Credit", {}).get("value", "")))
-    return " ".join((page.get("title", ""), description, categories, credit)).lower()
+    title = (page.get("title", "") or "").lower()
+    description = _clean(str(ext.get("ImageDescription", {}).get("value", ""))).lower()
+    categories = _clean(str(ext.get("Categories", {}).get("value", ""))).lower()
+    return title, description, categories
+
+
+def _candidate_text(page: dict, info: dict) -> str:
+    title, description, categories = _metadata_parts(page, info)
+    return " ".join((title, description, categories))
+
+
+def _contains_term(text: str, term: str) -> bool:
+    pattern = r"(?<![a-z0-9])" + re.escape(term.lower()).replace(r"\\ ", r"\\s+") + r"(?![a-z0-9])"
+    return re.search(pattern, text) is not None
+
 
 def _matches_target(filename: str, page: dict, info: dict) -> bool:
-    text = _candidate_text(page, info)
-    groups = TARGET_GROUPS.get(Path(filename).stem)
-    if groups is None:
-        slug = Path(filename).stem.split("_", 1)[1].replace("_", " ").lower()
-        words = [w for w in re.findall(r"[a-z0-9]+", slug) if w not in {"morocco", "traditional"}]
-        groups = [(w,) for w in words]
-    def contains_term(term: str) -> bool:
-        pattern = r"(?<![a-z0-9])" + re.escape(term.lower()).replace(r"\\ ", r"\\s+") + r"(?![a-z0-9])"
-        return re.search(pattern, text) is not None
-    return all(any(contains_term(term) for term in alternatives) for alternatives in groups)
+    slug = Path(filename).stem
+    groups = TARGET_GROUPS.get(slug)
+    if not groups:
+        return False
+    title, description, categories = _metadata_parts(page, info)
+    combined = " ".join((title, description, categories))
+    if page.get("title", "") in REJECTED_COMMONS_TITLES:
+        return False
+    if any(_contains_term(combined, term) for term in FORBIDDEN_TARGET_TERMS.get(slug, ())):
+        return False
+    return all(any(_contains_term(combined, term) for term in alternatives) for alternatives in groups)
 
-def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
+
+def _candidate_score(filename: str, page: dict, info: dict) -> int:
+    groups = TARGET_GROUPS[Path(filename).stem]
+    title, description, categories = _metadata_parts(page, info)
+    score = 0
+    for alternatives in groups:
+        if any(_contains_term(title, term) for term in alternatives):
+            score += 8
+        elif any(_contains_term(description, term) for term in alternatives):
+            score += 4
+        elif any(_contains_term(categories, term) for term in alternatives):
+            score += 2
+    return score
+
+
+def _compress_image(content: bytes) -> tuple[bytes, int, int]:
+    with Image.open(BytesIO(content)) as source:
+        source.verify()
+    with Image.open(BytesIO(content)) as source:
+        original = source.convert("RGB")
+        for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
+            image = original.copy()
+            image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
+            for quality in (92, 88, 84, 80, 76, 72, 68, 64):
+                output = BytesIO()
+                image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
+                if output.tell() <= MAX_BYTES:
+                    return output.getvalue(), image.width, image.height
+    raise ValueError("Image cannot be compressed below 5,000,000 bytes after resizing to at most 1080x1080")
+
+def download_one(session: requests.Session, filename: str, category: str, _legacy_url: str) -> dict:
+    last_error = "unknown error"
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            metadata = _find_commons_image(session, filename, category)
+            response = session.get(metadata.pop("download_url"), timeout=TIMEOUT)
+            response.raise_for_status()
+            content_type = response.headers.get("Content-Type", "").lower()
+            if not content_type.startswith("image/"):
+                raise ValueError(f"Non-image response: Content-Type={content_type!r}")
+            encoded, width, height = _compress_image(response.content)
+            digest = hashlib.sha256(encoded).hexdigest()
+            if digest in USED_SHA256:
+                raise ValueError(f"Duplicate image content detected (SHA-256 {digest})")
+            target = STAGING / category / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(encoded)
+            USED_SHA256.add(digest)
+            USED_SOURCE_PAGES.add(metadata["source_page"])
+            return {
+                "filename": filename, "category": category,
+                "path": str((OUTPUT / category / filename).relative_to(ROOT)),
+                **metadata, "width": width, "height": height,
+                "bytes": target.stat().st_size, "sha256": digest,
+            }
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else 0
+            last_error = f"HTTP {status}: {exc}"
+            if status in (400, 401, 403, 404):
+                raise RuntimeError(last_error) from exc
+            if status == 429:
+                retry_after = exc.response.headers.get("Retry-After", "") if exc.response is not None else ""
+                try:
+                    delay = min(120, max(5, int(retry_after)))
+                except (TypeError, ValueError):
+                    delay = min(90, RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] * 2)
+            elif status >= 500 or status == 0:
+                delay = RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)]
+            else:
+                raise RuntimeError(last_error) from exc
+            logging.warning("%s attempt %d/%d: %s; waiting %ss", filename, attempt + 1, MAX_ATTEMPTS, last_error, delay)
+            if attempt < MAX_ATTEMPTS - 1:
+                time.sleep(delay + random.uniform(0, 1))
+        except (requests.RequestException, UnidentifiedImageError, OSError, KeyError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            logging.warning("%s attempt %d/%d failed: %s", filename, attempt + 1, MAX_ATTEMPTS, last_error)
+            if attempt < MAX_ATTEMPTS - 1:
+                time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] + random.uniform(0, 1))
+        except ValueError:
+            raise
+    raise RuntimeError(last_error)
+
+def _handle_stop(_signum, _frame):
+    global STOP_REQUESTED
+    STOP_REQUESTED = True
+    logging.warning("Stop signal received; saving partial manifest and failures before exit.")
+
+def main() -> int:
+    global USED_SOURCE_PAGES, USED_SHA256
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    for attempt, delay in enumerate((0, 5, 15), 1):
+        try:
+            socket.getaddrinfo("commons.wikimedia.org", 443)
+            break
+        except socket.gaierror as exc:
+            logging.error("Wikimedia DNS preflight %d/3 failed: %s", attempt, exc)
+            if attempt == 3:
+                raise SystemExit("Wikimedia DNS unavailable after 3 preflight attempts; no images were downloaded.") from exc
+            time.sleep(delay)
+    signal.signal(signal.SIGTERM, _handle_stop)
+    signal.signal(signal.SIGINT, _handle_stop)
+    session = make_session()
+    manifest, failures = [], []
+    entries = [line.split("|", 2) for line in SOURCES.splitlines() if line.strip()]
+    expected = {"food":15,"craft":12,"arch":10,"nature":15,"culture":10,"stay":8,"exp":10,"event":8,"transport":8,"city":10}
+    inventory = {}
+    for filename, category, _url in entries:
+        inventory[category] = inventory.get(category, 0) + 1
+    if len(entries) != 106 or inventory != expected:
+        raise SystemExit(f"Inventory mismatch: count={len(entries)}, categories={inventory}")
+    shutil.rmtree(STAGING, ignore_errors=True)
+    STAGING.mkdir(parents=True, exist_ok=True)
+    for index, (filename, category, url) in enumerate(entries, 1):
+        if STOP_REQUESTED:
+            break
+        logging.info("[%d/106] %s", index, filename)
+        try:
+            manifest.append(download_one(session, filename, category, url))
+        except Exception as exc:
+            failures.append({"filename": filename, "category": category, "url": url, "error": str(exc)})
+            logging.error("Rejected %s: %s", filename, exc)
+        if index < len(entries) and not STOP_REQUESTED:
+            time.sleep(REQUEST_GAP_SECONDS)
+    counts = {}
+    for item in manifest:
+        counts[item["category"]] = counts.get(item["category"], 0) + 1
+    complete = (
+        len(manifest) == 106 and not failures and not STOP_REQUESTED
+        and counts == expected
+        and len({x["source_page"] for x in manifest}) == 106
+        and len({x["sha256"] for x in manifest}) == 106
+        and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
+        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/by-sa/", "http://creativecommons.org/licenses/by-sa/", "https://creativecommons.org/publicdomain/zero/", "http://creativecommons.org/publicdomain/zero/")) for x in manifest)
+        and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
+    )
+    if complete:
+        shutil.rmtree(OUTPUT, ignore_errors=True)
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(STAGING), str(OUTPUT))
+        logging.info("All 106 images passed strict validation; atomically replaced collection.")
+    payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source": "Wikimedia Commons", "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
+        "accepted_licenses": ["CC BY-SA", "CC0"],
+        "expected_count": 106, "downloaded_count": len(manifest),
+        "failure_count": len(failures), "category_counts": counts,
+        "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
+        "complete": complete, "images": manifest,
+    }
+    MANIFEST_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    FAILURES_PATH.write_text(json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    logging.info("Finished: %d/106 relevant licensed images; %d failures; complete=%s", len(manifest), len(failures), complete)
+    return 0 if complete else 2
+
+if __name__ == "__main__":
+    raise SystemExit(main())def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
     phrase = _query_for(filename, category)
     slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
-    query_variants = list(dict.fromkeys([phrase, slug + " Morocco", slug]))
+    query_variants = list(dict.fromkeys([phrase, f'"{slug}" Morocco']))
     candidates = {}
     rejected = []
-    for query in query_variants:
+    for query_index, query in enumerate(query_variants):
         response = session.get("https://commons.wikimedia.org/w/api.php", params={
             "action": "query", "format": "json", "formatversion": 2,
             "generator": "search", "gsrsearch": "filetype:bitmap " + query,
-            "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
+            "gsrnamespace": 6, "gsrlimit": 20, "prop": "imageinfo",
             "iiprop": "url|extmetadata", "iiurlwidth": MAX_WIDTH,
         }, timeout=TIMEOUT)
         response.raise_for_status()
@@ -337,7 +559,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 continue
             info = infos[0]
             title = page.get("title", "")
-            if title in candidates:
+            if title in candidates or title in REJECTED_COMMONS_TITLES:
                 continue
             try:
                 license_data = _license_metadata(info.get("extmetadata", {}))
@@ -345,7 +567,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 rejected.append(f"{title}: {exc}")
                 continue
             if not _matches_target(filename, page, info):
-                rejected.append(f"{title}: rejected because title/description does not match target")
+                rejected.append(f"{title}: rejected by target-specific relevance rules")
                 continue
             source_page = info.get("descriptionurl", "")
             file_url = info.get("url", "")
@@ -356,22 +578,23 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
                 continue
             image_url = info.get("thumburl") or file_url
             if image_url:
+                title_text, description, categories = _metadata_parts(page, info)
                 candidates[title] = {
                     "commons_filename": title.removeprefix("File:"),
-                    "source_page": source_page,
-                    "source_file_url": file_url,
+                    "source_page": source_page, "source_file_url": file_url,
+                    "commons_description": description, "commons_categories": categories,
+                    "relevance_score": _candidate_score(filename, page, info),
                     "download_url": image_url, **license_data,
                 }
-        if candidates:
-            break
-        time.sleep(0.8)
+        if query_index < len(query_variants) - 1:
+            time.sleep(QUERY_GAP_SECONDS)
     if not candidates:
-        detail = "; ".join(rejected[:4]) or "No relevant Commons image pages found"
+        detail = "; ".join(rejected[:5]) or "No relevant Commons image pages found"
         raise ValueError(f"No relevant CC BY-SA/CC0 Commons image found for {filename}. {detail}")
-    chosen = sorted(candidates.values(), key=lambda item: (
-        "CC BY-SA" not in item["license"], len(item["commons_filename"])
+    return sorted(candidates.values(), key=lambda item: (
+        -item["relevance_score"], "CC BY-SA" not in item["license"], len(item["commons_filename"])
     ))[0]
-    return chosen
+
 
 def _compress_image(content: bytes) -> tuple[bytes, int, int]:
     with Image.open(BytesIO(content)) as source:

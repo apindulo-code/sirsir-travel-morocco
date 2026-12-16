@@ -47,6 +47,7 @@ jobs:
             reports/photo_library_manifest.json
             reports/failures.json
           if-no-files-found: warn
+          include-hidden-files: true
           retention-days: 14
       - name: Commit verified images and reports
         if: success()
