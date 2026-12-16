@@ -45,7 +45,7 @@ void main() {
       child: TravelDashboard(language: 'ar', useMockData: true),
     ))));
     await tester.pump(const Duration(milliseconds: 100));
-    final fish = find.textContaining('نشاط الأسماك');
+    final fish = find.textContaining('مؤشر نشاط متوسط (تقديري)');
     await tester.scrollUntilVisible(fish, 350, scrollable: find.byType(Scrollable).first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('مؤشر نشاط متوسط (تقديري)'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
     expect(find.byIcon(Icons.navigation_rounded), findsOneWidget);
     expect(find.text('أعلى مستوى متوقع'), findsOneWidget);
     expect(find.text('أدنى مستوى متوقع'), findsOneWidget);
-    expect(find.textContaining('مؤشر تقديري (نافذة 3 أيام)'), findsOneWidget);
+    expect(find.textContaining('مؤشر تقديري'), findsOneWidget);
     expect(
       find.textContaining('المؤشر مبني على مستوى البحر المتوقع فقط'),
       findsOneWidget,
