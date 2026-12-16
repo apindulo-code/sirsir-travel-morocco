@@ -498,7 +498,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     await _load(p[0], p[1], name);
   }
   String _weatherCacheKey(double lat, double lon) =>
-      'travel_weather_cache_${lat.toStringAsFixed(4)}_${lon.toStringAsFixed(4)}';
+      'travel_weather_cache_${lat.toStringAsFixed(2)}_${lon.toStringAsFixed(2)}';
 
   Future<void> _saveWeatherCache({
     required double lat,
