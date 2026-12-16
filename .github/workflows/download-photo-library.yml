@@ -35,6 +35,8 @@ jobs:
       - name: Validate downloader syntax
         run: python -m py_compile scripts/download_photo_library.py
       - name: Download and validate Commons images
+        env:
+          PYTHONUNBUFFERED: "1"
         run: python scripts/download_photo_library.py
       - name: Preserve partial download results
         if: always()
