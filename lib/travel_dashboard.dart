@@ -160,7 +160,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "ضغط معتدل": ["Moderate pressure", "Pression modérée", "Presión moderada"],
       "حالة البحر": ["Sea conditions", "État de la mer", "Estado del mar"],
       "بيانات البحر غير متاحة مؤقتاً": ["Marine data temporarily unavailable", "Données marines temporairement indisponibles", "Datos marinos no disponibles temporalmente"],
-      "درجة الحرارة": ["Air temperature", "Température de l’air", "Temperatura del aire"],
       "اتجاه الرياح": ["Wind direction", "Direction du vent", "Dirección del viento"],
       "اتجاه الموج": ["Wave direction", "Direction des vagues", "Dirección del oleaje"],
       "مؤشر تقديري": ["Estimated indicator", "Indicateur estimatif", "Indicador estimado"],
@@ -922,7 +921,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final d=weather?['daily'] as Map<String,dynamic>?;
     final t=prayer?['timings'] as Map<String,dynamic>?;
     final mc=sea?['current'] as Map<String,dynamic>?;
-    final md=sea?['daily'] as Map<String,dynamic>?;
     final tideExtremes = sea?['tide_extremes'] as Map<String, dynamic>?;
     final fishEstimate = tideExtremes?['fish_activity_estimate']?.toString();
     final fishActivityLabel = switch (fishEstimate) {
@@ -1215,22 +1213,22 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               ]),
             ] else ...[
               Center(child: SizedBox(width: 188, height: 188, child: Stack(alignment: Alignment.center, children: [
-                CustomPaint(size: const Size.square(188), painter: SeaStateGaugePainter(progress: ((mc!['wave_height'] as num).toDouble() / 4).clamp(0.0, 1.0).toDouble())),
+                CustomPaint(size: const Size.square(188), painter: SeaStateGaugePainter(progress: ((mc['wave_height'] as num).toDouble() / 4).clamp(0.0, 1.0).toDouble())),
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.waves_rounded, color: Color(0xFF58D7C8), size: 22),
                   const SizedBox(height: 3),
-                  Text('${(mc!['wave_height'] as num).toStringAsFixed(1)} m', style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
+                  Text('${(mc['wave_height'] as num).toStringAsFixed(1)} m', style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
                   Text(_tr('ارتفاع الموج'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
                 ]),
               ]))),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                _seaGlassMetric(_tr('درجة الحرارة'), c?['temperature_2m'] == null ? _tr('غير متاحة') : '${c!['temperature_2m']} °C'),
-                _seaGlassMetric(_tr('الضغط'), c?['pressure_msl'] == null ? _tr('غير متاح') : '${c!['pressure_msl']} hPa'),
-                _seaGlassMetric(_tr('الرطوبة'), c?['relative_humidity_2m'] == null ? _tr('غير متاحة') : '${c!['relative_humidity_2m']}%'),
-                _seaWindMetric(c?['wind_speed_10m'], c?['wind_direction_10m']),
-                _seaGlassMetric(_tr('اتجاه الموج'), mc!['wave_direction'] == null ? _tr('غير متاح') : _compassDirection(mc!['wave_direction'])),
-                _seaGlassMetric(_tr('فترة الموج'), mc!['wave_period'] == null ? _tr('غير متاحة') : '${mc!['wave_period']} s'),
+                _seaGlassMetric(_tr('درجة الحرارة'), c['temperature_2m'] == null ? _tr('غير متاحة') : '${c['temperature_2m']} °C'),
+                _seaGlassMetric(_tr('الضغط'), c['pressure_msl'] == null ? _tr('غير متاح') : '${c['pressure_msl']} hPa'),
+                _seaGlassMetric(_tr('الرطوبة'), c['relative_humidity_2m'] == null ? _tr('غير متاحة') : '${c['relative_humidity_2m']}%'),
+                _seaWindMetric(c['wind_speed_10m'], c['wind_direction_10m']),
+                _seaGlassMetric(_tr('اتجاه الموج'), mc['wave_direction'] == null ? _tr('غير متاح') : _compassDirection(mc['wave_direction'])),
+                _seaGlassMetric(_tr('فترة الموج'), mc['wave_period'] == null ? _tr('غير متاحة') : '${mc['wave_period']} s'),
               ]),
               const SizedBox(height: 14),
               _buildMarineTimeline(),
