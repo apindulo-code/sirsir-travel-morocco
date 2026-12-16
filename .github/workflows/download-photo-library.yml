@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: photo-library-download
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   download-and-commit:
