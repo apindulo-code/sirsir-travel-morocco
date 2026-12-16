@@ -33,7 +33,7 @@ TIMEOUT = 35
 MAX_ATTEMPTS = 4
 RETRY_DELAYS = (4, 12, 30)
 REQUEST_GAP_SECONDS = 2.5
-ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\\s|$)|CC BY-SA(?:\\s|$))", re.IGNORECASE)
+ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY-SA(?:\s|$))", re.IGNORECASE)
 STOP_REQUESTED = False
 
 # filename | category | Wikimedia Commons Special:FilePath URL
