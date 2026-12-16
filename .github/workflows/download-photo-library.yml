@@ -2,6 +2,12 @@ name: Download Wikimedia photo library
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/v2.5-photo-library
+    paths:
+      - '.github/workflows/download-photo-library.yml'
+      - 'scripts/download_photo_library.py'
 
 permissions:
   contents: write
