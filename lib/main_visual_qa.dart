@@ -12,13 +12,14 @@ import 'theme/sirsir_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final language = Uri.base.queryParameters['lang'] ?? 'ar';
+  final requestedCity = Uri.base.queryParameters['city'];
   app.appLanguage.value = language;
   app.firebaseReady = false;
 
   final screen = Uri.base.queryParameters['screen'] ?? 'discover';
   final Widget home = switch (screen) {
     'home' => app.HomeScreen(useMockData: true),
-    'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true, animateTickerInMock: true)))),
+    'weather' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: dashboard.TravelDashboard(language: language, useMockData: true, animateTickerInMock: true, initialCity: requestedCity)))),
     'transport' => Scaffold(body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: V2TransportPanorama(onBookings: () {}, onRoute: () {})))),
     'booking' => const app.BookingsScreen(),
     'discover' => const app.DiscoverScreen(),

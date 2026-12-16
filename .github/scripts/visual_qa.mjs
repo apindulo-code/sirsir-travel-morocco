@@ -138,7 +138,37 @@ try {
   await weatherEnglish.waitForTimeout(2200);
   await weatherEnglish.screenshot({ path: `${output}/news-ticker-english-frame-2.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-english-frame-2', language: 'en', screenshot: `${output}/news-ticker-english-frame-2.png` });
+  await weatherEnglish.mouse.move(190, 720);
+  await weatherEnglish.mouse.wheel(0, 520);
+  await weatherEnglish.waitForTimeout(500);
+  await weatherEnglish.screenshot({ path: `${output}/weather-forecast-map-per-card.png`, fullPage: false });
+  report.screens.push({ name: 'weather-forecast-map-per-card', screenshot: `${output}/weather-forecast-map-per-card.png` });
+  await weatherEnglish.mouse.wheel(0, 520);
+  await weatherEnglish.waitForTimeout(500);
+  await weatherEnglish.screenshot({ path: `${output}/marine-dashboard-circular-gauge.png`, fullPage: false });
+  report.screens.push({ name: 'marine-dashboard-circular-gauge', screenshot: `${output}/marine-dashboard-circular-gauge.png` });
   await weatherEnglish.close();
+
+  const dakhlaBrowserPage = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    locale: 'ar-MA',
+  });
+  try {
+    await dakhlaBrowserPage.goto(`${baseURL}/?screen=weather&lang=ar&city=${encodeURIComponent('الداخلة')}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await dakhlaBrowserPage.locator('flt-glass-pane').waitFor({ state: 'attached', timeout: 30000 });
+    await dakhlaBrowserPage.waitForTimeout(1500);
+    const dakhlaCanvasCount = await dakhlaBrowserPage.locator('canvas').count();
+    if (dakhlaCanvasCount < 1) {
+      throw new Error('Dakhla visual QA failed: Flutter canvas was not rendered for the Dakhla fixture.');
+    }
+    await dakhlaBrowserPage.screenshot({ path: `${output}/weather-dakhla-partial-data.png`, fullPage: true });
+    report.screens.push({ name: 'weather-dakhla-partial-data', language: 'ar', city: 'الداخلة', marineFixture: 'unavailable', canvasCount: dakhlaCanvasCount, screenshot: `${output}/weather-dakhla-partial-data.png` });
+    report.assertions.push({ name: 'dakhla-partial-data-screen-rendered', passed: true, city: 'الداخلة', marineFixture: 'unavailable', canvasCount: dakhlaCanvasCount });
+  } finally {
+    await dakhlaBrowserPage.close();
+  }
 
   const transport = await openScreen('transport', 390, 844, 'ar', 'transport');
   await transport.screenshot({ path: `${output}/home-bookings-glow.png`, fullPage: false });
@@ -219,20 +249,20 @@ try {
   await discover.close();
 
   const booking = await openScreen('booking', 390, 844);
-  await booking.screenshot({ path: `${output}/booking-mobile.png`, fullPage: false });
+  await booking.screenshot({ path: `${output}/booking-official-portals-fixed-mobile.png`, fullPage: false });
   report.screens.push({
-    name: 'booking-mobile',
+    name: 'booking-official-portals-fixed-mobile',
     viewport: { width: 390, height: 844 },
-    screenshot: `${output}/booking-mobile.png`,
+    screenshot: `${output}/booking-official-portals-fixed-mobile.png`,
   });
   await booking.close();
 
   const bookingDesktop = await openScreen('booking', 1440, 1000);
-  await bookingDesktop.screenshot({ path: `${output}/booking-desktop.png`, fullPage: false });
+  await bookingDesktop.screenshot({ path: `${output}/booking-official-portals-fixed-desktop.png`, fullPage: false });
   report.screens.push({
-    name: 'booking-desktop',
+    name: 'booking-official-portals-fixed-desktop',
     viewport: { width: 1440, height: 1000 },
-    screenshot: `${output}/booking-desktop.png`,
+    screenshot: `${output}/booking-official-portals-fixed-desktop.png`,
   });
   await bookingDesktop.close();
 

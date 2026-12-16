@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'services/widget_data_service.dart';
@@ -9,8 +10,43 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+
+class SeaStateGaugePainter extends CustomPainter {
+  const SeaStateGaugePainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = math.min(size.width, size.height) / 2 - 9;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final track = Paint()..color = const Color(0xFF345064)..style = PaintingStyle.stroke..strokeWidth = 11..strokeCap = StrokeCap.round;
+    final active = Paint()..shader = const SweepGradient(colors: [Color(0xFF25C6B4), Color(0xFFFFD36A), Color(0xFF25C6B4)]).createShader(rect)..style = PaintingStyle.stroke..strokeWidth = 11..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, -math.pi * .75, math.pi * 1.5, false, track);
+    canvas.drawArc(rect, -math.pi * .75, math.pi * 1.5 * progress.clamp(0.0, 1.0).toDouble(), false, active);
+    final dotAngle = -math.pi * .75 + math.pi * 1.5 * progress.clamp(0.0, 1.0).toDouble();
+    canvas.drawCircle(Offset(center.dx + radius * math.cos(dotAngle), center.dy + radius * math.sin(dotAngle)), 5, Paint()..color = const Color(0xFFFFD36A));
+  }
+
+  @override
+  bool shouldRepaint(covariant SeaStateGaugePainter oldDelegate) => oldDelegate.progress != progress;
+}
+
 /// Weather cache entries expire after six hours; future timestamps are rejected.
 const Duration travelNewsTickerDuration = Duration(seconds: 50);
+
+double travelNewsTickerHorizontalOffset({
+  required bool isArabic,
+  required double progress,
+  required double textWidth,
+  required double screenWidth,
+}) {
+  final distance = screenWidth + textWidth;
+  return isArabic
+      ? -textWidth + progress * distance
+      : screenWidth - progress * distance;
+}
+
 
 bool isTravelWeatherCacheFresh(DateTime savedAt, DateTime now) {
   final age = now.difference(savedAt);
@@ -41,6 +77,7 @@ class TravelDashboard extends StatefulWidget {
     this.language = 'ar',
     this.useMockData = false,
     this.animateTickerInMock = false,
+    this.initialCity,
     this.dataLoader,
   });
 
@@ -50,6 +87,7 @@ class TravelDashboard extends StatefulWidget {
   /// This is intended for automated UI, golden and integration tests only.
   final bool useMockData;
   final bool animateTickerInMock;
+  final String? initialCity;
 
   /// Optional data source seam for deterministic city-refresh widget tests.
   /// Production continues to use the live weather, prayer and marine endpoints.
@@ -121,6 +159,12 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "ضغط مرتفع محتمل": ["Possible high pressure", "Haute pression possible", "Posible presión alta"],
       "ضغط معتدل": ["Moderate pressure", "Pression modérée", "Presión moderada"],
       "حالة البحر": ["Sea conditions", "État de la mer", "Estado del mar"],
+      "بيانات البحر غير متاحة مؤقتاً": ["Marine data temporarily unavailable", "Données marines temporairement indisponibles", "Datos marinos no disponibles temporalmente"],
+      "اتجاه الرياح": ["Wind direction", "Direction du vent", "Dirección del viento"],
+      "اتجاه الموج": ["Wave direction", "Direction des vagues", "Dirección del oleaje"],
+      "مؤشر تقديري": ["Estimated indicator", "Indicateur estimatif", "Indicador estimado"],
+      "غير متاح": ["Unavailable", "Indisponible", "No disponible"],
+      "غير متاحة": ["Unavailable", "Indisponible", "No disponible"],
       "بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.": ["Wave data is unavailable for this location. Choose a coastal city.", "Les données de houle ne sont pas disponibles pour ce lieu. Choisissez une ville côtière.", "No hay datos del oleaje para este punto. Elige una ciudad costera."],
       "ارتفاع الموج": ["Wave height", "Hauteur des vagues", "Altura de las olas"],
       "فترة الموج": ["Wave period", "Période des vagues", "Periodo de las olas"],
@@ -190,7 +234,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     'الناظور':[35.1681,-2.9335], 'الحسيمة':[35.2517,-3.9372], 'شفشاون':[35.1688,-5.2636],
     'العرائش':[35.1932,-6.1561], 'القنيطرة':[34.2610,-6.5802], 'بني ملال':[32.3373,-6.3498],
     'خريبكة':[32.8811,-6.9063], 'ورزازات':[30.9335,-6.9370], 'العيون':[27.1536,-13.2033],
-    'الداخلة':[23.6848,-15.9570], 'وادي لاو':[35.45,-5.09],
+    'الداخلة':[23.6848,-15.9580], 'وادي لاو':[35.45,-5.09],
   };
   static const coastalCities = <String>{
     'طنجة', 'المضيق', 'مرتيل', 'الرباط', 'الدار البيضاء', 'المحمدية',
@@ -213,6 +257,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   @override
   void initState() {
     super.initState();
+    if (widget.initialCity != null && cities.containsKey(widget.initialCity)) city = widget.initialCity!;
     ticker = AnimationController(
       vsync: this,
       duration: travelNewsTickerDuration,
@@ -229,6 +274,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           'precipitation': 0,
           'weather_code': 1,
           'wind_speed_10m': 12,
+          'wind_direction_10m': 285,
           'pressure_msl': 1014,
         },
         'daily': {
@@ -253,8 +299,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           'Isha': '19:25',
         },
       };
-      sea = {
-        'current': {'wave_height': 0.6, 'wave_period': 8},
+      sea = widget.initialCity == 'الداخلة' ? null : {
+        'current': {'wave_height': 0.6, 'wave_period': 8, 'wave_direction': 315},
         'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
         'tide_extremes': {
           'high': {'value': 0.34, 'time': today.add(const Duration(hours: 8)).toIso8601String()},
@@ -530,6 +576,26 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     }
   }
 
+  Future<http.Response> _getWithRetry(
+    Uri uri, {
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
+    http.Response? lastResponse;
+    Object? lastError;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final response = await http.get(uri).timeout(timeout);
+        lastResponse = response;
+        if (response.statusCode == 200) return response;
+      } catch (exception) {
+        lastError = exception;
+      }
+      if (attempt == 0) await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    if (lastResponse != null) return lastResponse;
+    throw StateError('Request failed after retry: $lastError');
+  }
+
   Future<void> _load(double lat,double lon,String label) async {
     final requestGeneration = ++_weatherRequestGeneration;
     if (!mounted) return;
@@ -573,7 +639,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
       final w=Uri.https('api.open-meteo.com','/v1/forecast',{
         'latitude':'$lat','longitude':'$lon',
-        'current':'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,pressure_msl',
+        'current':'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl',
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
         'forecast_days':'5','timezone':'auto'});
       final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
@@ -582,13 +648,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       final marineCoordinates = cities[marineCity]!;
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
         'latitude':'${marineCoordinates[0]}','longitude':'${marineCoordinates[1]}',
-        'current':'wave_height,wave_period',
+        'current':'wave_height,wave_period,wave_direction',
         'hourly':'sea_level_height_msl',
         'daily':'wave_height_max','forecast_days':'3',
         'timezone':'Africa/Casablanca'});
       final responses = await Future.wait([
-        http.get(w).timeout(const Duration(seconds: 15)),
-        http.get(p).timeout(const Duration(seconds: 15)),
+        _getWithRetry(w, timeout: const Duration(seconds: 15)),
+        _getWithRetry(p, timeout: const Duration(seconds: 15)),
       ]);
       if (!mounted || requestGeneration != _weatherRequestGeneration) return;
       if (responses[0].statusCode != 200 || responses[1].statusCode != 200) {
@@ -606,7 +672,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       }
       Map<String, dynamic>? marineData;
       try {
-        final marineResponse = await http.get(m).timeout(const Duration(seconds: 12));
+        final marineResponse = await _getWithRetry(m, timeout: const Duration(seconds: 10));
         if (marineResponse.statusCode == 200) {
           final decoded = jsonDecode(marineResponse.body);
           if (decoded is Map<String, dynamic>) {
@@ -767,15 +833,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
   String _weatherName(dynamic v){final c=(v as num?)?.toInt()??-1;if(c==0)return _tr('صحو');if(c<=3&&c>=1)return _tr('غائم');if(c==45||c==48)return _tr('ضباب');if(c>=51&&c<=67)return _tr('رذاذ أو أمطار');if(c>=71&&c<=86)return _tr('ثلوج');if(c>=95)return _tr('عواصف رعدية');return _tr('متغير');}
   String _advice(Map<String,dynamic> c){final w=(c['wind_speed_10m'] as num?)?.toDouble()??0;final rain=(c['precipitation'] as num?)?.toDouble()??0;final code=(c['weather_code'] as num?)?.toInt()??0;if(w>=55||code>=95)return _tr('تنبيه: قد تؤثر الظروف الجوية على السفر. راجع النشرات الرسمية.');if(w>=35||rain>=2||[61,63,65,80,81,82].contains(code))return _tr('الحذر مستحسن: تحقق من الطقس والطرق قبل الانطلاق.');return _tr('المؤشرات الجوية تبدو ملائمة مبدئياً؛ تابع تحديثات الطريق.');}
-  String _seaAdvice(dynamic value) {
-    final height = (value as num?)?.toDouble();
-    if (height == null) return _tr('لا تتوفر قراءة موثوقة للأمواج في هذه النقطة حالياً.');
-    if (height >= 2.5) return _tr('الأمواج مرتفعة: تجنب الاقتراب من الصخور والحواجز، واتبع تعليمات السلطات المحلية.');
-    if (height >= 1.5) return _tr('البحر مضطرب نسبياً: توخ الحذر قرب الشاطئ والصخور، ولا تعتمد على هذه القراءة وحدها.');
-    if (height >= 0.8) return _tr('حالة الموج متوسطة تقريباً؛ تحقق من الرياح والمد والجزر والتنبيهات المحلية.');
-    return _tr('ارتفاع الموج منخفض وفق القراءة الحالية، لكن ذلك لا يضمن سلامة السباحة أو الصيد.');
-  }
-
   IconData _weatherIcon(dynamic value) {
     final code = (value as num?)?.toInt() ?? -1;
     if (code == 0) return Icons.wb_sunny_rounded;
@@ -796,6 +853,50 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11)),
       ])),
     ]));
+  }
+
+  String _compassDirection(dynamic degrees) {
+    if (degrees is! num) return _tr('غير متاح');
+    const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return directions[((degrees.toDouble() % 360) / 45).round() % 8];
+  }
+
+  Widget _seaWindMetric(dynamic speed, dynamic direction) {
+    final hasDirection = direction is num;
+    final directionLabel = hasDirection ? _compassDirection(direction) : _tr('غير متاح');
+    final speedLabel = speed is num ? '${speed.toString()} km/h' : _tr('غير متاحة');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white.withValues(alpha: .24)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Transform.rotate(
+          angle: hasDirection ? direction.toDouble() * math.pi / 180 : 0,
+          child: Icon(hasDirection ? Icons.navigation_rounded : Icons.explore_outlined, color: const Color(0xFF58D7C8), size: 20),
+        ),
+        const SizedBox(width: 7),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_tr('الرياح'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          Text('$speedLabel • $directionLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _buildMarineTimeline() {
+    final now = DateTime.now();
+    final progress = (now.hour * 60 + now.minute) / 1440;
+    const labels = ['0h00', '6h00', '12h00', '18h00', '0h00'];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(height: 18, child: LayoutBuilder(builder: (context, constraints) => Stack(clipBehavior: Clip.none, children: [
+        Positioned(left: 0, right: 0, top: 7, child: Container(height: 3, decoration: BoxDecoration(color: const Color(0xFF456274), borderRadius: BorderRadius.circular(4)))),
+        Positioned(left: (constraints.maxWidth * progress).clamp(0.0, constraints.maxWidth - 10).toDouble(), top: 2, child: Container(width: 12, height: 12, decoration: BoxDecoration(color: const Color(0xFFFFD36A), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)))),
+      ]))),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: labels.map((label) => Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9))).toList()),
+    ]);
   }
 
   Widget _seaGlassMetric(String label, String value) {
@@ -820,7 +921,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final d=weather?['daily'] as Map<String,dynamic>?;
     final t=prayer?['timings'] as Map<String,dynamic>?;
     final mc=sea?['current'] as Map<String,dynamic>?;
-    final md=sea?['daily'] as Map<String,dynamic>?;
     final tideExtremes = sea?['tide_extremes'] as Map<String, dynamic>?;
     final fishEstimate = tideExtremes?['fish_activity_estimate']?.toString();
     final fishActivityLabel = switch (fishEstimate) {
@@ -909,10 +1009,12 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               maxLines: 1,
             )..layout();
             final textWidth = measuredText.width;
-            final travelDistance = b.maxWidth + textWidth;
-            final horizontalOffset = widget.language == 'ar'
-                ? b.maxWidth - ticker.value * travelDistance
-                : -textWidth + ticker.value * travelDistance;
+            final horizontalOffset = travelNewsTickerHorizontalOffset(
+              isArabic: widget.language == 'ar',
+              progress: ticker.value,
+              textWidth: textWidth,
+              screenWidth: b.maxWidth,
+            );
             return Stack(clipBehavior: Clip.hardEdge, children:[
               Positioned(
                 left: horizontalOffset,
@@ -1009,36 +1111,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Stack(children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: .36,
-                      child: SvgPicture.asset(
-                        'assets/images/destinations/morocco_map.svg',
-                        fit: BoxFit.contain,
-                        alignment: AlignmentDirectional.centerEnd,
-                      ),
-                    ),
-                  ),
-                ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: .12),
-                          Colors.transparent,
-                          const Color(0xFF123B35).withValues(alpha: .06),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              ListView.separated(
+                ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: (d['time'] as List).length,
               separatorBuilder: (_, __) => const SizedBox(width: 10),
@@ -1051,13 +1124,35 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 final wind = (d['wind_speed_10m_max'] as List)[i];
                 return Container(
                   width: 126,
-                  padding: const EdgeInsets.all(12),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .96),
+                    color: const Color(0xFFF8FCFB),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFF087E78).withValues(alpha: .30)),
                   ),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  child: Stack(children: [
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: .20,
+                          child: SvgPicture.asset(
+                            'assets/images/destinations/morocco_map.svg',
+                            key: ValueKey('forecast-morocco-map-$i'),
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(child: IgnorePointer(child: DecoratedBox(
+                      decoration: BoxDecoration(gradient: LinearGradient(
+                        begin: Alignment.topLeft, end: Alignment.bottomRight,
+                        colors: [Colors.white.withValues(alpha: .32), Colors.white.withValues(alpha: .72)],
+                      )),
+                    ))),
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(day, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                     Icon(_weatherIcon((d['weather_code'] as List)[i]), color: const Color(0xFF087E78), size: 30),
                     Text('$min°  /  $max°', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
@@ -1082,6 +1177,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                         ),
                       ],
                     ),
+                      ]),
+                    ),
                   ]),
                 );
               },
@@ -1091,15 +1188,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         ],
         Container(
           margin: const EdgeInsets.only(top: 12),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            image: const DecorationImage(
-              image: AssetImage('assets/images/destinations/oued-laou.webp'),
-              fit: BoxFit.cover,
-              colorFilter: ColorFilter.mode(Color(0xB8001724), BlendMode.darken),
-            ),
-            gradient: const LinearGradient(colors: [Color(0xCC10283A), Color(0xD9224B56)]),
+            color: const Color(0xFF071827),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFF2A5368)),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF071827), Color(0xFF142C40), Color(0xFF0B202D)]),
+            boxShadow: [BoxShadow(color: const Color(0xFF071827).withValues(alpha: .22), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -1108,52 +1203,51 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               Expanded(child: Text(_tr('حالة البحر'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17))),
               Text(_tr('مؤشرات بحرية'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
             ]),
-            const SizedBox(height: 10),
-            if(mc?['wave_height']==null)
-              Text(_tr('بيانات الأمواج غير متاحة لهذه النقطة. اختر مدينة ساحلية.'), style: const TextStyle(color: Colors.white)),
-            if(mc?['wave_height']!=null)...[
+            const SizedBox(height: 12),
+            if (mc == null || mc['wave_height'] == null) ...[
               Row(children: [
-                Expanded(child: _seaGlassMetric(_tr('ارتفاع الموج'), '${mc!['wave_height']} m')),
+                const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFD36A)),
                 const SizedBox(width: 8),
-                Expanded(child: _seaGlassMetric(_tr('فترة الموج'), '${mc['wave_period'] ?? '--'} s')),
+                Expanded(child: Text(_tr('بيانات البحر غير متاحة مؤقتاً'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+                IconButton(tooltip: _tr('تحديث البيانات'), onPressed: loading || widget.useMockData ? null : () => _loadCity(city), icon: const Icon(Icons.refresh_rounded, color: Color(0xFF58D7C8))),
               ]),
-              if(md?['wave_height_max'] is List) Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: _seaGlassMetric(_tr('أقصى ارتفاع متوقع غداً'), '${(md!['wave_height_max'] as List).length>1?(md['wave_height_max'] as List)[1]:'--'} m'),
-              ),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(_seaAdvice(mc['wave_height']), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+            ] else ...[
+              Center(child: SizedBox(width: 188, height: 188, child: Stack(alignment: Alignment.center, children: [
+                CustomPaint(size: const Size.square(188), painter: SeaStateGaugePainter(progress: ((mc['wave_height'] as num).toDouble() / 4).clamp(0.0, 1.0).toDouble())),
+                Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.waves_rounded, color: Color(0xFF58D7C8), size: 22),
+                  const SizedBox(height: 3),
+                  Text('${(mc['wave_height'] as num).toStringAsFixed(1)} m', style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
+                  Text(_tr('ارتفاع الموج'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                ]),
+              ]))),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                _seaGlassMetric(_tr('درجة الحرارة'), c['temperature_2m'] == null ? _tr('غير متاحة') : '${c['temperature_2m']} °C'),
+                _seaGlassMetric(_tr('الضغط'), c['pressure_msl'] == null ? _tr('غير متاح') : '${c['pressure_msl']} hPa'),
+                _seaGlassMetric(_tr('الرطوبة'), c['relative_humidity_2m'] == null ? _tr('غير متاحة') : '${c['relative_humidity_2m']}%'),
+                _seaWindMetric(c['wind_speed_10m'], c['wind_direction_10m']),
+                _seaGlassMetric(_tr('اتجاه الموج'), mc['wave_direction'] == null ? _tr('غير متاح') : _compassDirection(mc['wave_direction'])),
+                _seaGlassMetric(_tr('فترة الموج'), mc['wave_period'] == null ? _tr('غير متاحة') : '${mc['wave_period']} s'),
+              ]),
+              const SizedBox(height: 14),
+              _buildMarineTimeline(),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(children: [
               Expanded(child: _seaGlassMetric(_tr('أعلى مستوى متوقع'), _formatTide(tideExtremes?['high']))),
               const SizedBox(width: 8),
               Expanded(child: _seaGlassMetric(_tr('أدنى مستوى متوقع'), _formatTide(tideExtremes?['low']))),
             ]),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: Text(_tr('مؤشر تقديري (نافذة 3 أيام)'), style: const TextStyle(color: Colors.white70, fontSize: 10))),
-              Tooltip(
-                message: _tr('القيم مشتقة من نموذج Open-Meteo Marine API، وليست توقيتات مد وجزر فلكية دقيقة.'),
-                child: const Icon(Icons.info_outline, color: Colors.white70, size: 18),
-              ),
+              const Icon(Icons.set_meal_rounded, color: Color(0xFFFFD36A), size: 19),
+              const SizedBox(width: 8),
+              Expanded(child: Text('${_tr('مؤشر تقديري')}: $fishActivityLabel', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
             ]),
-            const SizedBox(height: 9),
-            Tooltip(
-              message: 'مؤشر تقديري بناءً على مستوى البحر، وليس قياساً فعلياً للأسماك.',
-              child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-                decoration: BoxDecoration(color: const Color(0xFFFFD45E).withValues(alpha: .17), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFFD45E).withValues(alpha: .52))),
-                child: Row(children: [const Icon(Icons.set_meal_rounded, color: Color(0xFFFFD45E), size: 20), const SizedBox(width: 9),
-                  Expanded(child: Text('${_tr('نشاط الأسماك: تقديري بناءً على مستوى البحر')} • $fishActivityLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            const SizedBox(height: 6),
-            Text(
-              _tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'),
-              style: const TextStyle(color: Colors.white70, fontSize: 10),
-            ),
+            const SizedBox(height: 5),
+            Text(_tr('المؤشر مبني على مستوى البحر المتوقع فقط، وليس قياساً فعلياً للأسماك أو ضماناً لظروف الصيد.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+            Text(_tr('ليست بديلاً عن تحذيرات الموانئ أو تعليمات السلامة والإنقاذ.'), style: const TextStyle(color: Colors.white60, fontSize: 10)),
           ]),
         ),
         Container(
@@ -1212,7 +1306,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           ]),
         ),
       ],
-      Text(_tr('مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.'),style:TextStyle(color:Colors.grey,fontSize:11),textAlign:TextAlign.center),
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 12, bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(color: const Color(0xFFF1F6F5), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFD5E5E1))),
+        child: Text(_tr('مصادر متابعة: الأرصاد المغربية • ONCF • CTM. البيانات تتحدث عند فتح الصفحة أو الضغط على تحديث.'), style: const TextStyle(color: Color(0xFF52656A), fontSize: 10, height: 1.35), textAlign: TextAlign.center),
+      ),
     ]);
   }
 }
