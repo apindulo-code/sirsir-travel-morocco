@@ -160,7 +160,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('32 °C'), findsOneWidget);
-    expect(find.text('غير متاح'), findsAtLeastNWidgets(1));
+    expect(find.byKey(const ValueKey('marine-unavailable-message')), findsOneWidget);
+    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
