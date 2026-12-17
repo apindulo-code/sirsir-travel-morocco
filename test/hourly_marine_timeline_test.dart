@@ -78,8 +78,8 @@ void main() {
       };
 
   testWidgets('slider selects the exact hourly marine and weather observations', (tester) async {
-    await tester.view.setPhysicalSize(const Size(420, 1000));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(420, 1000);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -120,8 +120,8 @@ void main() {
   });
 
   testWidgets('weather timeline remains usable when marine API data is unavailable', (tester) async {
-    await tester.view.setPhysicalSize(const Size(420, 1000));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(420, 1000);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
