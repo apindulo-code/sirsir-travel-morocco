@@ -29,15 +29,15 @@ STAGING = ROOT / ".photo-library-staging"
 REPORTS = ROOT / "reports"
 MANIFEST_PATH = REPORTS / "photo_library_manifest.json"
 FAILURES_PATH = REPORTS / "failures.json"
-MAX_WIDTH = 1080
-MAX_HEIGHT = 1080
-MAX_BYTES = 5_000_000  # 5 MB (decimal)
+MAX_WIDTH = 1600
+MAX_HEIGHT = 1600
+MAX_BYTES = 500_000  # 500 KB (decimal)
 TIMEOUT = 35
 MAX_ATTEMPTS = 3
-RETRY_DELAYS = (4, 12, 30)
+RETRY_DELAYS = (2, 5, 10)
 REQUEST_GAP_SECONDS = 3.0
 QUERY_GAP_SECONDS = 1.5
-ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY-SA(?:\s|$))", re.IGNORECASE)
+ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY-SA(?:\s+[234]\.0)?(?:\s|$)|Public domain(?:\s|$))", re.IGNORECASE)
 STOP_REQUESTED = False
 USED_SOURCE_PAGES: set[str] = set()
 USED_SHA256: set[str] = set()
@@ -207,9 +207,9 @@ def _license_metadata(ext: dict) -> dict:
         return _clean(str(ext.get(key, {}).get("value", "")))
     license_name = field("LicenseShortName") or field("UsageTerms")
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
-        raise ValueError(f"License not accepted (only CC BY-SA or CC0): {license_name or 'missing license metadata'}")
+        raise ValueError(f"License not accepted (only CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not re.match(r"^https?://creativecommons\.org/(?:licenses/by-sa/|publicdomain/zero/)", license_url, re.I):
+    if not (re.match(r"^https?://creativecommons\.org/licenses/by-sa/[234]\.0/?$", license_url, re.I) or re.match(r"^https?://creativecommons\.org/publicdomain/(?:zero|mark)/", license_url, re.I) or (license_name.lower().startswith("public domain") and not license_url)):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
@@ -406,7 +406,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
     if broad_terms:
         query_variants.append(" ".join(f'"{term}"' for term in broad_terms))
         query_variants.append(f'"{broad_terms[0]}" Morocco')
-    query_variants = list(dict.fromkeys(q for q in query_variants if q))
+    query_variants = list(dict.fromkeys(q for q in query_variants if q))[:3]
     candidates = {}
     rejected = []
     for query_index, query in enumerate(query_variants):
@@ -469,12 +469,12 @@ def _compress_image(content: bytes) -> tuple[bytes, int, int]:
         for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
             image = original.copy()
             image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
-            for quality in (84, 78, 72, 66, 60, 54, 48, 42, 36):
+            for quality in (82, 76, 70, 64, 58, 52, 46, 40, 34):
                 output = BytesIO()
                 image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
                 if output.tell() <= MAX_BYTES:
                     return output.getvalue(), image.width, image.height
-    raise ValueError("Image cannot be compressed below 5,000,000 bytes after resizing to at most 1080x1080")
+    raise ValueError("Image cannot be compressed below 500,000 bytes after resizing to at most 1600x1600")
 
 def download_one(session: requests.Session, filename: str, category: str, _legacy_url: str) -> dict:
     last_error = "unknown error"
@@ -524,8 +524,11 @@ def download_one(session: requests.Session, filename: str, category: str, _legac
             logging.warning("%s attempt %d/%d failed: %s", filename, attempt + 1, MAX_ATTEMPTS, last_error)
             if attempt < MAX_ATTEMPTS - 1:
                 time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] + random.uniform(0, 1))
-        except ValueError:
-            raise
+        except ValueError as exc:
+            last_error = f"ValueError: {exc}"
+            logging.warning("%s attempt %d/%d failed: %s", filename, attempt + 1, MAX_ATTEMPTS, last_error)
+            if attempt < MAX_ATTEMPTS - 1:
+                time.sleep(RETRY_DELAYS[attempt])
     raise RuntimeError(last_error)
 
 def _handle_stop(_signum, _frame):
@@ -579,7 +582,7 @@ def main() -> int:
         and len({x["source_page"] for x in manifest}) == 106
         and len({x["sha256"] for x in manifest}) == 106
         and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
-        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/by-sa/", "http://creativecommons.org/licenses/by-sa/", "https://creativecommons.org/publicdomain/zero/", "http://creativecommons.org/publicdomain/zero/")) for x in manifest)
+        and all((re.search(r"creativecommons.org/licenses/by-sa/[234]\.0", x["license_url"]) or re.search(r"creativecommons.org/publicdomain/(?:zero|mark)/", x["license_url"]) or (x["license"].lower().startswith("public domain") and not x["license_url"])) for x in manifest)
         and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
     )
     if complete:
@@ -590,7 +593,7 @@ def main() -> int:
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "Wikimedia Commons", "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
-        "accepted_licenses": ["CC BY-SA", "CC0"],
+        "accepted_licenses": ["CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0", "Public Domain"],
         "expected_count": 106, "downloaded_count": len(manifest),
         "failure_count": len(failures), "category_counts": counts,
         "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
