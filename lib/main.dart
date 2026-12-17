@@ -8,6 +8,7 @@ import 'screens/auth_screen.dart';
 import 'screens/route_planner_screen.dart';
 import 'screens/hajj_umrah_screen.dart';
 import 'screens/fan_2030_hub_screen.dart';
+import 'screens/photo_library_screen.dart';
 import 'models/stadium.dart';
 import 'models/tourist_place.dart';
 import 'data/tourist_places_data.dart';
@@ -392,6 +393,27 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 18),
             V2WorldCupCard(
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Fan2030HubScreen(language: appLanguage.value))),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.photo_library_outlined)),
+                title: Text(switch (appLanguage.value) {
+                  'en' => 'The Complete Moroccan Tourism Guide',
+                  'fr' => 'Guide complet du tourisme marocain',
+                  'es' => 'Guía completa del turismo marroquí',
+                  _ => 'دليل السياحة المغربية الشامل',
+                }, style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(switch (appLanguage.value) {
+                  'en' => 'Explore 51 selected photographs across seven themes',
+                  'fr' => 'Découvrez 51 photos sélectionnées en sept thèmes',
+                  'es' => 'Explora 51 fotografías seleccionadas en siete temas',
+                  _ => 'اكتشف 51 صورة مختارة ضمن سبعة أبواب',
+                }),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PhotoLibraryScreen())),
+              ),
             ),
             const SizedBox(height: 22),
             Text(tr('اكتشف المغرب'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: darkNavy)),

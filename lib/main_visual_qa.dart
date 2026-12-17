@@ -5,6 +5,7 @@ import 'main.dart' as app;
 import 'travel_dashboard.dart' as dashboard;
 import 'widgets/v2_home_sections.dart';
 import 'screens/fan_2030_hub_screen.dart';
+import 'screens/photo_library_screen.dart';
 import 'theme/sirsir_theme.dart';
 
 /// Deterministic web-only entrypoint used by Playwright visual QA.
@@ -24,6 +25,7 @@ Future<void> main() async {
     'booking' => const app.BookingsScreen(),
     'discover' => const app.DiscoverScreen(),
     'fan2030' => Fan2030HubScreen(language: language),
+    'photo-library' => const PhotoLibraryScreen(),
     _ => const app.DiscoverScreen(),
   };
 
