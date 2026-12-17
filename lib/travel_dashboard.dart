@@ -159,6 +159,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "ضغط مرتفع محتمل": ["Possible high pressure", "Haute pression possible", "Posible presión alta"],
       "ضغط معتدل": ["Moderate pressure", "Pression modérée", "Presión moderada"],
       "حالة البحر": ["Sea conditions", "État de la mer", "Estado del mar"],
+      "الساعة المختارة": ["Selected hour", "Heure sélectionnée", "Hora seleccionada"],
+      "مستوى سطح البحر": ["Sea level", "Niveau de la mer", "Nivel del mar"],
       "بيانات البحر غير متاحة مؤقتاً": ["Marine data temporarily unavailable", "Données marines temporairement indisponibles", "Datos marinos no disponibles temporalmente"],
       "اتجاه الرياح": ["Wind direction", "Direction du vent", "Dirección del viento"],
       "اتجاه الموج": ["Wave direction", "Direction des vagues", "Dirección del oleaje"],
