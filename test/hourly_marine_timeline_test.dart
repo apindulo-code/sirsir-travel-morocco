@@ -94,7 +94,7 @@ void main() {
         ),
       ),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
     await tester.scrollUntilVisible(sliderFinder, 300);
@@ -136,7 +136,7 @@ void main() {
         ),
       ),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
     await tester.scrollUntilVisible(sliderFinder, 300);
