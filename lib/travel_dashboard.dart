@@ -248,6 +248,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   Map<String,dynamic>? weather, sea, prayer;
   DateTime? dataUpdatedAt;
   bool usingCachedData = false;
+  int selectedMarineHourIndex = 0;
   String location = 'المدينة المختارة';
   List<TravelNewsItem> headlines = [];
   int _weatherRequestGeneration = 0;
@@ -267,7 +268,16 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       // Keep visual tests deterministic and independent from weather, prayer,
       // marine, news, location, Firebase and home-widget services.
       final today = DateTime.now();
+      final hourlyTimes = List.generate(48, (i) => DateTime(today.year, today.month, today.day).add(Duration(hours: i)).toIso8601String().substring(0, 16));
       weather = {
+        'hourly': {
+          'time': hourlyTimes,
+          'temperature_2m': List.generate(48, (i) => 18 + (i % 11)),
+          'relative_humidity_2m': List.generate(48, (i) => 45 + (i % 35)),
+          'pressure_msl': List.generate(48, (i) => 1008 + (i % 13)),
+          'wind_speed_10m': List.generate(48, (i) => 8 + (i % 17)),
+          'wind_direction_10m': List.generate(48, (i) => (i * 37) % 360),
+        },
         'current': {
           'temperature_2m': 23,
           'relative_humidity_2m': 54,
@@ -300,6 +310,13 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         },
       };
       sea = widget.initialCity == 'الداخلة' ? null : {
+        'hourly': {
+          'time': hourlyTimes,
+          'wave_height': List.generate(48, (i) => 0.4 + (i % 9) * 0.17),
+          'wave_direction': List.generate(48, (i) => (315 + i * 19) % 360),
+          'wave_period': List.generate(48, (i) => 6 + (i % 8) * 0.8),
+          'sea_level_height_msl': List.generate(48, (i) => -0.2 + (i % 12) * 0.06),
+        },
         'current': {'wave_height': 0.6, 'wave_period': 8, 'wave_direction': 315},
         'daily': {'wave_height_max': [0.7, 0.8, 0.6, 0.9, 0.7]},
         'tide_extremes': {
@@ -629,6 +646,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           weather = injectedWeather;
           prayer = injectedPrayer;
           sea = injectedMarine is Map<String, dynamic> ? injectedMarine : null;
+          selectedMarineHourIndex = _initialHourlyIndex((injectedWeather['hourly'] as Map<String, dynamic>?)?['time']);
           dataUpdatedAt = DateTime.now();
           usingCachedData = false;
           loading = false;
@@ -640,8 +658,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       final w=Uri.https('api.open-meteo.com','/v1/forecast',{
         'latitude':'$lat','longitude':'$lon',
         'current':'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl',
+        'hourly':'temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m',
         'daily':'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,pressure_msl_mean',
-        'forecast_days':'5','timezone':'auto'});
+        'forecast_days':'5','timezone':'Africa/Casablanca'});
       final p=Uri.https('api.aladhan.com','/v1/timings',{'latitude':'$lat','longitude':'$lon','method':'21'});
       // Use the nearest supported coastal city to the user's coordinates.
       final marineCity = _nearestCoastalCity(lat, lon);
@@ -649,7 +668,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       final m=Uri.https('marine-api.open-meteo.com','/v1/marine',{
         'latitude':'${marineCoordinates[0]}','longitude':'${marineCoordinates[1]}',
         'current':'wave_height,wave_period,wave_direction',
-        'hourly':'sea_level_height_msl',
+        'hourly':'wave_height,wave_direction,wave_period,sea_level_height_msl',
         'daily':'wave_height_max','forecast_days':'3',
         'timezone':'Africa/Casablanca'});
       final responses = await Future.wait([
@@ -688,6 +707,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         weather = weatherPayload;
         prayer = prayerData;
         sea = marineData;
+        selectedMarineHourIndex = _initialHourlyIndex((weatherPayload['hourly'] as Map<String, dynamic>?)?['time']);
         dataUpdatedAt = updatedAt;
         usingCachedData = false;
         loading = false;
@@ -886,16 +906,68 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     );
   }
 
-  Widget _buildMarineTimeline() {
+  int _initialHourlyIndex(dynamic rawTimes) {
+    if (rawTimes is! List || rawTimes.isEmpty) return 0;
     final now = DateTime.now();
-    final progress = (now.hour * 60 + now.minute) / 1440;
-    const labels = ['0h00', '6h00', '12h00', '18h00', '0h00'];
+    var bestIndex = 0;
+    var bestDistance = const Duration(days: 3650);
+    for (var i = 0; i < rawTimes.length; i++) {
+      final parsed = DateTime.tryParse(rawTimes[i]?.toString() ?? '');
+      if (parsed == null) continue;
+      final distance = parsed.difference(now).abs();
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = i;
+      }
+    }
+    return bestIndex;
+  }
+
+  dynamic _hourlyValue(Map<String, dynamic>? hourly, String key) {
+    final values = hourly?[key];
+    if (values is! List || selectedMarineHourIndex < 0 || selectedMarineHourIndex >= values.length) return null;
+    return values[selectedMarineHourIndex];
+  }
+
+  String _selectedTimeLabel(dynamic rawTimes) {
+    if (rawTimes is! List || selectedMarineHourIndex < 0 || selectedMarineHourIndex >= rawTimes.length) return _tr('غير متاح');
+    final time = DateTime.tryParse(rawTimes[selectedMarineHourIndex]?.toString() ?? '');
+    if (time == null) return _tr('غير متاح');
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')} • $hour:$minute';
+  }
+
+  Widget _buildMarineTimeline(dynamic rawTimes) {
+    final times = rawTimes is List ? rawTimes : const <dynamic>[];
+    if (times.isEmpty) return Text(_tr('غير متاح'), style: const TextStyle(color: Colors.white70));
+    final maxIndex = times.length - 1;
+    final selectedIndex = selectedMarineHourIndex.clamp(0, maxIndex);
+    const labels = ['0h00', '6h00', '12h00', '18h00', '24h00', '30h00', '36h00', '42h00', '48h00'];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SizedBox(height: 18, child: LayoutBuilder(builder: (context, constraints) => Stack(clipBehavior: Clip.none, children: [
-        Positioned(left: 0, right: 0, top: 7, child: Container(height: 3, decoration: BoxDecoration(color: const Color(0xFF456274), borderRadius: BorderRadius.circular(4)))),
-        Positioned(left: (constraints.maxWidth * progress).clamp(0.0, constraints.maxWidth - 10).toDouble(), top: 2, child: Container(width: 12, height: 12, decoration: BoxDecoration(color: const Color(0xFFFFD36A), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)))),
-      ]))),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: labels.map((label) => Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9))).toList()),
+      Row(children: [
+        Expanded(child: Text('${_tr('الساعة المختارة')}: ${_selectedTimeLabel(times)}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
+        Text('${selectedIndex + 1}/${times.length}', style: const TextStyle(color: Colors.white60, fontSize: 10)),
+      ]),
+      SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          activeTrackColor: const Color(0xFF58D7C8),
+          inactiveTrackColor: const Color(0xFF456274),
+          thumbColor: const Color(0xFFFFD36A),
+          overlayColor: const Color(0x33FFD36A),
+          trackHeight: 4,
+        ),
+        child: Slider(
+          key: const ValueKey('marine-hour-slider'),
+          min: 0,
+          max: maxIndex.toDouble(),
+          divisions: maxIndex > 0 ? maxIndex : null,
+          value: selectedIndex.toDouble(),
+          label: _selectedTimeLabel(times),
+          onChanged: maxIndex == 0 ? null : (value) => setState(() => selectedMarineHourIndex = value.round()),
+        ),
+      ),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: labels.map((label) => Text(label, style: const TextStyle(color: Colors.white54, fontSize: 8))).toList()),
     ]);
   }
 
@@ -921,6 +993,18 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final d=weather?['daily'] as Map<String,dynamic>?;
     final t=prayer?['timings'] as Map<String,dynamic>?;
     final mc=sea?['current'] as Map<String,dynamic>?;
+    final marineHourly = sea?['hourly'] as Map<String, dynamic>?;
+    final weatherHourly = weather?['hourly'] as Map<String, dynamic>?;
+    final hourlyTimes = weatherHourly?['time'];
+    final selectedWaveHeight = _hourlyValue(marineHourly, 'wave_height');
+    final selectedWaveDirection = _hourlyValue(marineHourly, 'wave_direction');
+    final selectedWavePeriod = _hourlyValue(marineHourly, 'wave_period');
+    final selectedSeaLevel = _hourlyValue(marineHourly, 'sea_level_height_msl');
+    final selectedTemperature = _hourlyValue(weatherHourly, 'temperature_2m');
+    final selectedPressure = _hourlyValue(weatherHourly, 'pressure_msl');
+    final selectedHumidity = _hourlyValue(weatherHourly, 'relative_humidity_2m');
+    final selectedWindSpeed = _hourlyValue(weatherHourly, 'wind_speed_10m');
+    final selectedWindDirection = _hourlyValue(weatherHourly, 'wind_direction_10m');
     final tideExtremes = sea?['tide_extremes'] as Map<String, dynamic>?;
     final fishEstimate = tideExtremes?['fish_activity_estimate']?.toString();
     final fishActivityLabel = switch (fishEstimate) {
@@ -1204,7 +1288,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               Text(_tr('مؤشرات بحرية'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
             ]),
             const SizedBox(height: 12),
-            if (mc == null || mc['wave_height'] == null) ...[
+            if (marineHourly == null || marineHourly['time'] is! List || (marineHourly['time'] as List).isEmpty) ...[
               Row(children: [
                 const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFD36A)),
                 const SizedBox(width: 8),
@@ -1213,25 +1297,26 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               ]),
             ] else ...[
               Center(child: SizedBox(width: 188, height: 188, child: Stack(alignment: Alignment.center, children: [
-                CustomPaint(size: const Size.square(188), painter: SeaStateGaugePainter(progress: ((mc['wave_height'] as num).toDouble() / 4).clamp(0.0, 1.0).toDouble())),
+                CustomPaint(size: const Size.square(188), painter: SeaStateGaugePainter(progress: selectedWaveHeight is num ? (selectedWaveHeight.toDouble() / 4).clamp(0.0, 1.0).toDouble() : 0)),
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.waves_rounded, color: Color(0xFF58D7C8), size: 22),
                   const SizedBox(height: 3),
-                  Text('${(mc['wave_height'] as num).toStringAsFixed(1)} m', style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
+                  Text(selectedWaveHeight is num ? '${selectedWaveHeight.toStringAsFixed(1)} m' : _tr('غير متاح'), style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
                   Text(_tr('ارتفاع الموج'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
                 ]),
               ]))),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                _seaGlassMetric(_tr('درجة الحرارة'), c['temperature_2m'] == null ? _tr('غير متاحة') : '${c['temperature_2m']} °C'),
-                _seaGlassMetric(_tr('الضغط'), c['pressure_msl'] == null ? _tr('غير متاح') : '${c['pressure_msl']} hPa'),
-                _seaGlassMetric(_tr('الرطوبة'), c['relative_humidity_2m'] == null ? _tr('غير متاحة') : '${c['relative_humidity_2m']}%'),
-                _seaWindMetric(c['wind_speed_10m'], c['wind_direction_10m']),
-                _seaGlassMetric(_tr('اتجاه الموج'), mc['wave_direction'] == null ? _tr('غير متاح') : _compassDirection(mc['wave_direction'])),
-                _seaGlassMetric(_tr('فترة الموج'), mc['wave_period'] == null ? _tr('غير متاحة') : '${mc['wave_period']} s'),
+                _seaGlassMetric(_tr('درجة الحرارة'), selectedTemperature is num ? '$selectedTemperature °C' : _tr('غير متاحة')),
+                _seaGlassMetric(_tr('الضغط'), selectedPressure is num ? '$selectedPressure hPa' : _tr('غير متاح')),
+                _seaGlassMetric(_tr('الرطوبة'), selectedHumidity is num ? '$selectedHumidity%' : _tr('غير متاحة')),
+                _seaWindMetric(selectedWindSpeed, selectedWindDirection),
+                _seaGlassMetric(_tr('اتجاه الموج'), selectedWaveDirection is num ? _compassDirection(selectedWaveDirection) : _tr('غير متاح')),
+                _seaGlassMetric(_tr('فترة الموج'), selectedWavePeriod is num ? '$selectedWavePeriod s' : _tr('غير متاحة')),
+                _seaGlassMetric(_tr('مستوى سطح البحر'), selectedSeaLevel is num ? '${selectedSeaLevel.toStringAsFixed(2)} m' : _tr('غير متاح')),
               ]),
               const SizedBox(height: 14),
-              _buildMarineTimeline(),
+              _buildMarineTimeline(hourlyTimes),
             ],
             const SizedBox(height: 10),
             Row(children: [
