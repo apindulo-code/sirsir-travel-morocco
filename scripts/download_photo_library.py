@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download and validate the SirSir Morocco tourism photo library from Wikimedia Commons.
 
-Only files whose Commons metadata explicitly identifies CC BY-SA or CC0 are accepted.
+Only files with commercial-use-compatible CC BY, CC BY-SA, CC0, or Public Domain metadata are accepted.
 The source list is intentionally explicit; no generated or substitute imagery is used.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ MAX_ATTEMPTS = 3
 RETRY_DELAYS = (2, 5, 10)
 REQUEST_GAP_SECONDS = 3.0
 QUERY_GAP_SECONDS = 1.5
-ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY-SA(?:\s+[234]\.0)?(?:\s|$)|Public domain(?:\s|$))", re.IGNORECASE)
+ALLOWED_LICENSE = re.compile(r"^(?:CC0(?:\s|$)|CC BY(?:-SA)?\s+[234]\.0(?:\s|$)|Public domain(?:\s|$))", re.IGNORECASE)
 STOP_REQUESTED = False
 USED_SOURCE_PAGES: set[str] = set()
 USED_SHA256: set[str] = set()
@@ -207,9 +207,9 @@ def _license_metadata(ext: dict) -> dict:
         return _clean(str(ext.get(key, {}).get("value", "")))
     license_name = field("LicenseShortName") or field("UsageTerms")
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
-        raise ValueError(f"License not accepted (only CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain): {license_name or 'missing license metadata'}")
+        raise ValueError(f"License not accepted (commercial-use licenses only: CC BY/CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain; NC/ND are prohibited): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not (re.match(r"^https?://creativecommons\.org/licenses/by-sa/[234]\.0/?$", license_url, re.I) or re.match(r"^https?://creativecommons\.org/publicdomain/(?:zero|mark)/", license_url, re.I) or (license_name.lower().startswith("public domain") and not license_url)):
+    if not (re.match(r"^https?://creativecommons\\.org/licenses/by(?:-sa)?/[234]\\.0/?$", license_url, re.I) or re.match(r"^https?://creativecommons\.org/publicdomain/(?:zero|mark)/", license_url, re.I) or (license_name.lower().startswith("public domain") and not license_url)):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
@@ -455,7 +455,7 @@ def _find_commons_image(session: requests.Session, filename: str, category: str)
             time.sleep(QUERY_GAP_SECONDS)
     if not candidates:
         detail = "; ".join(rejected[:5]) or "No relevant Commons image pages found"
-        raise ValueError(f"No relevant CC BY-SA/CC0 Commons image found for {filename}. {detail}")
+        raise ValueError(f"No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for {filename}. {detail}")
     return sorted(candidates.values(), key=lambda item: (
         -item["relevance_score"], "CC BY-SA" not in item["license"], len(item["commons_filename"])
     ))[0]
@@ -593,7 +593,7 @@ def main() -> int:
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "Wikimedia Commons", "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
-        "accepted_licenses": ["CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0", "Public Domain"],
+        "accepted_licenses": ["CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC0", "Public Domain"],
         "expected_count": 106, "downloaded_count": len(manifest),
         "failure_count": len(failures), "category_counts": counts,
         "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
