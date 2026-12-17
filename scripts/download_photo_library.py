@@ -400,14 +400,20 @@ def _candidate_score(filename: str, page: dict, info: dict) -> int:
 def _find_commons_image(session: requests.Session, filename: str, category: str) -> dict:
     phrase = _query_for(filename, category)
     slug = Path(filename).stem.split("_", 1)[1].replace("_", " ")
-    query_variants = list(dict.fromkeys([phrase, f'"{slug}" Morocco']))
+    groups = TARGET_GROUPS.get(Path(filename).stem, ())
+    broad_terms = [group[0] for group in groups[:2] if group]
+    query_variants = [phrase, f'"{slug}" Morocco']
+    if broad_terms:
+        query_variants.append(" ".join(f'"{term}"' for term in broad_terms))
+        query_variants.append(f'"{broad_terms[0]}" Morocco')
+    query_variants = list(dict.fromkeys(q for q in query_variants if q))
     candidates = {}
     rejected = []
     for query_index, query in enumerate(query_variants):
         response = session.get("https://commons.wikimedia.org/w/api.php", params={
             "action": "query", "format": "json", "formatversion": 2,
             "generator": "search", "gsrsearch": "filetype:bitmap " + query,
-            "gsrnamespace": 6, "gsrlimit": 20, "prop": "imageinfo",
+            "gsrnamespace": 6, "gsrlimit": 50, "prop": "imageinfo",
             "iiprop": "url|extmetadata", "iiurlwidth": MAX_WIDTH,
         }, timeout=TIMEOUT)
         response.raise_for_status()
@@ -464,149 +470,6 @@ def _compress_image(content: bytes) -> tuple[bytes, int, int]:
             image = original.copy()
             image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
             for quality in (84, 78, 72, 66, 60, 54, 48, 42, 36):
-                output = BytesIO()
-                image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
-                if output.tell() <= MAX_BYTES:
-                    return output.getvalue(), image.width, image.height
-    raise ValueError("Image cannot be compressed below 5,000,000 bytes after resizing to at most 1080x1080")
-
-def download_one(session: requests.Session, filename: str, category: str, _legacy_url: str) -> dict:
-    last_error = "unknown error"
-    for attempt in range(MAX_ATTEMPTS):
-        try:
-            metadata = _find_commons_image(session, filename, category)
-            response = session.get(metadata.pop("download_url"), timeout=TIMEOUT)
-            response.raise_for_status()
-            content_type = response.headers.get("Content-Type", "").lower()
-            if not content_type.startswith("image/"):
-                raise ValueError(f"Non-image response: Content-Type={content_type!r}")
-            encoded, width, height = _compress_image(response.content)
-            digest = hashlib.sha256(encoded).hexdigest()
-            if digest in USED_SHA256:
-                raise ValueError(f"Duplicate image content detected (SHA-256 {digest})")
-            target = STAGING / category / filename
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(encoded)
-            USED_SHA256.add(digest)
-            USED_SOURCE_PAGES.add(metadata["source_page"])
-            return {
-                "filename": filename, "category": category,
-                "path": str((OUTPUT / category / filename).relative_to(ROOT)),
-                **metadata, "width": width, "height": height,
-                "bytes": target.stat().st_size, "sha256": digest,
-            }
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else 0
-            last_error = f"HTTP {status}: {exc}"
-            if status in (400, 401, 403, 404):
-                raise RuntimeError(last_error) from exc
-            if status == 429:
-                retry_after = exc.response.headers.get("Retry-After", "") if exc.response is not None else ""
-                try:
-                    delay = min(120, max(5, int(retry_after)))
-                except (TypeError, ValueError):
-                    delay = min(90, RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] * 2)
-            elif status >= 500 or status == 0:
-                delay = RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)]
-            else:
-                raise RuntimeError(last_error) from exc
-            logging.warning("%s attempt %d/%d: %s; waiting %ss", filename, attempt + 1, MAX_ATTEMPTS, last_error, delay)
-            if attempt < MAX_ATTEMPTS - 1:
-                time.sleep(delay + random.uniform(0, 1))
-        except (requests.RequestException, UnidentifiedImageError, OSError, KeyError) as exc:
-            last_error = f"{type(exc).__name__}: {exc}"
-            logging.warning("%s attempt %d/%d failed: %s", filename, attempt + 1, MAX_ATTEMPTS, last_error)
-            if attempt < MAX_ATTEMPTS - 1:
-                time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS)-1)] + random.uniform(0, 1))
-        except ValueError:
-            raise
-    raise RuntimeError(last_error)
-
-def _handle_stop(_signum, _frame):
-    global STOP_REQUESTED
-    STOP_REQUESTED = True
-    logging.warning("Stop signal received; saving partial manifest and failures before exit.")
-
-def main() -> int:
-    global USED_SOURCE_PAGES, USED_SHA256
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    for attempt, delay in enumerate((0, 5, 15), 1):
-        try:
-            socket.getaddrinfo("commons.wikimedia.org", 443)
-            break
-        except socket.gaierror as exc:
-            logging.error("Wikimedia DNS preflight %d/3 failed: %s", attempt, exc)
-            if attempt == 3:
-                raise SystemExit("Wikimedia DNS unavailable after 3 preflight attempts; no images were downloaded.") from exc
-            time.sleep(delay)
-    signal.signal(signal.SIGTERM, _handle_stop)
-    signal.signal(signal.SIGINT, _handle_stop)
-    session = make_session()
-    manifest, failures = [], []
-    entries = [line.split("|", 2) for line in SOURCES.splitlines() if line.strip()]
-    expected = {"food":15,"craft":12,"arch":10,"nature":15,"culture":10,"stay":8,"exp":10,"event":8,"transport":8,"city":10}
-    inventory = {}
-    for filename, category, _url in entries:
-        inventory[category] = inventory.get(category, 0) + 1
-    if len(entries) != 106 or inventory != expected:
-        raise SystemExit(f"Inventory mismatch: count={len(entries)}, categories={inventory}")
-    shutil.rmtree(STAGING, ignore_errors=True)
-    STAGING.mkdir(parents=True, exist_ok=True)
-    for index, (filename, category, url) in enumerate(entries, 1):
-        if STOP_REQUESTED:
-            break
-        logging.info("[%d/106] %s", index, filename)
-        try:
-            manifest.append(download_one(session, filename, category, url))
-        except Exception as exc:
-            failures.append({"filename": filename, "category": category, "url": url, "error": str(exc)})
-            logging.error("Rejected %s: %s", filename, exc)
-        if index < len(entries) and not STOP_REQUESTED:
-            time.sleep(REQUEST_GAP_SECONDS)
-    counts = {}
-    for item in manifest:
-        counts[item["category"]] = counts.get(item["category"], 0) + 1
-    complete = (
-        len(manifest) == 106 and not failures and not STOP_REQUESTED
-        and counts == expected
-        and len({x["source_page"] for x in manifest}) == 106
-        and len({x["sha256"] for x in manifest}) == 106
-        and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
-        and all(x["license_url"].startswith(("https://creativecommons.org/licenses/by-sa/", "http://creativecommons.org/licenses/by-sa/", "https://creativecommons.org/publicdomain/zero/", "http://creativecommons.org/publicdomain/zero/")) for x in manifest)
-        and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
-    )
-    if complete:
-        shutil.rmtree(OUTPUT, ignore_errors=True)
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(STAGING), str(OUTPUT))
-        logging.info("All 106 images passed strict validation; atomically replaced collection.")
-    payload = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "Wikimedia Commons", "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
-        "accepted_licenses": ["CC BY-SA", "CC0"],
-        "expected_count": 106, "downloaded_count": len(manifest),
-        "failure_count": len(failures), "category_counts": counts,
-        "max_bytes": MAX_BYTES, "max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
-        "complete": complete, "images": manifest,
-    }
-    MANIFEST_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    FAILURES_PATH.write_text(json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    logging.info("Finished: %d/106 relevant licensed images; %d failures; complete=%s", len(manifest), len(failures), complete)
-    return 0 if complete else 2
-
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-def _compress_image(content: bytes) -> tuple[bytes, int, int]:
-    with Image.open(BytesIO(content)) as source:
-        source.verify()
-    with Image.open(BytesIO(content)) as source:
-        original = source.convert("RGB")
-        for max_dimension in (MAX_WIDTH, 960, 840, 720, 600):
-            image = original.copy()
-            image.thumbnail((max_dimension, min(MAX_HEIGHT, max_dimension)), Image.Resampling.LANCZOS)
-            for quality in (92, 88, 84, 80, 76, 72, 68, 64):
                 output = BytesIO()
                 image.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
                 if output.tell() <= MAX_BYTES:
