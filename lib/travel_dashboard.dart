@@ -263,7 +263,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   void initState() {
     super.initState();
     if (widget.initialCity != null && cities.containsKey(widget.initialCity)) city = widget.initialCity!;
-    if (widget.initialHourIndex != null) selectedMarineHourIndex = widget.initialHourIndex!.clamp(0, 47);
+    if (widget.initialHourIndex != null) selectedMarineHourIndex = widget.initialHourIndex!.clamp(0, 47).toInt();
     ticker = AnimationController(
       vsync: this,
       duration: travelNewsTickerDuration,
@@ -918,11 +918,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final lastTime = DateTime.tryParse(rawTimes.last?.toString() ?? '');
     if (firstTime == null || lastTime == null || now.isBefore(firstTime) || now.isAfter(lastTime)) return 0;
     var bestIndex = 0;
-    var bestDistance = const Duration(days: 3650);
+    var bestDistance = 1 << 62;
     for (var i = 0; i < rawTimes.length; i++) {
       final parsed = DateTime.tryParse(rawTimes[i]?.toString() ?? '');
       if (parsed == null) continue;
-      final distance = parsed.difference(now).abs();
+      final distance = parsed.difference(now).inMicroseconds.abs();
       if (distance < bestDistance) {
         bestDistance = distance;
         bestIndex = i;
