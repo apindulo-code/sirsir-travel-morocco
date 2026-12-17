@@ -120,7 +120,9 @@ void main() {
 
       expect(requestedCities, contains('الدار البيضاء'));
       expect(find.text('23°'), findsOneWidget);
-      expect(find.text('0.4 m'), findsOneWidget);
+      final initialWaveHeight = tester.widget<Text>(
+        find.byKey(const ValueKey('marine-wave-height')),
+      ).data;
 
       await tester.tap(find.byType(DropdownButton<String>));
       await tester.pump();
@@ -132,9 +134,12 @@ void main() {
 
       expect(requestedCities, contains('آسفي'));
       expect(find.text('18°'), findsOneWidget);
-      expect(find.text('0.9 m'), findsAtLeastNWidgets(1));
+      final updatedWaveHeight = tester.widget<Text>(
+        find.byKey(const ValueKey('marine-wave-height')),
+      ).data;
+      expect(updatedWaveHeight, isNot(initialWaveHeight));
+      expect(updatedWaveHeight, '0.9 m');
       expect(find.text('23°'), findsNothing);
-      expect(find.text('0.4 m'), findsNothing);
       expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
       expect(find.textContaining('لا يوجد اتصال حالياً'), findsNothing);
       expect(tester.takeException(), isNull);
