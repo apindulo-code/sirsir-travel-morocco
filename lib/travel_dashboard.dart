@@ -992,7 +992,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final c=weather?['current'] as Map<String,dynamic>?;
     final d=weather?['daily'] as Map<String,dynamic>?;
     final t=prayer?['timings'] as Map<String,dynamic>?;
-    final mc=sea?['current'] as Map<String,dynamic>?;
     final marineHourly = sea?['hourly'] as Map<String, dynamic>?;
     final weatherHourly = weather?['hourly'] as Map<String, dynamic>?;
     final hourlyTimes = weatherHourly?['time'];
