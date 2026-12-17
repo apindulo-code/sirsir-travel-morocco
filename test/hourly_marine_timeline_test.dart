@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sirsir_travel_morocco/travel_dashboard.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final start = DateTime(2026, 12, 17);
+
+  Map<String, dynamic> hourlyWeather() => {
+        'time': List.generate(
+          48,
+          (i) => start.add(Duration(hours: i)).toIso8601String().substring(0, 16),
+        ),
+        'temperature_2m': List.generate(48, (i) => 20 + i),
+        'relative_humidity_2m': List.generate(48, (i) => 40 + i),
+        'pressure_msl': List.generate(48, (i) => 1000 + i),
+        'wind_speed_10m': List.generate(48, (i) => 5 + i),
+        'wind_direction_10m': List.generate(48, (i) => (i * 45) % 360),
+      };
+
+  Map<String, dynamic> hourlyMarine({bool missingAtHourSeven = false}) {
+    final times = List.generate(
+      48,
+      (i) => start.add(Duration(hours: i)).toIso8601String().substring(0, 16),
+    );
+    final waveHeights = List<dynamic>.generate(48, (i) => 0.5 + i * 0.1);
+    if (missingAtHourSeven) waveHeights[7] = null;
+    return {
+      'time': times,
+      'wave_height': waveHeights,
+      'wave_direction': List.generate(48, (i) => (i * 45) % 360),
+      'wave_period': List.generate(48, (i) => 6 + i.toDouble()),
+      'sea_level_height_msl': List.generate(48, (i) => i / 100),
+    };
+  }
+
+  Future<Map<String, dynamic>> payload({bool marine = true}) async => {
+        'weather': {
+          'current': {
+            'temperature_2m': 20,
+            'relative_humidity_2m': 40,
+            'precipitation': 0,
+            'weather_code': 0,
+            'wind_speed_10m': 5,
+            'wind_direction_10m': 0,
+            'pressure_msl': 1000,
+          },
+          'hourly': hourlyWeather(),
+          'daily': {
+            'time': List.generate(
+              5,
+              (i) => start.add(Duration(days: i)).toIso8601String().substring(0, 10),
+            ),
+            'weather_code': [0, 0, 0, 0, 0],
+            'temperature_2m_min': [10, 10, 10, 10, 10],
+            'temperature_2m_max': [25, 25, 25, 25, 25],
+            'precipitation_probability_max': [0, 0, 0, 0, 0],
+            'wind_speed_10m_max': [10, 10, 10, 10, 10],
+          },
+        },
+        'prayer': {
+          'timings': {
+            'Fajr': '05:30',
+            'Dhuhr': '12:20',
+            'Asr': '15:30',
+            'Maghrib': '18:05',
+            'Isha': '19:25',
+          },
+        },
+        'sea': marine
+            ? {
+                'hourly': hourlyMarine(missingAtHourSeven: true),
+                'current': {'wave_height': 0.5, 'wave_period': 6, 'wave_direction': 0},
+                'daily': {'wave_height_max': [1, 1, 1]},
+              }
+            : null,
+      };
+
+  testWidgets('slider selects the exact hourly marine and weather observations', (tester) async {
+    await tester.view.setPhysicalSize(const Size(420, 1000));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: TravelDashboard(
+            language: 'ar',
+            initialCity: 'الدار البيضاء',
+            dataLoader: ({required latitude, required longitude, required city}) => payload(),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
+    await tester.scrollUntilVisible(sliderFinder, 300);
+    var slider = tester.widget<Slider>(sliderFinder);
+    expect(slider.max, 47);
+
+    slider.onChanged!(6);
+    await tester.pump();
+
+    expect(find.text('1.1 m'), findsOneWidget);
+    expect(find.text('26 °C'), findsOneWidget);
+    expect(find.text('1006 hPa'), findsOneWidget);
+    expect(find.textContaining('06:00'), findsOneWidget);
+
+    slider = tester.widget<Slider>(sliderFinder);
+    slider.onChanged!(7);
+    await tester.pump();
+
+    expect(find.text('غير متاح'), findsAtLeastNWidgets(1));
+    expect(find.text('1.1 m'), findsNothing);
+    expect(find.text('27 °C'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('weather timeline remains usable when marine API data is unavailable', (tester) async {
+    await tester.view.setPhysicalSize(const Size(420, 1000));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: TravelDashboard(
+            language: 'ar',
+            initialCity: 'الداخلة',
+            dataLoader: ({required latitude, required longitude, required city}) => payload(marine: false),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
+    await tester.scrollUntilVisible(sliderFinder, 300);
+    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
+
+    final slider = tester.widget<Slider>(sliderFinder);
+    slider.onChanged!(12);
+    await tester.pump();
+
+    expect(find.text('32 °C'), findsOneWidget);
+    expect(find.text('غير متاح'), findsAtLeastNWidgets(1));
+    expect(tester.takeException(), isNull);
+  });
+}
