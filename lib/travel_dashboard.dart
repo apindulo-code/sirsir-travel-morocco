@@ -78,6 +78,7 @@ class TravelDashboard extends StatefulWidget {
     this.useMockData = false,
     this.animateTickerInMock = false,
     this.initialCity,
+    this.initialHourIndex,
     this.dataLoader,
   });
 
@@ -88,6 +89,7 @@ class TravelDashboard extends StatefulWidget {
   final bool useMockData;
   final bool animateTickerInMock;
   final String? initialCity;
+  final int? initialHourIndex;
 
   /// Optional data source seam for deterministic city-refresh widget tests.
   /// Production continues to use the live weather, prayer and marine endpoints.
@@ -261,6 +263,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   void initState() {
     super.initState();
     if (widget.initialCity != null && cities.containsKey(widget.initialCity)) city = widget.initialCity!;
+    if (widget.initialHourIndex != null) selectedMarineHourIndex = widget.initialHourIndex!.clamp(0, 47);
     ticker = AnimationController(
       vsync: this,
       duration: travelNewsTickerDuration,
@@ -314,7 +317,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       sea = widget.initialCity == 'الداخلة' ? null : {
         'hourly': {
           'time': hourlyTimes,
-          'wave_height': List.generate(48, (i) => 0.4 + (i % 9) * 0.17),
+          'wave_height': List.generate(48, (i) => 0.4 + i * 0.06),
           'wave_direction': List.generate(48, (i) => (315 + i * 19) % 360),
           'wave_period': List.generate(48, (i) => 6 + (i % 8) * 0.8),
           'sea_level_height_msl': List.generate(48, (i) => -0.2 + (i % 12) * 0.06),
@@ -911,6 +914,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   int _initialHourlyIndex(dynamic rawTimes) {
     if (rawTimes is! List || rawTimes.isEmpty) return 0;
     final now = DateTime.now();
+    final firstTime = DateTime.tryParse(rawTimes.first?.toString() ?? '');
+    final lastTime = DateTime.tryParse(rawTimes.last?.toString() ?? '');
+    if (firstTime == null || lastTime == null || now.isBefore(firstTime) || now.isAfter(lastTime)) return 0;
     var bestIndex = 0;
     var bestDistance = const Duration(days: 3650);
     for (var i = 0; i < rawTimes.length; i++) {
