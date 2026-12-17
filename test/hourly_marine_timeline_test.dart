@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/travel_dashboard.dart';
 
 void main() {
@@ -83,6 +84,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
@@ -94,7 +96,9 @@ void main() {
         ),
       ),
     ));
-    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
     await tester.scrollUntilVisible(sliderFinder, 300);
@@ -136,7 +140,9 @@ void main() {
         ),
       ),
     ));
-    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
     await tester.scrollUntilVisible(sliderFinder, 300);
