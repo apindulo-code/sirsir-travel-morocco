@@ -890,8 +890,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final hasDirection = direction is num;
     final directionLabel = hasDirection ? _compassDirection(direction) : _tr('غير متاح');
     final speedLabel = speed is num ? '${speed.toString()} km/h' : _tr('غير متاحة');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+    return SizedBox(
+      width: 132,
+      child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .16),
         borderRadius: BorderRadius.circular(13),
@@ -903,11 +905,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           child: Icon(hasDirection ? Icons.navigation_rounded : Icons.explore_outlined, color: const Color(0xFF58D7C8), size: 20),
         ),
         const SizedBox(width: 7),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_tr('الرياح'), style: const TextStyle(color: Colors.white70, fontSize: 10)),
-          Text('$speedLabel • $directionLabel', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
-        ]),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_tr('الرياح'), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          Text('$speedLabel • $directionLabel', maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
+        ])),
       ]),
+      ),
     );
   }
 
@@ -979,6 +984,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           inactiveTrackColor: const Color(0xFF456274),
           thumbColor: const Color(0xFFFFD36A),
           overlayColor: const Color(0x33FFD36A),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
           trackHeight: 4,
         ),
         child: Slider(
@@ -996,18 +1002,23 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   Widget _seaGlassMetric(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .16),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: Colors.white.withValues(alpha: .24)),
+    return SizedBox(
+      width: 132,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: Colors.white.withValues(alpha: .24)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          const SizedBox(height: 3),
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+        ]),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
-        const SizedBox(height: 3),
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
-      ]),
     );
   }
 
@@ -1315,7 +1326,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               Row(children: [
                 const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFD36A)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(_tr('بيانات البحر غير متاحة مؤقتاً'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+                Expanded(child: Text(_tr('بيانات البحر غير متاحة مؤقتاً'), key: const ValueKey('marine-unavailable-message'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
                 IconButton(tooltip: _tr('تحديث البيانات'), onPressed: loading || widget.useMockData ? null : () => _loadCity(city), icon: const Icon(Icons.refresh_rounded, color: Color(0xFF58D7C8))),
               ]),
               const SizedBox(height: 8),
