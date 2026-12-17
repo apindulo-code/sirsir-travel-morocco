@@ -101,7 +101,7 @@ void main() {
     }
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
-    await tester.scrollUntilVisible(sliderFinder, 300);
+    await tester.ensureVisible(sliderFinder);
     var slider = tester.widget<Slider>(sliderFinder);
     expect(slider.max, 47);
 
@@ -152,7 +152,7 @@ void main() {
     }
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
-    await tester.scrollUntilVisible(sliderFinder, 300);
+    await tester.ensureVisible(sliderFinder);
     expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
 
     final slider = tester.widget<Slider>(sliderFinder);

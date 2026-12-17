@@ -1332,7 +1332,11 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.waves_rounded, color: Color(0xFF58D7C8), size: 22),
                   const SizedBox(height: 3),
-                  Text(selectedWaveHeight is num ? '${selectedWaveHeight.toStringAsFixed(1)} m' : _tr('غير متاح'), style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900)),
+                  Text(
+                    selectedWaveHeight is num ? '${selectedWaveHeight.toStringAsFixed(1)} m' : _tr('غير متاح'),
+                    key: const ValueKey('marine-wave-height'),
+                    style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900),
+                  ),
                   Text(_tr('ارتفاع الموج'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
                 ]),
               ]))),
