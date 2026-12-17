@@ -937,6 +937,22 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     return values[selectedMarineHourIndex];
   }
 
+  dynamic _marineHourlyValue(Map<String, dynamic>? marineHourly, String key) {
+    final weatherTimes = weather?['hourly'] is Map<String, dynamic>
+        ? (weather!['hourly'] as Map<String, dynamic>)['time']
+        : null;
+    final marineTimes = marineHourly?['time'];
+    final marineValues = marineHourly?[key];
+    if (weatherTimes is! List || marineTimes is! List || marineValues is! List ||
+        selectedMarineHourIndex < 0 || selectedMarineHourIndex >= weatherTimes.length ||
+        marineTimes.length != marineValues.length) return null;
+    final selectedTime = weatherTimes[selectedMarineHourIndex]?.toString();
+    if (selectedTime == null) return null;
+    final marineIndex = marineTimes.indexOf(selectedTime);
+    if (marineIndex < 0 || marineIndex >= marineValues.length) return null;
+    return marineValues[marineIndex];
+  }
+
   String _selectedTimeLabel(dynamic rawTimes) {
     if (rawTimes is! List || selectedMarineHourIndex < 0 || selectedMarineHourIndex >= rawTimes.length) return _tr('غير متاح');
     final time = DateTime.tryParse(rawTimes[selectedMarineHourIndex]?.toString() ?? '');
@@ -947,7 +963,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   Widget _buildMarineTimeline(dynamic rawTimes) {
-    final times = rawTimes is List ? rawTimes : const <dynamic>[];
+    final times = rawTimes is List ? rawTimes.take(48).toList() : const <dynamic>[];
     if (times.isEmpty) return Text(_tr('غير متاح'), style: const TextStyle(color: Colors.white70));
     final maxIndex = times.length - 1;
     final selectedIndex = selectedMarineHourIndex.clamp(0, maxIndex);
@@ -1003,10 +1019,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     final marineHourly = sea?['hourly'] as Map<String, dynamic>?;
     final weatherHourly = weather?['hourly'] as Map<String, dynamic>?;
     final hourlyTimes = weatherHourly?['time'];
-    final selectedWaveHeight = _hourlyValue(marineHourly, 'wave_height');
-    final selectedWaveDirection = _hourlyValue(marineHourly, 'wave_direction');
-    final selectedWavePeriod = _hourlyValue(marineHourly, 'wave_period');
-    final selectedSeaLevel = _hourlyValue(marineHourly, 'sea_level_height_msl');
+    final selectedWaveHeight = _marineHourlyValue(marineHourly, 'wave_height');
+    final selectedWaveDirection = _marineHourlyValue(marineHourly, 'wave_direction');
+    final selectedWavePeriod = _marineHourlyValue(marineHourly, 'wave_period');
+    final selectedSeaLevel = _marineHourlyValue(marineHourly, 'sea_level_height_msl');
     final selectedTemperature = _hourlyValue(weatherHourly, 'temperature_2m');
     final selectedPressure = _hourlyValue(weatherHourly, 'pressure_msl');
     final selectedHumidity = _hourlyValue(weatherHourly, 'relative_humidity_2m');
@@ -1301,6 +1317,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 const SizedBox(width: 8),
                 Expanded(child: Text(_tr('بيانات البحر غير متاحة مؤقتاً'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
                 IconButton(tooltip: _tr('تحديث البيانات'), onPressed: loading || widget.useMockData ? null : () => _loadCity(city), icon: const Icon(Icons.refresh_rounded, color: Color(0xFF58D7C8))),
+              ]),
+              const SizedBox(height: 8),
+              _buildMarineTimeline(hourlyTimes),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                _seaGlassMetric(_tr('درجة الحرارة'), selectedTemperature is num ? '$selectedTemperature °C' : _tr('غير متاحة')),
+                _seaGlassMetric(_tr('الضغط'), selectedPressure is num ? '$selectedPressure hPa' : _tr('غير متاح')),
+                _seaGlassMetric(_tr('الرطوبة'), selectedHumidity is num ? '$selectedHumidity%' : _tr('غير متاحة')),
+                _seaWindMetric(selectedWindSpeed, selectedWindDirection),
               ]),
             ] else ...[
               Center(child: SizedBox(width: 188, height: 188, child: Stack(alignment: Alignment.center, children: [
