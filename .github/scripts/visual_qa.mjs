@@ -175,6 +175,16 @@ try {
   report.screens.push({ name: 'home-bookings-glow', viewport: { width: 390, height: 844 }, screenshot: `${output}/home-bookings-glow.png` });
   await transport.close();
 
+  const photoLibraryMobile = await openScreen('photo-library-mobile', 390, 844, 'ar', 'photo-library');
+  await photoLibraryMobile.screenshot({ path: `${output}/photo-library-mobile.png`, fullPage: false });
+  report.screens.push({ name: 'photo-library-mobile', viewport: { width: 390, height: 844 }, screenshot: `${output}/photo-library-mobile.png` });
+  await photoLibraryMobile.close();
+
+  const photoLibraryDesktop = await openScreen('photo-library-desktop', 1440, 1000, 'en', 'photo-library');
+  await photoLibraryDesktop.screenshot({ path: `${output}/photo-library-desktop.png`, fullPage: false });
+  report.screens.push({ name: 'photo-library-desktop', viewport: { width: 1440, height: 1000 }, language: 'en', screenshot: `${output}/photo-library-desktop.png` });
+  await photoLibraryDesktop.close();
+
   const homeDiscover = await openScreen('home-discover', 390, 844, 'ar', 'home');
   await homeDiscover.mouse.move(190, 720);
   await homeDiscover.mouse.wheel(0, 2660);

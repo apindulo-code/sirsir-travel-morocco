@@ -1,0 +1,134 @@
+[
+  {
+    "filename": "food_pastilla.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pastilla.JPG",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for food_pastilla.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "food_grilled_meat.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mechoui.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for food_grilled_meat.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "food_grilled_fish.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grilled_fish_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for food_grilled_fish.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "food_souk_vegetables.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_Marrakech.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for food_souk_vegetables.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "food_bread.jpg",
+    "category": "food",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_bread.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for food_bread.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "craft_copper.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Copper_Marrakech.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for craft_copper.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "craft_door.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_door.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for craft_door.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "craft_souk.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_el_Had.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for craft_souk.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "craft_henna.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Henna_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for craft_henna.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "craft_soap.jpg",
+    "category": "craft",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_soap.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for craft_soap.jpg. File:The Architect and engineer of California and the Pacific Coast (1916) (14783723373).jpg: License not accepted (commercial-use licenses only: CC BY/CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain; NC/ND are prohibited): No restrictions; File:Life in Morocco and glimpses beyond (1905) (14577399977).jpg: License not accepted (commercial-use licenses only: CC BY/CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain; NC/ND are prohibited): No restrictions; File:Maker Faire, Berlin (BL7C0012).jpg: rejected by target-specific relevance rules; File:DSC 8560 A charming bathroom with intricate blue-and-white patterned tiles a decorative round mirror vessel sink with gold fixtures and neatly folded towels on the marble countertop.jpg: rejected by target-specific relevance rules"
+  },
+  {
+    "filename": "nature_sunset.jpg",
+    "category": "nature",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Desert_sunset_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for nature_sunset.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "stay_hotel_luxury.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Luxury_hotel_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for stay_hotel_luxury.jpg. File:Augill Castle, Brough, Cumbria - geograph.org.uk - 7424.jpg: rejected by target-specific relevance rules; File:Hever Golf and Country Club - geograph.org.uk - 155641.jpg: rejected by target-specific relevance rules; File:Distant view of Slaley Hall Hotel - geograph.org.uk - 282266.jpg: rejected by target-specific relevance rules; File:Rookery Hall, near Worleston - geograph.org.uk - 389290.jpg: rejected by target-specific relevance rules; File:Stables block, Rookery Hall - geograph.org.uk - 389403.jpg: rejected by target-specific relevance rules"
+  },
+  {
+    "filename": "stay_modern_hotel.jpg",
+    "category": "stay",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Modern_hotel_Casablanca.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for stay_modern_hotel.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "exp_horse_ride.jpg",
+    "category": "exp",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Horse_ride_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for exp_horse_ride.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "event_mawazine.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mawazine_Festival.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for event_mawazine.jpg. File:Atif Zinachi With RedOne.jpg: rejected by target-specific relevance rules"
+  },
+  {
+    "filename": "event_souk.jpg",
+    "category": "event",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for event_souk.jpg. File:Gasba de Beni Salah.jpg: rejected by target-specific relevance rules; File:طبال تطاوين tataouine2.jpg: rejected by target-specific relevance rules; File:طبال تطاوين tataouine3.jpg: rejected by target-specific relevance rules; File:طبال تطاوين tataouine4.jpg: rejected by target-specific relevance rules; File:طبال تطاوين tataouine6.jpg: rejected by target-specific relevance rules"
+  },
+  {
+    "filename": "transport_bus.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bus_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for transport_bus.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "transport_airport.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Airport_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for transport_airport.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "transport_rental.jpg",
+    "category": "transport",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Car_rental_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for transport_rental.jpg. File:The Burton Holmes lectures; (1901) (14780330684).jpg: License not accepted (commercial-use licenses only: CC BY/CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain; NC/ND are prohibited): No restrictions; File:Die Marokko=Deutschen in der Gewalt der Franzosen - film poster, Vienna.jpg: rejected by target-specific relevance rules; File:Villa d'Este dinner gong - DPLA - 3b5b7c9b0185e5c36af582c1d17db63e.jpg: rejected by target-specific relevance rules"
+  },
+  {
+    "filename": "city_fes.jpg",
+    "category": "city",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fes_Medina.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for city_fes.jpg. No relevant Commons image pages found"
+  },
+  {
+    "filename": "city_essaouira.jpg",
+    "category": "city",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Essaouira_port.jpg",
+    "error": "HTTP 429: 429 Client Error: Too Many Requests for url: https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=filetype%3Abitmap+%22essaouira%22+Morocco&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1600"
+  },
+  {
+    "filename": "city_meknes.jpg",
+    "category": "city",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Meknes_Morocco.jpg",
+    "error": "ValueError: No relevant commercial-use CC BY/CC BY-SA/CC0/Public Domain Commons image found for city_meknes.jpg. No relevant Commons image pages found"
+  }
+]

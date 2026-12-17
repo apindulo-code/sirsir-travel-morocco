@@ -41,6 +41,16 @@ flutter:
     - assets/images/home/
     - assets/images/banners/
     - assets/images/destinations/
+    - assets/images/collection/arch/
+    - assets/images/collection/city/
+    - assets/images/collection/craft/
+    - assets/images/collection/culture/
+    - assets/images/collection/event/
+    - assets/images/collection/exp/
+    - assets/images/collection/food/
+    - assets/images/collection/nature/
+    - assets/images/collection/stay/
+    - assets/images/collection/transport/
     - assets/images/CREDITS.md
     - docs/PRIVACY_POLICY_AR.md
     - docs/TERMS_AR.md

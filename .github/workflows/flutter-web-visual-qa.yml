@@ -9,6 +9,7 @@ on:
       - feature/v2.2-final-polish
       - feature/v2.3-final-fixes
       - feature/v2.4.0-final-fixes
+      - feature/v2.5-photo-library
   workflow_dispatch:
 
 permissions:
