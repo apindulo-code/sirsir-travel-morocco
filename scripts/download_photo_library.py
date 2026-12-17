@@ -209,7 +209,7 @@ def _license_metadata(ext: dict) -> dict:
     if not ALLOWED_LICENSE.match(license_name) or re.search(r"\b(?:NC|ND)\b", license_name, re.I):
         raise ValueError(f"License not accepted (commercial-use licenses only: CC BY/CC BY-SA 2.0/3.0/4.0, CC0 or Public Domain; NC/ND are prohibited): {license_name or 'missing license metadata'}")
     license_url = field("LicenseUrl")
-    if not (re.match(r"^https?://creativecommons\\.org/licenses/by(?:-sa)?/[234]\\.0/?$", license_url, re.I) or re.match(r"^https?://creativecommons\.org/publicdomain/(?:zero|mark)/", license_url, re.I) or (license_name.lower().startswith("public domain") and not license_url)):
+    if not (re.match(r"^https?://creativecommons\.org/licenses/by(?:-sa)?/[234]\.0/?$", license_url, re.I) or re.match(r"^https?://creativecommons\.org/publicdomain/(?:zero|mark)/", license_url, re.I) or (license_name.lower().startswith("public domain") and not license_url)):
         raise ValueError(f"Missing or invalid Creative Commons license URL: {license_url or 'missing'}")
     author = field("Artist")
     if not author:
@@ -582,7 +582,7 @@ def main() -> int:
         and len({x["source_page"] for x in manifest}) == 106
         and len({x["sha256"] for x in manifest}) == 106
         and all(x["source_file_url"].startswith("https://upload.wikimedia.org/") for x in manifest)
-        and all((re.search(r"creativecommons.org/licenses/by-sa/[234]\.0", x["license_url"]) or re.search(r"creativecommons.org/publicdomain/(?:zero|mark)/", x["license_url"]) or (x["license"].lower().startswith("public domain") and not x["license_url"])) for x in manifest)
+        and all((re.search(r"creativecommons.org/licenses/by(?:-sa)?/[234]\.0", x["license_url"]) or re.search(r"creativecommons.org/publicdomain/(?:zero|mark)/", x["license_url"]) or (x["license"].lower().startswith("public domain") and not x["license_url"])) for x in manifest)
         and all(x["bytes"] <= MAX_BYTES and x["width"] <= MAX_WIDTH and x["height"] <= MAX_HEIGHT for x in manifest)
     )
     if complete:

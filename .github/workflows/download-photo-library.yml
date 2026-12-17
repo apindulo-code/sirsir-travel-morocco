@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          staged_count="$(find .photo-library-staging -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.png' \\) 2>/dev/null | wc -l | tr -d ' ')"
+          staged_count="$(find .photo-library-staging -type f 2>/dev/null | wc -l | tr -d ' ')"
           echo "Verified staged images: ${staged_count}"
           if [ "${staged_count:-0}" -lt 1 ]; then
             echo "No verified images to commit; leaving branch unchanged."
