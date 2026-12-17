@@ -105,13 +105,20 @@ void main() {
     var slider = tester.widget<Slider>(sliderFinder);
     expect(slider.max, 47);
 
-    slider.onChanged!(6);
-    await tester.pump();
-
-    expect(find.text('1.1 m'), findsOneWidget);
-    expect(find.text('26 °C'), findsOneWidget);
-    expect(find.text('1006 hPa'), findsOneWidget);
-    expect(find.textContaining('06:00'), findsOneWidget);
+    const expectedWaveHeights = <int, String>{
+      0: '0.5 m',
+      6: '1.1 m',
+      12: '1.7 m',
+      18: '2.3 m',
+    };
+    for (final entry in expectedWaveHeights.entries) {
+      slider = tester.widget<Slider>(sliderFinder);
+      slider.onChanged!(entry.key.toDouble());
+      await tester.pump();
+      expect(find.text(entry.value), findsOneWidget);
+      expect(find.text('${20 + entry.key} °C'), findsOneWidget);
+    }
+    expect(find.text('1006 hPa'), findsNothing);
 
     slider = tester.widget<Slider>(sliderFinder);
     slider.onChanged!(7);
