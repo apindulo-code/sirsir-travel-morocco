@@ -301,6 +301,6 @@ void main() {
     );
     expect(find.text('مواقيت الصلاة'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  );
+  });
 
 }
