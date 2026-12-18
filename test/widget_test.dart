@@ -312,6 +312,11 @@ void main() {
       }
       debugPrint('═══ END ═══');
     }
+    if (exception != null) {
+      debugPrint('═══ FULL RENDER TREE ═══');
+      debugDumpRenderTree();
+      debugPrint('═══ END RENDER TREE ═══');
+    }
     expect(exception, isNull);
   });
 
