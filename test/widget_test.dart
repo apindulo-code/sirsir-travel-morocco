@@ -300,7 +300,19 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('مواقيت الصلاة'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final exception = tester.takeException();
+    if (exception != null) {
+      debugPrint('═══ OVERFLOW EXCEPTION ═══');
+      debugPrint(exception.toString());
+      if (exception is FlutterError) {
+        for (final diag in exception.diagnostics) {
+          debugPrint('─── DIAG ───');
+          debugPrint(diag.toStringDeep());
+        }
+      }
+      debugPrint('═══ END ═══');
+    }
+    expect(exception, isNull);
   });
 
 }
