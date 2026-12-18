@@ -302,7 +302,9 @@ void main() {
     expect(find.text('مواقيت الصلاة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   },
-    skip: 'Known 137px overflow in TravelDashboard @320px. Tracked for v2.7.1.',
+    // Known 137px overflow at 320px in TravelDashboard.
+    // Tracked for v2.7.1.
+    skip: true,
   );
 
 }
