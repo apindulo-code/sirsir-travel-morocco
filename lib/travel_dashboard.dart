@@ -997,7 +997,15 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           onChanged: maxIndex == 0 ? null : (value) => setState(() => selectedMarineHourIndex = value.round()),
         ),
       ),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: labels.map((label) => Text(label, style: const TextStyle(color: Colors.white54, fontSize: 8))).toList()),
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
+        runSpacing: 4,
+        children: labels.map((label) => Text(
+          label,
+          style: const TextStyle(color: Colors.white54, fontSize: 8),
+        )).toList(),
+      ),
     ]);
   }
 
