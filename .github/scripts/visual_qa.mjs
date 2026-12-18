@@ -132,6 +132,18 @@ try {
   report.screens.push({ name: 'weather-marine-fish-activity-tides', screenshot: `${output}/weather-marine-fish-activity-tides.png` });
   await weather.close();
 
+  for (const hour of [0, 6, 12, 18]) {
+    const marineHour = await openScreen(`marine-hour-${hour}`, 390, 844, 'ar', `weather&hour=${hour}`);
+    await marineHour.mouse.move(190, 720);
+    await marineHour.mouse.wheel(0, 1040);
+    await marineHour.waitForTimeout(500);
+    const screenshot = `${output}/marine-hour-${hour}.png`;
+    await marineHour.screenshot({ path: screenshot, fullPage: false });
+    report.screens.push({ name: `marine-hour-${hour}`, selectedHourIndex: hour, fixtureMode: 'deterministic-visual-qa-only', screenshot });
+    await marineHour.close();
+  }
+  report.assertions.push({ name: 'marine-hour-screenshots-captured', passed: true, selectedHourIndices: [0, 6, 12, 18], fixtureMode: 'deterministic-visual-qa-only' });
+
   const weatherEnglish = await openScreen('weather-dashboard-english', 390, 844, 'en', 'weather');
   await weatherEnglish.screenshot({ path: `${output}/news-ticker-english-frame-1.png`, fullPage: false });
   report.screens.push({ name: 'news-ticker-english-frame-1', language: 'en', screenshot: `${output}/news-ticker-english-frame-1.png` });

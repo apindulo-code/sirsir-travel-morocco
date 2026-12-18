@@ -26,6 +26,17 @@ void main() {
         final today = DateTime.now();
         return {
           'weather': {
+            'hourly': {
+              'time': [
+                today.toIso8601String().substring(0, 16),
+                today.add(const Duration(hours: 6)).toIso8601String().substring(0, 16),
+              ],
+              'temperature_2m': [isSafi ? 18 : 23, isSafi ? 19 : 24],
+              'relative_humidity_2m': [55, 56],
+              'pressure_msl': [1015, 1014],
+              'wind_speed_10m': [10, 11],
+              'wind_direction_10m': [315, 315],
+            },
             'current': {
               'temperature_2m': isSafi ? 18 : 23,
               'relative_humidity_2m': 55,
@@ -60,6 +71,15 @@ void main() {
             },
           },
           'sea': {
+            'hourly': {
+              'time': [
+                today.toIso8601String().substring(0, 16),
+                today.add(const Duration(hours: 6)).toIso8601String().substring(0, 16),
+              ],
+              'wave_height': [isSafi ? 0.9 : 0.4, isSafi ? 1.1 : 0.6],
+              'wave_direction': [315, 315],
+              'wave_period': [8.0, 8.0],
+            },
             'current': {'wave_height': isSafi ? 0.9 : 0.4, 'wave_period': 8},
             'daily': {'wave_height_max': [0.8, 0.9, 0.7]},
             'tide_extremes': {

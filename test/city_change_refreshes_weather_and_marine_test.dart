@@ -24,6 +24,15 @@ void main() {
         final today = DateTime.now();
         return {
           'weather': {
+            'hourly': {
+              'time': List.generate(
+                48,
+                (index) => DateTime(today.year, today.month, today.day)
+                    .add(Duration(hours: index))
+                    .toIso8601String()
+                    .substring(0, 16),
+              ),
+            },
             'current': {
               'temperature_2m': isSafi ? 18 : 23,
               'relative_humidity_2m': 55,
@@ -58,6 +67,19 @@ void main() {
             },
           },
           'sea': {
+            'hourly': {
+              'time': List.generate(
+                48,
+                (index) => DateTime(today.year, today.month, today.day)
+                    .add(Duration(hours: index))
+                    .toIso8601String()
+                    .substring(0, 16),
+              ),
+              'wave_height': List<double>.filled(48, isSafi ? 0.9 : 0.4),
+              'wave_direction': List<double>.filled(48, isSafi ? 225 : 315),
+              'wave_period': List<double>.filled(48, 8),
+              'sea_level_height_msl': List<double>.filled(48, 0.1),
+            },
             'current': {'wave_height': isSafi ? 0.9 : 0.4, 'wave_period': 8},
             'daily': {'wave_height_max': [0.8, 0.9, 0.7]},
             'tide_extremes': {
@@ -98,7 +120,9 @@ void main() {
 
       expect(requestedCities, contains('الدار البيضاء'));
       expect(find.text('23°'), findsOneWidget);
-      expect(find.text('0.4 m'), findsOneWidget);
+      final initialWaveHeight = tester.widget<Text>(
+        find.byKey(const ValueKey('marine-wave-height')),
+      ).data;
 
       await tester.tap(find.byType(DropdownButton<String>));
       await tester.pump();
@@ -109,10 +133,13 @@ void main() {
       }
 
       expect(requestedCities, contains('آسفي'));
-            expect(find.text('18°'), findsOneWidget);
-      expect(find.text('0.9 m'), findsAtLeastNWidgets(1));
+      expect(find.text('18°'), findsOneWidget);
+      final updatedWaveHeight = tester.widget<Text>(
+        find.byKey(const ValueKey('marine-wave-height')),
+      ).data;
+      expect(updatedWaveHeight, isNot(initialWaveHeight));
+      expect(updatedWaveHeight, '0.9 m');
       expect(find.text('23°'), findsNothing);
-      expect(find.text('0.4 m'), findsNothing);
       expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
       expect(find.textContaining('لا يوجد اتصال حالياً'), findsNothing);
       expect(tester.takeException(), isNull);
