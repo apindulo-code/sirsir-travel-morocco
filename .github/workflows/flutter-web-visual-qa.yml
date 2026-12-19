@@ -50,8 +50,16 @@ jobs:
       - name: Analyze Flutter sources
         run: flutter analyze --no-fatal-infos
 
-      - name: Run Flutter unit and widget tests
-        run: flutter test
+      - name: Install lcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov
+
+      - name: Run Flutter unit and widget tests with coverage
+        run: flutter test --coverage
+
+      - name: Summarize test coverage
+        run: lcov --summary coverage/lcov.info
 
       - name: Install free image audit dependencies
         run: |
@@ -90,6 +98,15 @@ jobs:
         run: node .github/scripts/visual_qa.mjs
         env:
           VISUAL_QA_BASE_URL: http://127.0.0.1:4173
+
+      - name: Upload LCOV coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-flutter-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload visual QA screenshots and report
         if: always()
