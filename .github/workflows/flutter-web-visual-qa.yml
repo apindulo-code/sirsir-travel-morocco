@@ -23,7 +23,7 @@ jobs:
   visual-qa:
     name: Web screenshots and visual smoke checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -56,7 +56,7 @@ jobs:
           sudo apt-get install -y lcov
 
       - name: Run Flutter unit and widget tests with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --concurrency=1
 
       - name: Summarize test coverage
         run: lcov --summary coverage/lcov.info
