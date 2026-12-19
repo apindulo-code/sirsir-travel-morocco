@@ -22,6 +22,10 @@ void main() {
     expect(lib.existsSync(), isTrue, reason: 'Run this test from the repository root');
 
     const approvedLiterals = <String>{
+      'العربية',
+      'English',
+      'Français',
+      'Español',
       'SirSir Travel Morocco',
       'SIIR SIIR TRAVEL MOROCCO',
       'SirSir',
