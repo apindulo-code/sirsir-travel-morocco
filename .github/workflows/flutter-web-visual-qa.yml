@@ -103,6 +103,7 @@ jobs:
         env:
           VISUAL_QA_BASE_URL: http://127.0.0.1:4173
 
+
       - name: Upload visual QA screenshots and report
         if: always()
         uses: actions/upload-artifact@v7
@@ -115,10 +116,9 @@ jobs:
           retention-days: 14
 
   coverage:
-    name: Flutter coverage (non-blocking)
+    name: Flutter coverage (blocking)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -139,14 +139,26 @@ jobs:
           sudo apt-get install -y lcov
 
       - name: Run Flutter tests with coverage
+        id: coverage_tests
         shell: bash
         run: |
           set -o pipefail
           flutter test --coverage --concurrency=1 2>&1 | tee flutter_coverage_test.log
+          TEST_EXIT=${PIPESTATUS[0]}
+          echo "test_exit=$TEST_EXIT" >> "$GITHUB_OUTPUT"
 
-      - name: Summarize coverage
-        if: success() && hashFiles('coverage/lcov.info') != ''
-        run: lcov --summary coverage/lcov.info
+          if grep -qiE "segmentation fault|SIGSEGV|Shell subprocess crashed" flutter_coverage_test.log; then
+            echo "::error::Segmentation fault detected — --concurrency=1 did NOT fix root cause"
+            exit 1
+          fi
+
+          if [ ! -s coverage/lcov.info ]; then
+            echo "::error::coverage/lcov.info missing or empty"
+            exit 1
+          fi
+
+          lcov --summary coverage/lcov.info
+          exit "$TEST_EXIT"
 
       - name: Upload coverage test log
         if: always()
