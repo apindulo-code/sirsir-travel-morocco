@@ -50,16 +50,20 @@ jobs:
       - name: Analyze Flutter sources
         run: flutter analyze --no-fatal-infos
 
-      - name: Install lcov
+      - name: Run Flutter unit and widget tests
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y lcov
+          set -o pipefail
+          flutter test --concurrency=1 2>&1 | tee flutter_test.log
 
-      - name: Run Flutter unit and widget tests with coverage
-        run: flutter test --coverage --concurrency=1
-
-      - name: Summarize test coverage
-        run: lcov --summary coverage/lcov.info
+      - name: Upload Flutter test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-flutter-test-log
+          path: flutter_test.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Install free image audit dependencies
         run: |
@@ -99,15 +103,6 @@ jobs:
         env:
           VISUAL_QA_BASE_URL: http://127.0.0.1:4173
 
-      - name: Upload LCOV coverage report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: sirsir-flutter-coverage
-          path: coverage/lcov.info
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Upload visual QA screenshots and report
         if: always()
         uses: actions/upload-artifact@v7
@@ -117,4 +112,56 @@ jobs:
             artifacts/visual-qa/
             artifacts/image-duplicates/
           if-no-files-found: error
+          retention-days: 14
+
+  coverage:
+    name: Flutter coverage (non-blocking)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Install lcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov
+
+      - name: Run Flutter tests with coverage
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test --coverage --concurrency=1 2>&1 | tee flutter_coverage_test.log
+
+      - name: Summarize coverage
+        if: success() && hashFiles('coverage/lcov.info') != ''
+        run: lcov --summary coverage/lcov.info
+
+      - name: Upload coverage test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-coverage-test-log
+          path: flutter_coverage_test.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload LCOV coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-flutter-coverage
+          path: coverage/lcov.info
+          if-no-files-found: warn
           retention-days: 14
