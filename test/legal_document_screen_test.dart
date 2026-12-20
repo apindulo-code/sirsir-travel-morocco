@@ -10,7 +10,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('renders legal markdown as selectable plain text', (tester) async {
-    const markdown = '# Conditions\n\n**Important notice**\n\n> Keep your booking reference.';
+    const markdown =
+        '# Conditions\n\n**Important notice**\n\n> Keep your booking reference.';
+    const expected =
+        'Conditions\n\nImportant notice\n\nKeep your booking reference.';
+
     await tester.pumpWidget(
       DefaultAssetBundle(
         bundle: _TestAssetBundle(markdown),
@@ -25,15 +29,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Terms'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is SelectableText &&
-            widget.data ==
-                'Conditions\n\nImportant notice\n\nKeep your booking reference.',
-      ),
-      findsOneWidget,
+    final document = tester.widget<SelectableText>(
+      find.byType(SelectableText),
     );
+    expect(document.data, expected);
     expect(tester.takeException(), isNull);
   });
 
