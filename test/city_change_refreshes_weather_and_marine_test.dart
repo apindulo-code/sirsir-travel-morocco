@@ -179,9 +179,12 @@ void main() {
       };
     }
 
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: TravelDashboard(
-      language: 'ar', initialCity: 'الداخلة', dataLoader: dakhlaWeatherOnly,
-    )))));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: TickerMode(
+      enabled: false,
+      child: SingleChildScrollView(child: TravelDashboard(
+        language: 'ar', initialCity: 'الداخلة', dataLoader: dakhlaWeatherOnly,
+      )),
+    ))));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -194,6 +197,8 @@ void main() {
     expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
     expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 
 }

@@ -1,0 +1,79 @@
+name: Coverage Isolation Diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostic/coverage-isolate-city-tests
+    paths:
+      - '.github/workflows/coverage-isolation.yml'
+      - 'test/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-coverage:
+    name: Coverage isolate — ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: city-weather-marine
+            test_file: test/city_change_refreshes_weather_and_marine_test.dart
+          - name: dashboard-city-change
+            test_file: test/travel_dashboard_city_change_test.dart
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run isolated test with coverage
+        shell: bash
+        env:
+          TEST_FILE: ${{ matrix.test_file }}
+        run: |
+          set -uo pipefail
+          mkdir -p diagnostics
+          set +e
+          flutter test --coverage --concurrency=1 "$TEST_FILE" 2>&1 | tee "diagnostics/${{ matrix.name }}.log"
+          test_exit=${PIPESTATUS[0]}
+          set -e
+          echo "test_exit=$test_exit" | tee "diagnostics/${{ matrix.name }}.exit"
+          if grep -qiE "segmentation fault|SIGSEGV|Shell subprocess crashed" "diagnostics/${{ matrix.name }}.log"; then
+            echo "::error::Flutter tester segmentation fault in isolated file: $TEST_FILE"
+            exit 1
+          fi
+          if [ "$test_exit" -ne 0 ]; then
+            echo "::error::Isolated test failed with exit code $test_exit"
+            exit "$test_exit"
+          fi
+          if [ ! -s coverage/lcov.info ]; then
+            echo "::error::Isolated test passed but LCOV is missing or empty"
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y lcov
+          lcov --summary coverage/lcov.info | tee "diagnostics/${{ matrix.name }}-lcov-summary.txt"
+
+      - name: Upload isolated diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-isolation-${{ matrix.name }}
+          path: |
+            diagnostics/
+            coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 14
