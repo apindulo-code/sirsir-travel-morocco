@@ -3,6 +3,7 @@ name: Coverage — isolate every test file
 on:
   push:
     branches:
+      - main
       - diagnostic/coverage-isolate-all-test-files
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
