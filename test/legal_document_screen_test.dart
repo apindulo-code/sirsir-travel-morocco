@@ -11,18 +11,22 @@ void main() {
 
   testWidgets('renders legal markdown as selectable plain text', (tester) async {
     const markdown =
-        '# Conditions\n\n**Important notice**\n\n> Keep your booking reference.';
+        '# Conditions\\n\\n**Important notice**\\n\\n> Keep your booking reference.';
     const expected =
-        'Conditions\n\nImportant notice\n\nKeep your booking reference.';
+        'Conditions\\n\\nImportant notice\\n\\nKeep your booking reference.';
+
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+      'flutter/assets',
+      (message) async => ByteData.sublistView(
+        Uint8List.fromList(utf8.encode(markdown)),
+      ),
+    );
 
     await tester.pumpWidget(
-      DefaultAssetBundle(
-        bundle: _TestAssetBundle(markdown),
-        child: const MaterialApp(
-          home: LegalDocumentScreen(
-            title: 'Terms',
-            assetPath: 'test/terms.md',
-          ),
+      const MaterialApp(
+        home: LegalDocumentScreen(
+          title: 'Terms',
+          assetPath: 'test/terms.md',
         ),
       ),
     );
@@ -39,14 +43,16 @@ void main() {
   testWidgets('shows a localized fallback when the legal asset cannot load', (
     tester,
   ) async {
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+      'flutter/assets',
+      (message) async => null,
+    );
+
     await tester.pumpWidget(
-      DefaultAssetBundle(
-        bundle: _FailingAssetBundle(),
-        child: const MaterialApp(
-          home: LegalDocumentScreen(
-            title: 'Privacy',
-            assetPath: 'missing/privacy.md',
-          ),
+      const MaterialApp(
+        home: LegalDocumentScreen(
+          title: 'Privacy',
+          assetPath: 'missing/privacy.md',
         ),
       ),
     );
@@ -56,23 +62,4 @@ void main() {
     expect(find.text('تعذر تحميل المستند'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-}
-
-class _TestAssetBundle extends CachingAssetBundle {
-  _TestAssetBundle(this.content);
-
-  final String content;
-
-  @override
-  Future<ByteData> load(String key) async {
-    final bytes = Uint8List.fromList(utf8.encode(content));
-    return ByteData.view(bytes.buffer);
-  }
-}
-
-class _FailingAssetBundle extends CachingAssetBundle {
-  @override
-  Future<ByteData> load(String key) async {
-    throw FlutterError('Test asset is unavailable: $key');
-  }
 }
