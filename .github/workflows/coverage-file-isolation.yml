@@ -145,3 +145,49 @@ jobs:
             coverage/isolation/
           if-no-files-found: warn
           retention-days: 14
+
+  merge-coverage:
+    name: Merge isolated LCOV reports
+    needs: isolate
+    if: success()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download all per-file coverage artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: coverage-file-isolation-shard-*
+          path: coverage-artifacts
+          merge-multiple: true
+
+      - name: Install lcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov
+
+      - name: Merge LCOV reports and print project summary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p coverage
+          mapfile -t reports < <(find coverage-artifacts -type f -name '*.lcov' | sort)
+          if [ "${#reports[@]}" -eq 0 ]; then
+            echo "::error::No per-file LCOV reports were downloaded"
+            exit 1
+          fi
+          args=()
+          for report in "${reports[@]}"; do
+            args+=(--add-tracefile "$report")
+          done
+          lcov "${args[@]}" --output-file coverage/lcov.info
+          echo "Merged LCOV inputs: ${#reports[@]}"
+          lcov --summary coverage/lcov.info
+          echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
+
+      - name: Upload merged project coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-merged-isolated-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 14
