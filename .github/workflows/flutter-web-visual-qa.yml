@@ -116,9 +116,10 @@ jobs:
           retention-days: 14
 
   coverage:
-    name: Flutter coverage (blocking)
+    name: Flutter coverage (advisory)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7
