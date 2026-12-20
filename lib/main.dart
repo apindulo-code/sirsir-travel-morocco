@@ -86,6 +86,7 @@ const Map<String, List<String>> appTranslations = {
   'الترخيص': ['License', 'Licence', 'Licencia'],
   'تاريخ التنزيل': ['Download date', 'Date de téléchargement', 'Fecha de descarga'],
   'قيد التنزيل': ['Pending download', 'Téléchargement en attente', 'Descarga pendiente'],
+  'تعذر تحميل المستند': ['Failed to load document', 'Échec du chargement du document', 'Error al cargar el documento'],
   'تعذر تحميل سجل حقوق الصور.': ['Could not load the image credits register.', 'Impossible de charger le registre des crédits photo.', 'No se pudo cargar el registro de créditos de imágenes.'],
   'قصر آيت بن حدو': ['Ksar of Ait-Ben-Haddou', 'Ksar d’Aït-Ben-Haddou', 'Ksar de Ait Ben Haddou'],
   'مدينة الصويرة العتيقة': ['Medina of Essaouira', 'Médina d’Essaouira', 'Medina de Esauira'],

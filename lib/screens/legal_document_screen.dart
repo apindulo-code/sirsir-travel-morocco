@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../main.dart' show tr;
 
 class LegalDocumentScreen extends StatelessWidget {
   const LegalDocumentScreen({
@@ -30,7 +31,7 @@ class LegalDocumentScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
-            return const Center(child: Text('تعذر تحميل المستند حالياً.'));
+            return Center(child: Text(tr('تعذر تحميل المستند')));
           }
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),

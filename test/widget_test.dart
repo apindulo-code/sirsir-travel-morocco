@@ -300,11 +300,24 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('مواقيت الصلاة'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  },
-    // Known 137px overflow at 320px in TravelDashboard.
-    // Tracked for v2.7.1.
-    skip: true,
-  );
+    final exception = tester.takeException();
+    if (exception != null) {
+      debugPrint('═══ OVERFLOW EXCEPTION ═══');
+      debugPrint(exception.toString());
+      if (exception is FlutterError) {
+        for (final diag in exception.diagnostics) {
+          debugPrint('─── DIAG ───');
+          debugPrint(diag.toStringDeep());
+        }
+      }
+      debugPrint('═══ END ═══');
+    }
+    if (exception != null) {
+      debugPrint('═══ FULL RENDER TREE ═══');
+      debugDumpRenderTree();
+      debugPrint('═══ END RENDER TREE ═══');
+    }
+    expect(exception, isNull);
+  });
 
 }
