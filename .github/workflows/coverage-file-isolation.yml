@@ -1,0 +1,95 @@
+name: Coverage — isolate every test file
+
+on:
+  push:
+    branches:
+      - diagnostic/coverage-isolate-all-test-files
+    paths:
+      - '.github/workflows/coverage-file-isolation.yml'
+      - 'test/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolate:
+    name: Isolate test shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - shard: '1'
+            files: 'test/ai_trip_planner_service_test.dart test/background_service_migration_test.dart test/city_change_refreshes_weather_and_marine_test.dart test/city_guide_screen_test.dart test/comprehensive_translation_test.dart'
+          - shard: '2'
+            files: 'test/destination_asset_integrity_test.dart test/fan2030_ai_service_test.dart test/favorites_service_test.dart test/home_service_sections_test.dart test/hourly_marine_timeline_test.dart'
+          - shard: '3'
+            files: 'test/image_credits_screen_test.dart test/native_services_test.dart test/north_morocco_hero_test.dart test/photo_library_assets_test.dart test/photo_library_manifest_test.dart'
+          - shard: '4'
+            files: 'test/rotating_border_test.dart test/stadium_data_test.dart test/tourist_place_data_test.dart test/translation_coverage_test.dart test/travel_dashboard_cache_test.dart'
+          - shard: '5'
+            files: 'test/travel_dashboard_city_change_test.dart test/travel_dashboard_visual_test.dart test/travel_weather_cache_test.dart test/widget_data_service_test.dart test/widget_test.dart'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and lcov
+        run: |
+          flutter pub get
+          sudo apt-get update
+          sudo apt-get install -y lcov
+
+      - name: Run each test file in a fresh Flutter test invocation
+        shell: bash
+        env:
+          TEST_FILES: ${{ matrix.files }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -uo pipefail
+          mkdir -p diagnostics coverage/isolation
+          failures=0
+          for test_file in $TEST_FILES; do
+            name="${test_file##*/}"
+            log="diagnostics/${name%.dart}.log"
+            echo "===== SHARD $SHARD — $test_file ====="
+            set +e
+            flutter test --coverage --concurrency=1 "$test_file" 2>&1 | tee "$log"
+            test_exit=${PIPESTATUS[0]}
+            set -e
+            echo "test_exit=$test_exit" > "diagnostics/${name%.dart}.exit"
+            if grep -qiE "segmentation fault|SIGSEGV|Shell subprocess crashed" "$log"; then
+              echo "crash_detected=true" >> "diagnostics/${name%.dart}.exit"
+            else
+              echo "crash_detected=false" >> "diagnostics/${name%.dart}.exit"
+            fi
+            if [ "$test_exit" -eq 0 ] && [ -s coverage/lcov.info ]; then
+              cp coverage/lcov.info "coverage/isolation/${name%.dart}.lcov"
+              lcov --summary coverage/lcov.info > "diagnostics/${name%.dart}-summary.txt" 2>&1 || true
+            else
+              failures=$((failures + 1))
+            fi
+            echo "RESULT $test_file exit=$test_exit"
+          done
+          echo "failed_files=$failures"
+          if [ "$failures" -ne 0 ]; then exit 1; fi
+
+      - name: Upload per-file logs and LCOV reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-file-isolation-shard-${{ matrix.shard }}
+          path: |
+            diagnostics/
+            coverage/isolation/
+          if-no-files-found: warn
+          retention-days: 14
