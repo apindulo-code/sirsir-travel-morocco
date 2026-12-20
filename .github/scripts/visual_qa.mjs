@@ -62,12 +62,27 @@ async function openScreen(name, width, height, language = 'ar', screen = name) {
     locale: language === 'ar' ? 'ar-MA' : language,
   });
 
-  page.on('pageerror', error => report.browserErrors.push({ screen: name, message: error.message }));
-  page.on('console', message => {
+  page.on('pageerror', error => report.browserErrors.push({
+    screen: name,
+    type: 'pageerror',
+    message: error.message,
+    stack: error.stack ?? null,
+  }));
+  page.on('console', async message => {
     const text = message.text();
-    if (message.type() === 'error') report.browserErrors.push({ screen: name, message: text });
+    if (message.type() === 'error') {
+      const args = await Promise.all(message.args().map(async arg => {
+        try {
+          const value = await arg.jsonValue();
+          return typeof value === 'string' ? value : JSON.stringify(value);
+        } catch {
+          return arg.toString();
+        }
+      }));
+      report.browserErrors.push({ screen: name, type: 'console', message: text, location: message.location(), args });
+    }
     if (/RenderFlex overflowed|A RenderBox was not laid out|Failed to load asset|Unable to load asset|Destination image failed to load/i.test(text)) {
-      report.overflowWarnings.push({ screen: name, message: text });
+      report.overflowWarnings.push({ screen: name, message: text, location: message.location() });
     }
   });
 
