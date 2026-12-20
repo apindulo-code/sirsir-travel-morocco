@@ -65,10 +65,15 @@ jobs:
             # Each file starts clean; never attribute a previous file\x27s LCOV to this one.
             rm -f coverage/lcov.info
             set +e
-            flutter test --coverage --concurrency=1 "$test_file" 2>&1 | tee "$log"
+            timeout --signal=TERM --kill-after=20s 5m flutter test --coverage --concurrency=1 "$test_file" 2>&1 | tee "$log"
             test_exit=${PIPESTATUS[0]}
             set -e
             echo "test_exit=$test_exit" > "diagnostics/${name%.dart}.exit"
+            if [ "$test_exit" -eq 124 ]; then
+              echo "timed_out=true (5 minute per-file limit)" >> "diagnostics/${name%.dart}.exit"
+            else
+              echo "timed_out=false" >> "diagnostics/${name%.dart}.exit"
+            fi
             if grep -qiE "segmentation fault|SIGSEGV|Shell subprocess crashed" "$log"; then
               echo "crash_detected=true" >> "diagnostics/${name%.dart}.exit"
             else
