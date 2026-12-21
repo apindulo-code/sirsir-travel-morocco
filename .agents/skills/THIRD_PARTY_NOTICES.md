@@ -35,3 +35,17 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+## Google LLC — firebase/agent-skills
+
+- Repository: https://github.com/firebase/agent-skills
+- Reviewed upstream revision: `6bacac67107360520b53232f54c1cd44e373a813`
+- Reference skills:
+  - `skills/firebase-firestore/SKILL.md`
+  - `skills/firebase-security-rules-auditor/SKILL.md`
+- Local adaptations:
+  - `.agents/skills/sirsir-firestore-review/SKILL.md`
+  - `.agents/skills/sirsir-firebase-security-audit/SKILL.md`
+
+The local SirSir guidance is independently written and selectively informed by the upstream skill concepts; it does not copy the upstream deployment or provisioning workflows. The upstream repository is distributed under the Apache License, Version 2.0. See https://github.com/firebase/agent-skills/blob/main/LICENSE for the complete license text and terms.
