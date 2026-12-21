@@ -65,7 +65,8 @@ def optimize(path: Path) -> tuple[int, int, str]:
                 original.save(candidate_path, format="PNG", **save_args)
                 with Image.open(candidate_path) as candidate:
                     candidate.load()
-                    diff = ImageChops.difference(original.convert("RGBA"), candidate.convert("RGBA"))\n                    identical = all(channel.getbbox() is None for channel in diff.split())
+                    diff = ImageChops.difference(original.convert("RGBA"), candidate.convert("RGBA"))
+                    identical = all(channel.getbbox() is None for channel in diff.split())
                 after = candidate_path.stat().st_size
                 if identical and after < before:
                     candidate_path.replace(path)
