@@ -22,11 +22,13 @@ service cloud.firestore {
         && data.uid == uid
         && data.displayName is string
         && data.displayName.size() <= 100
-        && (data.email == null || data.email is string)
-        && (data.phoneNumber == null || data.phoneNumber is string)
+        && (data.email == null
+          || (data.email is string && data.email.size() <= 254))
+        && (data.phoneNumber == null
+          || (data.phoneNumber is string && data.phoneNumber.size() <= 32))
         && validLanguage(data.preferredLanguage)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
     }
 
     match /destinations/{documentId} {
@@ -60,9 +62,10 @@ service cloud.firestore {
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 100
         && (request.resource.data.phoneNumber == null
-          || request.resource.data.phoneNumber is string)
+          || (request.resource.data.phoneNumber is string
+            && request.resource.data.phoneNumber.size() <= 32))
         && validLanguage(request.resource.data.preferredLanguage)
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.updatedAt == request.time;
       allow delete: if owns(uid);
 
       // No user subcollections are used by the app. Unmatched paths are denied below.
@@ -99,7 +102,7 @@ service cloud.firestore {
         && request.resource.data.rating <= 5
         && request.resource.data.comment is string
         && request.resource.data.comment.size() <= 1000
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt == request.time;
       allow update: if owns(resource.data.userId)
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

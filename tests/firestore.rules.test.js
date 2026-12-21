@@ -8,6 +8,8 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   collection,
+  query,
+  where,
   doc,
   getDoc,
   getDocs,
@@ -263,5 +265,189 @@ test('unknown collections remain denied to anonymous and authenticated clients',
   }));
   await assertFails(setDoc(doc(signedInDb, 'internal_config/new'), {
     value: 'not allowed',
+  }));
+});
+
+
+test('review queries must constrain results to the authenticated owner', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'reviews/review-a'), {
+      userId: 'user-a',
+      subjectId: 'destination-1',
+      subjectType: 'destination',
+      rating: 5,
+      comment: 'Owner review',
+      createdAt: new Date(),
+    });
+    await setDoc(doc(db, 'reviews/review-b'), {
+      userId: 'user-b',
+      subjectId: 'destination-2',
+      subjectType: 'destination',
+      rating: 4,
+      comment: 'Other review',
+      createdAt: new Date(),
+    });
+  });
+
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+  const otherDb = env.authenticatedContext('user-b').firestore();
+
+  const ownerQuery = query(
+    collection(ownerDb, 'reviews'),
+    where('userId', '==', 'user-a'),
+  );
+  const otherOwnerQuery = query(
+    collection(otherDb, 'reviews'),
+    where('userId', '==', 'user-b'),
+  );
+  const crossOwnerQuery = query(
+    collection(otherDb, 'reviews'),
+    where('userId', '==', 'user-a'),
+  );
+
+  const ownerResults = await assertSucceeds(getDocs(ownerQuery));
+  assert.equal(ownerResults.size, 1);
+  assert.equal(ownerResults.docs[0].id, 'review-a');
+
+  const otherResults = await assertSucceeds(getDocs(otherOwnerQuery));
+  assert.equal(otherResults.size, 1);
+  assert.equal(otherResults.docs[0].id, 'review-b');
+
+  await assertFails(getDocs(collection(ownerDb, 'reviews')));
+  await assertFails(getDocs(crossOwnerQuery));
+});
+
+test('clients cannot list nested collections below public or private documents', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'destinations/place-1/private/secret'), {
+      note: 'Nested fixture',
+    });
+    await setDoc(doc(db, 'users/user-a/private-data/secret'), {
+      note: 'Private nested fixture',
+    });
+  });
+
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(getDocs(collection(
+    anonymousDb,
+    'destinations/place-1/private',
+  )));
+  await assertFails(getDocs(collection(
+    ownerDb,
+    'destinations/place-1/private',
+  )));
+  await assertFails(getDocs(collection(
+    ownerDb,
+    'users/user-a/private-data',
+  )));
+});
+
+test('profile and review field length boundaries are enforced', async () => {
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+
+  await assertSucceeds(setDoc(doc(ownerDb, 'users/user-a'), {
+    ...profile('user-a'),
+    displayName: 'x'.repeat(100),
+  }));
+  await assertFails(setDoc(doc(ownerDb, 'users/user-a'), {
+    ...profile('user-a'),
+    displayName: 'x'.repeat(101),
+  }));
+
+  await assertSucceeds(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 's'.repeat(128),
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'c'.repeat(1000),
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 's'.repeat(129),
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'Valid comment',
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'c'.repeat(1001),
+    createdAt: serverTimestamp(),
+  }));
+});
+
+
+test('profile email and phone fields enforce bounded lengths', async () => {
+  const validDb = env.authenticatedContext('email-phone-valid').firestore();
+  const longEmailDb = env.authenticatedContext('email-too-long').firestore();
+  const longPhoneDb = env.authenticatedContext('phone-too-long').firestore();
+
+  await assertSucceeds(setDoc(doc(validDb, 'users/email-phone-valid'), {
+    ...profile('email-phone-valid'),
+    email: 'e'.repeat(254),
+    phoneNumber: '1'.repeat(32),
+  }));
+
+  await assertFails(setDoc(doc(longEmailDb, 'users/email-too-long'), {
+    ...profile('email-too-long'),
+    email: 'e'.repeat(255),
+  }));
+
+  await assertFails(setDoc(doc(longPhoneDb, 'users/phone-too-long'), {
+    ...profile('phone-too-long'),
+    phoneNumber: '1'.repeat(33),
+  }));
+});
+
+test('profile creation and updates require server timestamps', async () => {
+  const forgedCreatedDb = env.authenticatedContext('forged-created-at').firestore();
+  const forgedUpdatedDb = env.authenticatedContext('forged-updated-at').firestore();
+  const validDb = env.authenticatedContext('valid-timestamps').firestore();
+
+  await assertFails(setDoc(doc(forgedCreatedDb, 'users/forged-created-at'), {
+    ...profile('forged-created-at'),
+    createdAt: new Date(0),
+  }));
+
+  await assertFails(setDoc(doc(forgedUpdatedDb, 'users/forged-updated-at'), {
+    ...profile('forged-updated-at'),
+    updatedAt: new Date(0),
+  }));
+
+  const ownerProfile = doc(validDb, 'users/valid-timestamps');
+  await assertSucceeds(setDoc(ownerProfile, profile('valid-timestamps')));
+  await assertFails(updateDoc(ownerProfile, {
+    displayName: 'Forged timestamp',
+    updatedAt: new Date(0),
+  }));
+});
+
+test('review creation requires a server timestamp', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(addDoc(collection(db, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'Client supplied timestamp',
+    createdAt: new Date(0),
+  }));
+
+  await assertSucceeds(addDoc(collection(db, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: '',
+    createdAt: serverTimestamp(),
   }));
 });
