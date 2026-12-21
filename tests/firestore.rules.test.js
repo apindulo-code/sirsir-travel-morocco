@@ -386,40 +386,44 @@ test('profile and review field length boundaries are enforced', async () => {
 
 
 test('profile email and phone fields enforce bounded lengths', async () => {
-  const db = env.authenticatedContext('user-a').firestore();
+  const validDb = env.authenticatedContext('email-phone-valid').firestore();
+  const longEmailDb = env.authenticatedContext('email-too-long').firestore();
+  const longPhoneDb = env.authenticatedContext('phone-too-long').firestore();
 
-  await assertSucceeds(setDoc(doc(db, 'users/user-a'), {
-    ...profile('user-a'),
+  await assertSucceeds(setDoc(doc(validDb, 'users/email-phone-valid'), {
+    ...profile('email-phone-valid'),
     email: 'e'.repeat(254),
     phoneNumber: '1'.repeat(32),
   }));
 
-  await assertFails(setDoc(doc(db, 'users/user-a'), {
-    ...profile('user-a'),
+  await assertFails(setDoc(doc(longEmailDb, 'users/email-too-long'), {
+    ...profile('email-too-long'),
     email: 'e'.repeat(255),
   }));
 
-  await assertFails(setDoc(doc(db, 'users/user-a'), {
-    ...profile('user-a'),
+  await assertFails(setDoc(doc(longPhoneDb, 'users/phone-too-long'), {
+    ...profile('phone-too-long'),
     phoneNumber: '1'.repeat(33),
   }));
 });
 
 test('profile creation and updates require server timestamps', async () => {
-  const db = env.authenticatedContext('user-a').firestore();
+  const forgedCreatedDb = env.authenticatedContext('forged-created-at').firestore();
+  const forgedUpdatedDb = env.authenticatedContext('forged-updated-at').firestore();
+  const validDb = env.authenticatedContext('valid-timestamps').firestore();
 
-  await assertFails(setDoc(doc(db, 'users/user-a'), {
-    ...profile('user-a'),
+  await assertFails(setDoc(doc(forgedCreatedDb, 'users/forged-created-at'), {
+    ...profile('forged-created-at'),
     createdAt: new Date(0),
   }));
 
-  await assertFails(setDoc(doc(db, 'users/user-a'), {
-    ...profile('user-a'),
+  await assertFails(setDoc(doc(forgedUpdatedDb, 'users/forged-updated-at'), {
+    ...profile('forged-updated-at'),
     updatedAt: new Date(0),
   }));
 
-  const ownerProfile = doc(db, 'users/user-a');
-  await assertSucceeds(setDoc(ownerProfile, profile('user-a')));
+  const ownerProfile = doc(validDb, 'users/valid-timestamps');
+  await assertSucceeds(setDoc(ownerProfile, profile('valid-timestamps')));
   await assertFails(updateDoc(ownerProfile, {
     displayName: 'Forged timestamp',
     updatedAt: new Date(0),
