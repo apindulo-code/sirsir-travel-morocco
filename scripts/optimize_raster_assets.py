@@ -3,7 +3,7 @@
 
 Original repository images are never overwritten in Git: this runs only in the
 ephemeral CI checkout. JPEG candidates are accepted only when they save at
-least 8% and reach a minimum 38.5 dB RGB PSNR. PNG optimization is lossless.
+least 8% and reach a minimum 37.0 dB RGB PSNR. PNG optimization is lossless.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ ROOT = Path("assets/images")
 REPORT = Path("build/asset-optimization-report.txt")
 JPEG_QUALITY = 90
 MIN_JPEG_SAVING = 0.08
-MIN_PSNR_DB = 38.5
+MIN_PSNR_DB = 37.0
 
 
 def psnr(original: Image.Image, candidate: Image.Image) -> float:
