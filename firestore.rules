@@ -29,17 +29,17 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    match /destinations/{document=**} {
+    match /destinations/{documentId} {
       allow read: if true;
       allow write: if false;
     }
 
-    match /transport_providers/{document=**} {
+    match /transport_providers/{documentId} {
       allow read: if true;
       allow write: if false;
     }
 
-    match /travel_news/{document=**} {
+    match /travel_news/{documentId} {
       allow read: if true;
       allow write: if false;
     }
