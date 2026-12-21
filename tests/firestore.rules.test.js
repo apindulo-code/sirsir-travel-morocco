@@ -353,8 +353,8 @@ test('profile and review field length boundaries are enforced', async () => {
     ...profile('user-a'),
     displayName: 'x'.repeat(100),
   }));
-  await assertFails(setDoc(doc(ownerDb, 'users/user-b'), {
-    ...profile('user-b'),
+  await assertFails(setDoc(doc(ownerDb, 'users/user-a'), {
+    ...profile('user-a'),
     displayName: 'x'.repeat(101),
   }));
 
