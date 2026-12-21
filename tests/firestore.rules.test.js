@@ -419,7 +419,7 @@ test('profile creation and updates require server timestamps', async () => {
   }));
 
   const ownerProfile = doc(db, 'users/user-a');
-  await assertSucceeds(setDoc(ownerProfile, profile('valid-timestamps')));
+  await assertSucceeds(setDoc(ownerProfile, profile('user-a')));
   await assertFails(updateDoc(ownerProfile, {
     displayName: 'Forged timestamp',
     updatedAt: new Date(0),
