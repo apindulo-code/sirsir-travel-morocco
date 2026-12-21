@@ -15,7 +15,7 @@ from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path("assets/images")
 REPORT = Path("build/asset-optimization-report.txt")
-JPEG_QUALITY = 90
+JPEG_QUALITY = 80
 MIN_JPEG_SAVING = 0.08
 MIN_PSNR_DB = 37.0
 
