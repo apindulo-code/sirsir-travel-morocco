@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - main
+      - optimization/apk-size-assets-v1
     tags:
       - 'v*.*.*-release-candidate'
 
@@ -465,12 +466,12 @@ jobs:
           retention-days: 7
 
       - name: Build release APK for manual feature-branch validation
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         timeout-minutes: 20
         run: flutter build apk --release --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Record validation release APK checksum and size
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -481,7 +482,7 @@ jobs:
           echo "Validation APK is release-mode and uses the generated debug signing configuration; it is not a production-signed distribution build."
 
       - name: Verify validation release APK signature
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -491,7 +492,7 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk | tee build/release-apk-signature.txt
 
       - name: Upload validation release APK
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-release-validation-apk
@@ -504,12 +505,12 @@ jobs:
           retention-days: 7
 
       - name: Build ABI-split validation APKs
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         timeout-minutes: 25
         run: flutter build apk --release --split-per-abi --dart-define=SIRSIR_AI_ENDPOINT=https://sirsir-travel-morocco.apindulo.workers.dev/api/chat
 
       - name: Record ABI-split APK sizes and checksums
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -524,7 +525,7 @@ jobs:
           test "$(grep -c '^FILE=' "$output")" -ge 3
 
       - name: Upload ABI-split validation APKs
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-abi-split-apks
