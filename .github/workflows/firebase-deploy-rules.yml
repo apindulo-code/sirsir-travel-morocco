@@ -1,12 +1,6 @@
 name: Deploy Firebase Firestore Rules
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - firestore.rules
-      - firebase.json
   workflow_dispatch:
 
 # OIDC is deliberately NOT granted at workflow scope.
