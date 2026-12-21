@@ -210,3 +210,58 @@ test('legacy booking documents are read-delete only; new booking writes are deni
   }));
   await assertSucceeds(deleteDoc(doc(ownerDb, 'bookings/legacy-record')));
 });
+
+
+test('public travel collections do not expose nested documents', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'destinations/place-1/private/secret'), {
+      note: 'Nested private data',
+    });
+    await setDoc(doc(db, 'transport_providers/provider-1/private/secret'), {
+      note: 'Nested private data',
+    });
+    await setDoc(doc(db, 'travel_news/story-1/private/secret'), {
+      note: 'Nested private data',
+    });
+  });
+
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  const signedInDb = env.authenticatedContext('user-a').firestore();
+  const nestedPaths = [
+    'destinations/place-1/private/secret',
+    'transport_providers/provider-1/private/secret',
+    'travel_news/story-1/private/secret',
+  ];
+
+  for (const path of nestedPaths) {
+    await assertFails(getDoc(doc(anonymousDb, path)));
+    await assertFails(getDoc(doc(signedInDb, path)));
+    await assertFails(setDoc(doc(anonymousDb, path), {
+      note: 'Attempted public nested write',
+    }));
+    await assertFails(setDoc(doc(signedInDb, path), {
+      note: 'Attempted authenticated nested write',
+    }));
+  }
+});
+
+test('unknown collections remain denied to anonymous and authenticated clients', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'internal_config/private'), {
+      secret: 'emulator-only fixture',
+    });
+  });
+
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  const signedInDb = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(getDoc(doc(anonymousDb, 'internal_config/private')));
+  await assertFails(getDoc(doc(signedInDb, 'internal_config/private')));
+  await assertFails(setDoc(doc(anonymousDb, 'internal_config/new'), {
+    value: 'not allowed',
+  }));
+  await assertFails(setDoc(doc(signedInDb, 'internal_config/new'), {
+    value: 'not allowed',
+  }));
+});
