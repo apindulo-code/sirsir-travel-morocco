@@ -383,3 +383,67 @@ test('profile and review field length boundaries are enforced', async () => {
     createdAt: serverTimestamp(),
   }));
 });
+
+
+test('profile email and phone fields enforce bounded lengths', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertSucceeds(setDoc(doc(db, 'users/email-phone-valid'), {
+    ...profile('email-phone-valid'),
+    email: 'e'.repeat(254),
+    phoneNumber: '1'.repeat(32),
+  }));
+
+  await assertFails(setDoc(doc(db, 'users/email-too-long'), {
+    ...profile('email-too-long'),
+    email: 'e'.repeat(255),
+  }));
+
+  await assertFails(setDoc(doc(db, 'users/phone-too-long'), {
+    ...profile('phone-too-long'),
+    phoneNumber: '1'.repeat(33),
+  }));
+});
+
+test('profile creation and updates require server timestamps', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(setDoc(doc(db, 'users/forged-created-at'), {
+    ...profile('forged-created-at'),
+    createdAt: new Date(0),
+  }));
+
+  await assertFails(setDoc(doc(db, 'users/forged-updated-at'), {
+    ...profile('forged-updated-at'),
+    updatedAt: new Date(0),
+  }));
+
+  const ownerProfile = doc(db, 'users/valid-timestamps');
+  await assertSucceeds(setDoc(ownerProfile, profile('valid-timestamps')));
+  await assertFails(updateDoc(ownerProfile, {
+    displayName: 'Forged timestamp',
+    updatedAt: new Date(0),
+  }));
+});
+
+test('review creation requires a server timestamp', async () => {
+  const db = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(addDoc(collection(db, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'Client supplied timestamp',
+    createdAt: new Date(0),
+  }));
+
+  await assertSucceeds(addDoc(collection(db, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: '',
+    createdAt: serverTimestamp(),
+  }));
+});
