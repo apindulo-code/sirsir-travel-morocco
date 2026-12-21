@@ -8,6 +8,8 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   collection,
+  query,
+  where,
   doc,
   getDoc,
   getDocs,
@@ -263,5 +265,121 @@ test('unknown collections remain denied to anonymous and authenticated clients',
   }));
   await assertFails(setDoc(doc(signedInDb, 'internal_config/new'), {
     value: 'not allowed',
+  }));
+});
+
+
+test('review queries must constrain results to the authenticated owner', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'reviews/review-a'), {
+      userId: 'user-a',
+      subjectId: 'destination-1',
+      subjectType: 'destination',
+      rating: 5,
+      comment: 'Owner review',
+      createdAt: new Date(),
+    });
+    await setDoc(doc(db, 'reviews/review-b'), {
+      userId: 'user-b',
+      subjectId: 'destination-2',
+      subjectType: 'destination',
+      rating: 4,
+      comment: 'Other review',
+      createdAt: new Date(),
+    });
+  });
+
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+  const otherDb = env.authenticatedContext('user-b').firestore();
+
+  const ownerQuery = query(
+    collection(ownerDb, 'reviews'),
+    where('userId', '==', 'user-a'),
+  );
+  const otherOwnerQuery = query(
+    collection(otherDb, 'reviews'),
+    where('userId', '==', 'user-b'),
+  );
+  const crossOwnerQuery = query(
+    collection(otherDb, 'reviews'),
+    where('userId', '==', 'user-a'),
+  );
+
+  const ownerResults = await assertSucceeds(getDocs(ownerQuery));
+  assert.equal(ownerResults.size, 1);
+  assert.equal(ownerResults.docs[0].id, 'review-a');
+
+  const otherResults = await assertSucceeds(getDocs(otherOwnerQuery));
+  assert.equal(otherResults.size, 1);
+  assert.equal(otherResults.docs[0].id, 'review-b');
+
+  await assertFails(getDocs(collection(ownerDb, 'reviews')));
+  await assertFails(getDocs(crossOwnerQuery));
+});
+
+test('clients cannot list nested collections below public or private documents', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'destinations/place-1/private/secret'), {
+      note: 'Nested fixture',
+    });
+    await setDoc(doc(db, 'users/user-a/private-data/secret'), {
+      note: 'Private nested fixture',
+    });
+  });
+
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+
+  await assertFails(getDocs(collection(
+    anonymousDb,
+    'destinations/place-1/private',
+  )));
+  await assertFails(getDocs(collection(
+    ownerDb,
+    'destinations/place-1/private',
+  )));
+  await assertFails(getDocs(collection(
+    ownerDb,
+    'users/user-a/private-data',
+  )));
+});
+
+test('profile and review field length boundaries are enforced', async () => {
+  const ownerDb = env.authenticatedContext('user-a').firestore();
+
+  await assertSucceeds(setDoc(doc(ownerDb, 'users/user-a'), {
+    ...profile('user-a'),
+    displayName: 'x'.repeat(100),
+  }));
+  await assertFails(setDoc(doc(ownerDb, 'users/user-b'), {
+    ...profile('user-b'),
+    displayName: 'x'.repeat(101),
+  }));
+
+  await assertSucceeds(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 's'.repeat(128),
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'c'.repeat(1000),
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 's'.repeat(129),
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'Valid comment',
+    createdAt: serverTimestamp(),
+  }));
+  await assertFails(addDoc(collection(ownerDb, 'reviews'), {
+    userId: 'user-a',
+    subjectId: 'destination-1',
+    subjectType: 'destination',
+    rating: 5,
+    comment: 'c'.repeat(1001),
+    createdAt: serverTimestamp(),
   }));
 });
