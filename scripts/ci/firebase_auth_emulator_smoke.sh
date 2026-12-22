@@ -71,10 +71,10 @@ if [[ "$auth_ready" != "1" ]]; then
 fi
 
 timeout --signal=TERM --kill-after=10s 8m \
-  flutter test integration_test/app_launch_test.dart --reporter expanded \
+  flutter test integration_test/app_launch_test.dart -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/app-launch-test.log"
 timeout --signal=TERM --kill-after=10s 8m \
-  flutter test integration_test/phone_auth_emulator_test.dart --reporter expanded \
+  flutter test integration_test/phone_auth_emulator_test.dart -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/phone-auth-emulator-test.log"
 
 # Capture visual evidence from the same booted Android emulator. The driver
