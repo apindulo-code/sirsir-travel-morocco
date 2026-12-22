@@ -7,6 +7,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
       locale: Locale('ar'),
+      supportedLocales: const [Locale('ar')],
       home: PhotoLibraryScreen(),
     ));
     await tester.pumpAndSettle();
