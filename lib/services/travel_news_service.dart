@@ -16,6 +16,10 @@ class TravelNewsItem {
 /// Reads headline metadata from Google News RSS and links readers to publishers.
 /// The app never republishes full articles or treats headlines as official alerts.
 class TravelNewsService {
+  TravelNewsService({http.Client? client}) : _client = client;
+
+  final http.Client? _client;
+
   Future<List<TravelNewsItem>> fetchLatest({String language = 'ar'}) async {
     final settings = switch (language) {
       'fr' => ('Maroc tourisme transport voyage', 'fr'),
@@ -30,7 +34,8 @@ class TravelNewsService {
       'gl': 'MA',
       'ceid': 'MA:$locale',
     });
-    final response = await http.get(uri).timeout(const Duration(seconds: 18));
+    final request = _client == null ? http.get(uri) : _client!.get(uri);
+    final response = await request.timeout(const Duration(seconds: 18));
     if (response.statusCode != 200) {
       throw Exception('News feed returned HTTP ${response.statusCode}');
     }
