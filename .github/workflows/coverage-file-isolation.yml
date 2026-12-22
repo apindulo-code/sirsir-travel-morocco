@@ -8,6 +8,18 @@ on:
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
       - 'test/**'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/coverage-file-isolation.yml'
+      - 'test/**'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
   workflow_dispatch:
 
 permissions:
