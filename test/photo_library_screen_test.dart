@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/screens/photo_library_screen.dart';
 
@@ -7,7 +8,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
       locale: Locale('ar'),
-      supportedLocales: const [Locale('ar')],
+      supportedLocales: [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: PhotoLibraryScreen(),
     ));
     await tester.pumpAndSettle();
