@@ -91,6 +91,8 @@ jobs:
             files: 'test/file_storage_service_stub_test.dart'
           - shard: '28'
             files: 'test/tourist_place_icon_test.dart test/travel_news_service_test.dart'
+          - shard: '29'
+            files: 'test/photo_library_screen_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
