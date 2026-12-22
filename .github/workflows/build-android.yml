@@ -524,6 +524,36 @@ jobs:
           done
           test "$(grep -c '^FILE=' "$output")" -ge 3
 
+      - name: Verify every ABI-split validation APK signature
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner -perm -u+x | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          baseline="build/release-apk-signature.txt"
+          test -s "$baseline"
+          baseline_fingerprint="$(awk -F': ' '/certificate SHA-256 digest:/ {print tolower($NF); exit}' "$baseline")"
+          test -n "$baseline_fingerprint"
+          mkdir -p build/abi-signatures
+          count=0
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            test -s "$apk"
+            signature="build/abi-signatures/$(basename "$apk").signature.txt"
+            "$APKSIGNER" verify --verbose --print-certs "$apk" | tee "$signature"
+            grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" "$signature"
+            fingerprint="$(awk -F': ' '/certificate SHA-256 digest:/ {print tolower($NF); exit}' "$signature")"
+            test -n "$fingerprint"
+            if [ "$fingerprint" != "$baseline_fingerprint" ]; then
+              echo "::error::Signer fingerprint mismatch for $(basename "$apk")"
+              exit 1
+            fi
+            count=$((count + 1))
+          done
+          test "$count" -ge 3
+          echo "Verified v2 signatures and matching signer fingerprints for $count ABI APKs."
+
       - name: Upload ABI-split validation APKs
         if: ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feature/sirsir-final-validation' || startsWith(github.head_ref, 'optimization/apk-size-assets'))) || (github.event_name == 'push' && github.ref == 'refs/heads/optimization/apk-size-assets-v1') }}
         uses: actions/upload-artifact@v7
@@ -532,6 +562,7 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-*-release.apk
             build/abi-apk-metadata.txt
+            build/abi-signatures/
           if-no-files-found: error
           retention-days: 7
 
