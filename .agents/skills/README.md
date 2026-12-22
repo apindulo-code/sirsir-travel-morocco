@@ -16,10 +16,13 @@ The imported instructions include a SirSir-specific constraints section. Upstrea
 
 - `sirsir-coverage`: protects the isolated LCOV workflow and prevents incomplete reports from being presented as complete.
 - `sirsir-architecture-review`: enforces incremental, behavior-preserving refactoring without mandating a new architecture or state-management dependency.
+- `sirsir-firestore-review`: guides read-only review of the existing Firestore Native database, Flutter SDK integration, data access patterns, and emulator tests.
+- `sirsir-firebase-security-audit`: audits Firestore rules for ownership, validation, privilege escalation, and least-privilege gaps without changing or deploying rules.
 
 ## Safety
 
 - Skills are reviewed guidance, not trusted executable code. Review any future scripts or commands before running them.
-- No third-party scripts, packages, dependencies, CI workflows, Firebase settings, Cloudflare settings, or production resources are added by this change.
-- The Firebase skills that prescribe provisioning or deployment were deliberately not imported.
+- No third-party scripts, packages, dependencies, CI workflows, Firebase settings, Cloudflare settings, IAM policies, billing settings, or production resources are added by these skills.
+- Never run Firebase provisioning, `firebase deploy`, Auth provider enablement, IAM changes, or production writes as a consequence of reading a skill. Any such change requires a separate explicit request and review.
+- The Firebase upstream skills were reviewed. Only project-scoped, safety-adapted Firestore review and security-audit guidance is included; provisioning, deployment, IAM, billing, and Auth-provider changes are explicitly out of scope.
 - Coverage collection remains on the existing project-specific isolated matrix; generic one-shot coverage commands must not replace it.
