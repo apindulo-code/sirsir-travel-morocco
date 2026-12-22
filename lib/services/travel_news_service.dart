@@ -34,7 +34,7 @@ class TravelNewsService {
       'gl': 'MA',
       'ceid': 'MA:$locale',
     });
-    final request = _client == null ? http.get(uri) : _client!.get(uri);
+    final request = _client?.get(uri) ?? http.get(uri);
     final response = await request.timeout(const Duration(seconds: 18));
     if (response.statusCode != 200) {
       throw Exception('News feed returned HTTP ${response.statusCode}');
