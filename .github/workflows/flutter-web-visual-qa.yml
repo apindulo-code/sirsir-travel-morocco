@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - optimization/apk-size-assets-v1
       - feature/sirsir-final-validation
       - feature/v2.2-final-polish
       - feature/v2.3-final-fixes
