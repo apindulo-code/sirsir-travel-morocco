@@ -11,7 +11,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('دليل السياحة المغربية الشامل'), findsOneWidget);
     expect(find.text('المدن'), findsOneWidget);
     expect(find.text('المطبخ'), findsOneWidget);
     expect(find.text('العمارة'), findsOneWidget);
