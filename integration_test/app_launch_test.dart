@@ -53,7 +53,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
-      expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+      // The current carousel renders destination city/name, not the retired
+      // marketing tagline. Assert stable home-shell content and the carousel key.
+      expect(find.text('سير سير للسياحة في المغرب'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home_destination_carousel')),
+        findsOneWidget,
+      );
       // The search section is built lazily inside the home ListView. Assert
       // the list itself here, then verify the search section after scrolling.
       final homeList = find.byKey(const ValueKey('home_list'));
