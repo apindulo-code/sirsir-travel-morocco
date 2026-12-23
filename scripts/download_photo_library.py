@@ -85,7 +85,6 @@ nature_high_atlas.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath
 nature_rif.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Rif_Mountains.jpg
 nature_merzouga.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Erg_Chebbi.jpg
 nature_oasis.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Oasis_Ziz.jpg
-nature_ouzoud.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Ouzoud_Falls.jpg
 nature_cedar.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Cedars_Atlas.jpg
 nature_argan.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Argan_tree.jpg
 nature_beach_atlantic.jpg|nature|https://commons.wikimedia.org/wiki/Special:FilePath/Atlantic_beach_Morocco.jpg
@@ -170,7 +169,7 @@ QUERY_OVERRIDES = {
     "arch_hassan_mosque": "Hassan II Mosque Casablanca Morocco", "arch_qarawiyyin": "Al Quaraouiyine Mosque Fes Morocco",
     "arch_koutoubia": "Koutoubia Mosque Marrakech Morocco", "arch_hassan_tower": "Hassan Tower Rabat Morocco",
     "arch_badia": "El Badi Palace Marrakech Morocco", "arch_bab_mansour": "Bab Mansour Meknes Morocco",
-    "nature_ouzoud": "Ouzoud waterfalls Morocco", "nature_cedar": "Azrou Ifrane cedar forest Morocco",
+"nature_cedar": "Azrou Ifrane cedar forest Morocco",
     "nature_beach_med": "Mediterranean beach Al Hoceima Tetouan Morocco", "nature_valley": "Dades Valley gorge Morocco",
     "nature_lake": "Bin El Ouidane lake Morocco", "nature_forest": "Morocco cedar forest Ifrane Azrou",
     "culture_amazigh": "Amazigh Berber traditional culture Morocco", "culture_men": "Moroccan men traditional clothing djellaba",
@@ -264,7 +263,6 @@ TARGET_GROUPS = {
     "nature_rif": [("rif",), ("mountain", "mountains", "montagne"), ("morocco", "maroc")],
     "nature_merzouga": [("merzouga", "erg chebbi"), ("dune", "dunes", "sahara")],
     "nature_oasis": [("oasis",), ("morocco", "maroc", "ziz")],
-    "nature_ouzoud": [("ouzoud",), ("waterfall", "falls", "cascade")],
     "nature_cedar": [("cedar", "cedars", "cèdre"), ("morocco", "maroc", "azrou", "ifrane", "atlas")],
     "nature_argan": [("argan",), ("tree", "trees", "forest", "arganeraie"), ("morocco", "maroc")],
     "nature_beach_atlantic": [("atlantic",), ("beach", "coast", "ocean", "plage"), ("morocco", "maroc", "imsouane", "taghazout")],
