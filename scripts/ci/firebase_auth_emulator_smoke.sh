@@ -37,6 +37,11 @@ if [[ "$boot_completed" != "1" ]]; then
 fi
 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1 || true
 
+# Keep a continuous device log: the emulator may disconnect before post-failure
+# diagnostics run, making a later adb logcat -d call return no useful evidence.
+adb -s emulator-5554 logcat -v threadtime > "$DIAGNOSTICS/logcat-live.txt" 2>&1 &
+logcat_pid=$!
+
 export JAVA_TOOL_OPTIONS="-Xms128m -Xmx1024m"
 npx --yes firebase-tools@15.36.0 emulators:start \
   --only auth \
@@ -44,8 +49,19 @@ npx --yes firebase-tools@15.36.0 emulators:start \
   > "$DIAGNOSTICS/firebase-auth-emulator.log" 2>&1 &
 firebase_pid=$!
 cleanup() {
+  status=$?
+  set +e
+  if [[ "$status" != "0" ]]; then
+    adb devices -l > "$DIAGNOSTICS/adb-on-exit.txt" 2>&1
+    adb -s emulator-5554 logcat -d -t 4000 > "$DIAGNOSTICS/logcat-final.txt" 2>&1
+    adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-on-exit.txt" 2>&1
+    adb -s emulator-5554 shell dumpsys meminfo > "$DIAGNOSTICS/meminfo-on-exit.txt" 2>&1
+  fi
+  kill "$logcat_pid" >/dev/null 2>&1 || true
+  wait "$logcat_pid" >/dev/null 2>&1 || true
   kill "$firebase_pid" >/dev/null 2>&1 || true
   wait "$firebase_pid" >/dev/null 2>&1 || true
+  exit "$status"
 }
 trap cleanup EXIT
 
