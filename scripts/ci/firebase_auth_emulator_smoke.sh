@@ -70,12 +70,14 @@ if [[ "$auth_ready" != "1" ]]; then
   exit 1
 fi
 
-timeout --signal=TERM --kill-after=10s 8m \
-  flutter test integration_test/app_launch_test.dart -d emulator-5554 --reporter expanded \
-  2>&1 | tee "$DIAGNOSTICS/app-launch-test.log"
+# Exercise Firebase phone verification first so an unrelated UI journey failure
+# cannot prevent the emulator-auth result from being captured.
 timeout --signal=TERM --kill-after=10s 8m \
   flutter test integration_test/phone_auth_emulator_test.dart -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/phone-auth-emulator-test.log"
+timeout --signal=TERM --kill-after=10s 8m \
+  flutter test integration_test/app_launch_test.dart -d emulator-5554 --reporter expanded \
+  2>&1 | tee "$DIAGNOSTICS/app-launch-test.log"
 
 # Capture visual evidence from the same booted Android emulator. The driver
 # exports Flutter integration_test screenshot attachments into build/screenshots.
