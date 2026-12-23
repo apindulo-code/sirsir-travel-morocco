@@ -65,22 +65,19 @@ void main() {
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
 
-      debugPrint('E2E: locate 2030 hub on home');
       final homeScrollable = find.descendant(
         of: homeList,
         matching: find.byType(Scrollable),
       ).first;
-      await _scrollToText(
-        tester,
-        find.text('مركز المشجعين 2030'),
-        homeScrollable,
-      );
+
+      debugPrint('E2E: locate 2030 hub on home');
+      final fanHubCard = find.byKey(const ValueKey('home_world_cup_card'));
+      expect(fanHubCard, findsOneWidget);
+      await tester.ensureVisible(fanHubCard);
+      await tester.pump(const Duration(milliseconds: 250));
 
       debugPrint('E2E: open 2030 hub');
-      final fanHubTitle = find.text('مركز المشجعين 2030');
-      await tester.ensureVisible(fanHubTitle);
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.tap(fanHubTitle);
+      await tester.tap(fanHubCard);
       // Use a bounded wait: this route can contain widgets that schedule
       // frames continuously, so pumpAndSettle is not reliable here.
       final fanHubHeading = find.text('مركز المشجعين والزوار 2030');
