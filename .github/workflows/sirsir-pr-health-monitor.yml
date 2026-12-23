@@ -15,73 +15,76 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  monitor-pr-89:
-    name: Monitor PR 89 and retry one failed Android run
+  monitor-open-prs:
+    name: Monitor open SirSir PRs and retry one failed Android run
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Inspect PR checks and apply a single safe retry when eligible
+      - name: Inspect open PRs and apply bounded Android retries
         uses: actions/github-script@v7
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const prNumber = 89;
-            const branch = "feature/firebase-auth-emulator-validation";
-            const prResponse = await github.rest.pulls.get({
-              owner, repo, pull_number: prNumber
+            const prsResponse = await github.rest.pulls.list({
+              owner, repo, state: "open", base: "main", per_page: 100
             });
-            const pr = prResponse.data;
+            const prs = prsResponse.data.filter(pr =>
+              pr.head.repo && pr.head.repo.full_name === `${owner}/${repo}`
+            );
             const summary = core.summary
-              .addHeading("SirSir Travel Morocco — PR #89 monitor")
-              .addRaw(`PR state: **${pr.state}** · merged: **${pr.merged}**`)
-              .addRaw(`Head: \`${pr.head.sha}\` · branch: \`${pr.head.ref}\``);
+              .addHeading("SirSir Travel Morocco — scheduled PR health monitor")
+              .addRaw(`Open same-repository PRs targeting main: **${prs.length}**`)
+              .addRaw("\nSchedule: every four hours (UTC).");
 
-            if (pr.state !== "open" || pr.merged || pr.head.ref !== branch) {
-              await summary.addRaw("\nMonitoring stopped: PR is closed/merged or branch no longer matches.").write();
-              core.notice("PR #89 is no longer an open target; no action taken.");
+            if (prs.length === 0) {
+              await summary.addRaw("\nNo eligible open PRs.").write();
               return;
             }
 
-            const sha = pr.head.sha;
-            const checksResponse = await github.rest.checks.listForRef({
-              owner, repo, ref: sha, per_page: 100
-            });
-            const checks = checksResponse.data.check_runs;
-            await summary.addHeading("Latest check runs", 2);
-            if (checks.length === 0) {
-              summary.addRaw("No check runs are currently attached to this commit.");
-            } else {
-              summary.addTable([
-                [{data:"Check",header:true},{data:"Status",header:true},{data:"Conclusion",header:true}],
-                ...checks.map(c => [c.name, c.status, c.conclusion || "—"])
-              ]);
-            }
+            for (const pr of prs) {
+              const sha = pr.head.sha;
+              summary.addHeading(`PR #${pr.number}: ${pr.title}`, 2)
+                .addRaw(`Branch: \`${pr.head.ref}\` · commit: \`${sha}\` · [open PR](${pr.html_url})`);
 
-            const runsResponse = await github.rest.actions.listWorkflowRuns({
-              owner, repo, workflow_id: "build-android.yml",
-              branch, event: "pull_request", per_page: 30
-            });
-            const matchingRuns = runsResponse.data.workflow_runs
-              .filter(run => run.head_sha === sha)
-              .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-            const latest = matchingRuns[0];
-
-            if (!latest) {
-              summary.addRaw("\nNo Android workflow run exists yet for the current PR commit. No dispatch or build was triggered.");
-            } else {
-              summary.addRaw(`\nLatest Android run: [#${latest.run_number}](${latest.html_url}) · status: **${latest.status}** · conclusion: **${latest.conclusion || "pending"}** · attempt: **${latest.run_attempt}**`);
-              if (latest.status === "completed" && latest.conclusion === "failure" && latest.run_attempt === 1) {
-                await github.rest.actions.reRunFailedJobs({
-                  owner, repo, run_id: latest.id
-                });
-                summary.addRaw("\n**Action:** requested one retry of failed jobs. No further automatic retry is allowed for this run.");
-                core.notice("Requested one retry of failed Android jobs for the current PR commit.");
-              } else if (latest.status === "completed" && latest.conclusion === "failure") {
-                summary.addRaw("\n**Action:** no retry; the run has already used its one automatic retry. Further diagnosis/fixes require review.");
-                core.warning("Android workflow still fails after its single automatic retry; no further retries.");
+              const checksResponse = await github.rest.checks.listForRef({
+                owner, repo, ref: sha, per_page: 100
+              });
+              const checks = checksResponse.data.check_runs;
+              if (checks.length === 0) {
+                summary.addRaw("\nNo check runs are currently attached to this commit.");
               } else {
-                summary.addRaw("\n**Action:** no retry needed; run is pending, successful, or already in progress.");
+                summary.addTable([
+                  [{data:"Check",header:true},{data:"Status",header:true},{data:"Conclusion",header:true}],
+                  ...checks.map(c => [c.name, c.status, c.conclusion || "—"])
+                ]);
+              }
+
+              const runsResponse = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: "build-android.yml",
+                branch: pr.head.ref, event: "pull_request", per_page: 30
+              });
+              const matchingRuns = runsResponse.data.workflow_runs
+                .filter(run => run.head_sha === sha)
+                .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+              const latest = matchingRuns[0];
+
+              if (!latest) {
+                summary.addRaw("\nAndroid build: no run found for this exact commit; no build was dispatched.");
+              } else {
+                summary.addRaw(`\nAndroid build: [run #${latest.run_number}](${latest.html_url}) · **${latest.status}** · **${latest.conclusion || "pending"}** · attempt **${latest.run_attempt}**`);
+                if (latest.status === "completed" && latest.conclusion === "failure" && latest.run_attempt === 1) {
+                  await github.rest.actions.reRunFailedJobs({
+                    owner, repo, run_id: latest.id
+                  });
+                  summary.addRaw("\n**Action:** requested one retry of failed Android jobs. No further retry is allowed for this run.");
+                  core.notice(`Requested one bounded Android retry for PR #${pr.number}.`);
+                } else if (latest.status === "completed" && latest.conclusion === "failure") {
+                  summary.addRaw("\n**Action:** no retry; the run has already used its one automatic retry. Diagnosis and code changes require separate review.");
+                  core.warning(`Android build still fails after its one retry for PR #${pr.number}.`);
+                } else {
+                  summary.addRaw("\n**Action:** no retry needed; run is pending, successful, or already in progress.");
+                }
               }
             }
 
