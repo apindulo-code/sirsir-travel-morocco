@@ -16,25 +16,29 @@ concurrency:
 
 jobs:
   monitor-open-prs:
-    name: Monitor open SirSir PRs and retry one failed Android run
+    name: Monitor PR #89 and retry one failed Android run
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Inspect open PRs and apply bounded Android retries
+      - name: Inspect PR #89 and apply one bounded Android retry
         uses: actions/github-script@v7
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const prsResponse = await github.rest.pulls.list({
-              owner, repo, state: "open", base: "main", per_page: 100
+            const targetPrNumber = 89;
+            const prResponse = await github.rest.pulls.get({
+              owner, repo, pull_number: targetPrNumber
             });
-            const prs = prsResponse.data.filter(pr =>
-              pr.head.repo && pr.head.repo.full_name === `${owner}/${repo}`
-            );
+            const targetPr = prResponse.data;
+            const isEligible = targetPr.state === "open" &&
+              targetPr.base.ref === "main" &&
+              targetPr.head.repo &&
+              targetPr.head.repo.full_name === "apindulo-code/sirsir-travel-morocco";
+            const prs = isEligible ? [targetPr] : [];
             const summary = core.summary
-              .addHeading("SirSir Travel Morocco — scheduled PR health monitor")
-              .addRaw(`Open same-repository PRs targeting main: **${prs.length}**`)
+              .addHeading("SirSir Travel Morocco — scheduled PR #89 health monitor")
+              .addRaw(`PR #${targetPrNumber} eligible for monitoring: **${isEligible}**`)
               .addRaw("\nSchedule: every four hours (UTC).");
 
             if (prs.length === 0) {
