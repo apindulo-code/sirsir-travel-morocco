@@ -46,7 +46,11 @@ class TravelNewsService {
       final title = node.getElement('title')?.innerText.trim() ?? '';
       final link = node.getElement('link')?.innerText.trim() ?? '';
       final source = node.getElement('source')?.innerText.trim() ?? 'Google News';
-      if (title.isEmpty || !link.startsWith('http')) continue;
+      final parsedLink = Uri.tryParse(link);
+      final hasSafePublisherUrl = parsedLink != null &&
+          (parsedLink.scheme == 'https' || parsedLink.scheme == 'http') &&
+          parsedLink.host.isNotEmpty;
+      if (title.isEmpty || !hasSafePublisherUrl) continue;
       items.add(TravelNewsItem(title: title, url: link, source: source));
     }
     return items;
