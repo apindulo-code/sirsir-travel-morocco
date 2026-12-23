@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T10:50:19.079971+00:00",
+  "generated_at": "2026-12-23T00:00:00+00:00",
   "source": "Wikimedia Commons",
   "source_policy": "Every image links to its Commons file page and original file URL; title, description and Commons categories must match the target.",
   "accepted_licenses": [
@@ -12,14 +12,14 @@
     "CC0",
     "Public Domain"
   ],
-  "expected_count": 106,
-  "downloaded_count": 84,
+  "expected_count": 105,
+  "downloaded_count": 83,
   "failure_count": 22,
   "category_counts": {
     "food": 10,
     "craft": 7,
     "arch": 10,
-    "nature": 14,
+    "nature": 13,
     "culture": 10,
     "stay": 6,
     "exp": 9,
@@ -620,25 +620,6 @@
       "height": 1063,
       "bytes": 492243,
       "sha256": "2eeb433aa881ec28d52c4a8341344392556a25a02f6050da458d7bfed7515830"
-    },
-    {
-      "filename": "nature_ouzoud.jpg",
-      "category": "nature",
-      "path": "assets/images/collection/nature/nature_ouzoud.jpg",
-      "commons_filename": "Ouzoud Waterfall.jpg",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ouzoud_Waterfall.jpg",
-      "source_file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Ouzoud_Waterfall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "commons_description": "ouzoud waterfalls, morocco",
-      "commons_categories": "ouzoud falls|taken with sony dsc-h1|2007 in morocco|flickr images reviewed by flickreviewr|january 2007 photographs|files with coordinates missing sdc location of creation",
-      "relevance_score": 16,
-      "author": "Antony Stanley",
-      "license": "CC BY-SA 2.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-      "attribution": "Antony Stanley",
-      "width": 1200,
-      "height": 1600,
-      "bytes": 378000,
-      "sha256": "dbaf35dd77606d3aae6b1b32d019489f7d102b71ca6ea3d895bbac700864a255"
     },
     {
       "filename": "nature_cedar.jpg",
