@@ -73,11 +73,13 @@ void main() {
       debugPrint('E2E: locate 2030 hub on home');
       final fanHubCard = find.byKey(const ValueKey('home_world_cup_card'));
       // The fan hub card is below the first viewport in a lazy ListView.
-      // Scroll until it is built before asserting or tapping it.
-      await tester.scrollUntilVisible(
+      // Use bounded drag/pump iterations: scrollUntilVisible internally calls
+      // pumpAndSettle and can hang while map/location widgets schedule frames.
+      await _scrollToText(
+        tester,
         fanHubCard,
-        300,
-        scrollable: homeScrollable,
+        homeScrollable,
+        swipeDistance: 300,
       );
       expect(fanHubCard, findsOneWidget);
       await tester.pump(const Duration(milliseconds: 250));
