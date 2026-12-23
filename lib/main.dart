@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -210,15 +211,16 @@ String cityLabel(String city) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Background scheduling is best-effort and must never hold the first frame.
-  // Some Android/plugin channel startups can remain pending in restricted
-  // environments; bound the wait and let the travel UI start regardless.
-  try {
-    await BackgroundService.initialize().timeout(const Duration(seconds: 10));
-  } catch (error, stack) {
-    debugPrint('SirSir background scheduling unavailable or timed out: $error');
-    debugPrintStack(stackTrace: stack);
-  }
+  // Background scheduling is best-effort and must never delay the first
+  // frame. Keep its startup asynchronous and bound failures independently.
+  unawaited(
+    BackgroundService.initialize()
+        .timeout(const Duration(seconds: 10))
+        .catchError((Object error, StackTrace stack) {
+      debugPrint('SirSir background scheduling unavailable or timed out: $error');
+      debugPrintStack(stackTrace: stack);
+    }),
+  );
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
