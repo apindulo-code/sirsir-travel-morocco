@@ -50,7 +50,7 @@ void main() {
       client.close();
     });
 
-    test('parses valid headlines and skips incomplete or unsafe links', () async {
+    test('parses valid headlines and rejects incomplete or unsafe publisher URLs', () async {
       const rss = '''
         <rss><channel>
           <item>
@@ -59,12 +59,16 @@ void main() {
             <source>Publisher</source>
           </item>
           <item><title>Missing link</title></item>
-          <item><title>Unsafe link</title><link>javascript:alert(1)</link></item>
+          <item><title>JavaScript URL</title><link>javascript:alert(1)</link></item>
+          <item><title>Invalid scheme</title><link>httpx://publisher.example/story</link></item>
+          <item><title>Relative HTTPS URL</title><link>https:publisher.example/story</link></item>
+          <item><title>Missing host</title><link>https:///story</link></item>
+          <item><title>Protocol-relative URL</title><link>//publisher.example/story</link></item>
           <item><title>   </title><link>https://publisher.example/blank</link></item>
           <item><link>https://publisher.example/no-title</link></item>
           <item>
             <title>Fallback source</title>
-            <link>https://publisher.example/fallback</link>
+            <link>http://publisher.example/fallback</link>
           </item>
         </channel></rss>
       ''';
@@ -78,6 +82,7 @@ void main() {
       expect(items.first.title, 'Morocco rail update');
       expect(items.first.url, 'https://publisher.example/story');
       expect(items.first.source, 'Publisher');
+      expect(items.last.url, 'http://publisher.example/fallback');
       expect(items.last.source, 'Google News');
       client.close();
     });
