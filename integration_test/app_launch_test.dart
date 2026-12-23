@@ -60,7 +60,12 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       app.appLanguage.value = 'ar';
       app.firebaseReady = false;
-      await tester.pumpWidget(const app.SirSirApp(useMockData: true));
+      await tester.pumpWidget(const app.SirSirApp(
+        useMockData: true,
+        // Dashboard rendering has dedicated deterministic coverage. Excluding it
+        // here isolates guest navigation from map/chart/animation GPU load.
+        showTravelDashboard: false,
+      ));
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
@@ -78,7 +83,10 @@ void main() {
 
       final homeScrollable = find.descendant(
         of: homeList,
-        matching: find.byType(Scrollable),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
       ).first;
 
       debugPrint('E2E: locate 2030 hub on home');
