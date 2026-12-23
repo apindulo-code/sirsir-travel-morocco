@@ -18,12 +18,23 @@ Future<void> _scrollToText(
 }) async {
   for (var attempt = 0; attempt < maxSwipes; attempt++) {
     if (target.evaluate().isNotEmpty) {
-      return;
+      // A lazy ListView may have built the child before it is in the viewport.
+      // Existence alone is not enough: ensure it is actually visible and tappable.
+      await tester.ensureVisible(target);
+      await tester.pump(const Duration(milliseconds: 250));
+      if (target.hitTestable().evaluate().isNotEmpty) {
+        return;
+      }
     }
     await tester.drag(scrollable, Offset(0, swipeDistance * scrollDirection));
     await tester.pump(const Duration(milliseconds: 250));
   }
-  expect(target, findsOneWidget);
+
+  if (target.evaluate().isNotEmpty) {
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  expect(target.hitTestable(), findsOneWidget);
 }
 
 /// Uses the Material AppBar back affordance. WidgetTester.pageBack() searches
