@@ -59,8 +59,10 @@ cleanup() {
   fi
   kill "$logcat_pid" >/dev/null 2>&1 || true
   wait "$logcat_pid" >/dev/null 2>&1 || true
-  kill "$firebase_pid" >/dev/null 2>&1 || true
-  wait "$firebase_pid" >/dev/null 2>&1 || true
+  if [[ -n "${firebase_pid:-}" ]]; then
+    kill "$firebase_pid" >/dev/null 2>&1 || true
+    wait "$firebase_pid" >/dev/null 2>&1 || true
+  fi
   exit "$status"
 }
 trap cleanup EXIT
@@ -91,6 +93,13 @@ fi
 timeout --signal=TERM --kill-after=10s 8m \
   flutter test integration_test/phone_auth_emulator_test.dart -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/phone-auth-emulator-test.log"
+
+# The app journey does not use Firebase. Stop the Node-based emulator before
+# starting the graphics-heavy UI test to return host memory to the Android AVD.
+kill "$firebase_pid" >/dev/null 2>&1 || true
+wait "$firebase_pid" >/dev/null 2>&1 || true
+firebase_pid=""
+
 timeout --signal=TERM --kill-after=10s 8m \
   flutter test integration_test/app_launch_test.dart -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/app-launch-test.log"
