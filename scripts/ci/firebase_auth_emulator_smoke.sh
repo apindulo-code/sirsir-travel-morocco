@@ -39,8 +39,11 @@ adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1 || true
 
 # Keep a continuous device log: the emulator may disconnect before post-failure
 # diagnostics run, making a later adb logcat -d call return no useful evidence.
-adb -s emulator-5554 logcat -v threadtime > "$DIAGNOSTICS/logcat-live.txt" 2>&1 &
-logcat_pid=$!
+start_device_logcat() {
+  adb -s emulator-5554 logcat -v threadtime >> "$DIAGNOSTICS/logcat-live.txt" 2>&1 &
+  logcat_pid=$!
+}
+start_device_logcat
 
 export JAVA_TOOL_OPTIONS="-Xms128m -Xmx1024m"
 npx --yes firebase-tools@15.36.0 emulators:start \
@@ -99,6 +102,43 @@ timeout --signal=TERM --kill-after=10s 8m \
 kill "$firebase_pid" >/dev/null 2>&1 || true
 wait "$firebase_pid" >/dev/null 2>&1 || true
 firebase_pid=""
+
+# Phone-auth instrumentation can leave Google Play services and Binder under
+# pressure on the hosted AVD. Reboot between the independent auth and UI tests
+# so the guest-navigation journey starts from a clean Android system state.
+kill "$logcat_pid" >/dev/null 2>&1 || true
+wait "$logcat_pid" >/dev/null 2>&1 || true
+adb -s emulator-5554 reboot
+device_ready=0
+for attempt in $(seq 1 120); do
+  state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
+  if [[ "$state" == "device" ]]; then
+    device_ready=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$device_ready" != "1" ]]; then
+  adb devices -l | tee "$DIAGNOSTICS/adb-after-auth-reboot.txt"
+  echo "::error::Android emulator did not reconnect after the Auth test reboot."
+  exit 1
+fi
+
+boot_completed=""
+for attempt in $(seq 1 120); do
+  boot_completed="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+  if [[ "$boot_completed" == "1" ]]; then
+    break
+  fi
+  sleep 3
+done
+if [[ "$boot_completed" != "1" ]]; then
+  adb devices -l | tee "$DIAGNOSTICS/adb-after-auth-reboot.txt"
+  echo "::error::Android emulator did not finish booting after the Auth test."
+  exit 1
+fi
+adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1 || true
+start_device_logcat
 
 timeout --signal=TERM --kill-after=10s 8m \
   flutter test integration_test/app_launch_test.dart -d emulator-5554 --reporter expanded \
