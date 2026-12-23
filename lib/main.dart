@@ -393,6 +393,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 18),
             V2WorldCupCard(
+              key: const ValueKey('home_world_cup_card'),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Fan2030HubScreen(language: appLanguage.value))),
             ),
             const SizedBox(height: 12),
