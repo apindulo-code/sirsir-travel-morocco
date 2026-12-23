@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report perceptually similar destination images using pHash.
+"""Report perceptually similar app images using pHash.
 
 Install with: python3 -m pip install Pillow ImageHash
 This script is local/offline after dependencies are installed.
@@ -15,12 +15,18 @@ import imagehash
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE_DIR = ROOT / "assets" / "images" / "destinations"
+DEFAULT_IMAGE_DIR = ROOT / "assets" / "images"
 SUPPORTED = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--image-dir",
+        type=Path,
+        default=DEFAULT_IMAGE_DIR,
+        help="Image directory to scan (defaults to the complete assets/images tree).",
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -34,9 +40,18 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    image_dir = args.image_dir if args.image_dir.is_absolute() else ROOT / args.image_dir
+    image_dir = image_dir.resolve()
+    try:
+        relative_image_dir = image_dir.relative_to(ROOT)
+    except ValueError:
+        parser.error("--image-dir must be inside the repository")
+    if not image_dir.is_dir():
+        parser.error(f"--image-dir does not exist or is not a directory: {relative_image_dir}")
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
     files = sorted(
-        path for path in IMAGE_DIR.rglob("*")
+        path for path in image_dir.rglob("*")
         if path.is_file() and path.suffix.lower() in SUPPORTED
     )
 
@@ -60,7 +75,7 @@ def main() -> int:
             })
 
     report = {
-        "image_directory": IMAGE_DIR.relative_to(ROOT).as_posix(),
+        "image_directory": relative_image_dir.as_posix(),
         "images_scanned": len(hashes),
         "unreadable_images": unreadable,
         "threshold": args.threshold,
@@ -72,8 +87,9 @@ def main() -> int:
     json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = [
-        "# Destination image pHash audit",
+        "# App image library pHash audit",
         "",
+        f"- Image directory: `{relative_image_dir.as_posix()}`",
         f"- Images scanned: **{len(hashes)}**",
         f"- Similarity threshold: Hamming distance **< {args.threshold}**",
         f"- Matching pairs: **{len(pairs)}**",

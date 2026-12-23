@@ -4,6 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/screens/photo_library_screen.dart';
 
 void main() {
+  test('Ouzoud photo reuses the canonical destination asset', () {
+    final ouzoud = photoLibraryItems.singleWhere((item) => item.title == 'Ouzoud');
+    expect(ouzoud.assetPath, 'assets/images/destinations/ouzoud.jpg');
+    expect(ouzoud.author, 'Antony Stanley');
+    expect(ouzoud.license, 'CC BY-SA 2.0');
+  });
+
   testWidgets('photo library renders localized Arabic categories and RTL layout',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
