@@ -32,6 +32,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # The Android platform directory is generated in CI by the production build
+      # workflow; recreate it here before running an Android integration test.
+      - name: Generate Flutter Android platform files
+        run: flutter create --platforms=android,web --project-name=sirsir_travel_morocco .
+
       - name: Install Flutter dependencies
         run: flutter pub get
 
