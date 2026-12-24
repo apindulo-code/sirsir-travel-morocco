@@ -262,10 +262,17 @@ const Color darkNavy = Color(0xFF17243A);
 const Color backgroundColor = Color(0xFFF5F6FA);
 
 class SirSirApp extends StatelessWidget {
-  const SirSirApp({super.key, this.useMockData = false});
+  const SirSirApp({
+    super.key,
+    this.useMockData = false,
+    this.showTravelDashboard = true,
+  });
 
   /// Enables deterministic offline fixtures for automated UI and integration tests.
   final bool useMockData;
+
+  /// Allows smoke tests to validate navigation without rendering heavy dashboard widgets.
+  final bool showTravelDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +293,10 @@ class SirSirApp extends StatelessWidget {
       title: 'SirSir Travel Morocco',
       debugShowCheckedModeBanner: false,
       theme: SirSirTheme.light,
-      home: HomeScreen(useMockData: useMockData),
+      home: HomeScreen(
+        useMockData: useMockData,
+        showTravelDashboard: showTravelDashboard,
+      ),
     ));
   }
 }
@@ -296,9 +306,14 @@ class SirSirApp extends StatelessWidget {
 
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.useMockData = false});
+  const HomeScreen({
+    super.key,
+    this.useMockData = false,
+    this.showTravelDashboard = true,
+  });
 
   final bool useMockData;
+  final bool showTravelDashboard;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -387,8 +402,13 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 14),
             const V2SeaForestCarousel(),
             const SizedBox(height: 18),
-            TravelDashboard(language: appLanguage.value, useMockData: widget.useMockData),
-            const SizedBox(height: 22),
+            if (widget.showTravelDashboard) ...[
+              TravelDashboard(
+                language: appLanguage.value,
+                useMockData: widget.useMockData,
+              ),
+              const SizedBox(height: 22),
+            ],
             V2TransportPanorama(
               onBookings: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingsScreen())),
               onRoute: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutePlannerScreen(language: appLanguage.value))),
