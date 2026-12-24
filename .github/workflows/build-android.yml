@@ -456,12 +456,36 @@ jobs:
           echo "Debug APK build exhausted all 4 attempts."
           exit 1
 
-      - name: Upload debug APK
+      - name: Verify debug APK package, signature and checksum
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner -perm -u+x | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          test -n "$APKSIGNER"
+          "$AAPT" dump badging "$APK" | tee build/debug-apk-badging.txt
+          grep -F "package: name='ma.sirsirtravel.morocco'" build/debug-apk-badging.txt
+          "$APKSIGNER" verify --verbose "$APK" | tee build/debug-apk-signature.txt
+          sha256sum "$APK" | tee build/debug-apk.sha256
+          stat -c '%s' "$APK" | tee build/debug-apk.bytes
+          echo "Debug APK package ID, Android signature and SHA-256 verified."
+
+      - name: Upload debug APK and verification metadata
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-travel-morocco-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/debug-apk-badging.txt
+            build/debug-apk-signature.txt
+            build/debug-apk.sha256
+            build/debug-apk.bytes
           if-no-files-found: error
           retention-days: 7
 
