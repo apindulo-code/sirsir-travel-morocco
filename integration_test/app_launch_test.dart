@@ -18,12 +18,23 @@ Future<void> _scrollToText(
 }) async {
   for (var attempt = 0; attempt < maxSwipes; attempt++) {
     if (target.evaluate().isNotEmpty) {
-      return;
+      // A lazy ListView may have built the child before it is in the viewport.
+      // Existence alone is not enough: ensure it is actually visible and tappable.
+      await tester.ensureVisible(target);
+      await tester.pump(const Duration(milliseconds: 250));
+      if (target.hitTestable().evaluate().isNotEmpty) {
+        return;
+      }
     }
     await tester.drag(scrollable, Offset(0, swipeDistance * scrollDirection));
     await tester.pump(const Duration(milliseconds: 250));
   }
-  expect(target, findsOneWidget);
+
+  if (target.evaluate().isNotEmpty) {
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  expect(target.hitTestable(), findsOneWidget);
 }
 
 /// Uses the Material AppBar back affordance. WidgetTester.pageBack() searches
@@ -49,32 +60,51 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       app.appLanguage.value = 'ar';
       app.firebaseReady = false;
-      await tester.pumpWidget(const app.SirSirApp(useMockData: true));
+      await tester.pumpWidget(const app.SirSirApp(
+        useMockData: true,
+        // Dashboard rendering has dedicated deterministic coverage. Excluding it
+        // here isolates guest navigation from map/chart/animation GPU load.
+        showTravelDashboard: false,
+      ));
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
 
-      expect(find.text('حيث يلتقي البحر بالغابة'), findsOneWidget);
+      // The current carousel renders destination city/name, not the retired
+      // marketing tagline. Assert stable home-shell content and the carousel key.
+      expect(find.text('سير سير للسياحة في المغرب'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home_destination_carousel')),
+        findsOneWidget,
+      );
       // The search section is built lazily inside the home ListView. Assert
       // the list itself here, then verify the search section after scrolling.
       final homeList = find.byKey(const ValueKey('home_list'));
       expect(homeList, findsOneWidget);
 
-      debugPrint('E2E: locate 2030 hub on home');
       final homeScrollable = find.descendant(
         of: homeList,
-        matching: find.byType(Scrollable),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
       ).first;
+
+      debugPrint('E2E: locate 2030 hub on home');
+      final fanHubCard = find.byKey(const ValueKey('home_world_cup_card'));
+      // The fan hub card is below the first viewport in a lazy ListView.
+      // Use bounded drag/pump iterations: scrollUntilVisible internally calls
+      // pumpAndSettle and can hang while map/location widgets schedule frames.
       await _scrollToText(
         tester,
-        find.text('مركز المشجعين 2030'),
+        fanHubCard,
         homeScrollable,
+        swipeDistance: 300,
       );
+      expect(fanHubCard, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 250));
 
       debugPrint('E2E: open 2030 hub');
-      final fanHubTitle = find.text('مركز المشجعين 2030');
-      await tester.ensureVisible(fanHubTitle);
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.tap(fanHubTitle);
+      await tester.tap(fanHubCard);
       // Use a bounded wait: this route can contain widgets that schedule
       // frames continuously, so pumpAndSettle is not reliable here.
       final fanHubHeading = find.text('مركز المشجعين والزوار 2030');

@@ -58,7 +58,6 @@ async function openScreen(name, width, height, language = 'ar', screen = name) {
   const page = await browser.newPage({
     viewport: { width, height },
     deviceScaleFactor: 1,
-    isMobile: width < 600,
     locale: language === 'ar' ? 'ar-MA' : language,
   });
 
@@ -179,7 +178,6 @@ try {
   const dakhlaBrowserPage = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
-    isMobile: true,
     locale: 'ar-MA',
   });
   try {

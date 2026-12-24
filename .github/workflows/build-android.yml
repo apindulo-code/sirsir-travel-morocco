@@ -683,7 +683,7 @@ jobs:
 
 
       - name: Permit local HTTP only in the Auth Emulator test build
-        if: ${{ false }}
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'ci/firebase-auth-emulator-only' }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -706,16 +706,16 @@ jobs:
 
       # Enable KVM on this ephemeral GitHub-hosted runner to avoid slow software-only emulator boot.
       - name: Enable KVM for Android emulator
-        if: ${{ false }}
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'ci/firebase-auth-emulator-only' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/dev/kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Use a stable Google APIs image and software rendering on hosted Linux runners.
-      # Keep this as a required release gate: APK/Web artifacts are uploaded before this step.
-      - name: Verify Android launch and phone authentication with Firebase Auth Emulator
-        if: ${{ false }}
+      # Run the isolated native Auth Emulator check only on its dedicated PR branch.
+      # UI navigation and visual coverage stay in deterministic widget/web checks.
+      - name: Verify native phone authentication with Firebase Auth Emulator
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'ci/firebase-auth-emulator-only' }}
         id: emulator_smoke
         timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
@@ -724,9 +724,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 3072 -cores 2
           disable-animations: true
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 600
           # Run a checked-in Bash script to avoid nested-shell quoting issues.
           script: bash scripts/ci/firebase_auth_emulator_smoke.sh
 
@@ -739,8 +739,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Capture emulator diagnostics after launch-test failure
-        if: ${{ false }}
+      - name: Capture emulator diagnostics after auth-test failure
+        if: ${{ failure() && github.event_name == 'pull_request' && github.head_ref == 'ci/firebase-auth-emulator-only' }}
         timeout-minutes: 3
         shell: bash
         run: |
@@ -752,7 +752,7 @@ jobs:
           timeout 20s adb shell dumpsys package ma.sirsirtravel.morocco > build/emulator-diagnostics/package.txt 2>&1 || true
 
       - name: Upload emulator diagnostics
-        if: ${{ false }}
+        if: ${{ always() && github.event_name == 'pull_request' && github.head_ref == 'ci/firebase-auth-emulator-only' }}
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-emulator-diagnostics-${{ github.run_number }}

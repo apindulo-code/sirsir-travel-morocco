@@ -28,6 +28,9 @@ void main() {
     final auth = FirebaseAuth.instanceFor(app: app);
     await auth.useAuthEmulator(_emulatorHost, _emulatorPort);
     await auth.signOut();
+    // Skip Play Integrity/reCAPTCHA only in this emulator integration test.
+    // Firebase documents this setting for Android phone-auth emulator tests.
+    await auth.setSettings(appVerificationDisabledForTesting: true);
 
     final codeSent = Completer<String>();
     final verificationFailed = Completer<FirebaseAuthException>();
