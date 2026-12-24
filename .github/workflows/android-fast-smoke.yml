@@ -1,0 +1,66 @@
+name: Android Fast Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sirsir-android-fast-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-smoke:
+    name: Short Android guest-home smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Run one short Android launch smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
+          disable-animations: true
+          emulator-boot-timeout: 300
+          script: bash scripts/ci/android_fast_smoke.sh
+
+      - name: Capture Android diagnostics after failure
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p build/android-smoke-diagnostics
+          timeout 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
+          timeout 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
+          timeout 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
+
+      - name: Upload Android smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-android-fast-smoke-diagnostics
+          path: build/android-smoke-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
