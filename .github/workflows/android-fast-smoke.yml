@@ -2,6 +2,13 @@ name: Android Fast Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/android-fast-smoke-generate-platform
+    paths:
+      - .github/workflows/android-fast-smoke.yml
+      - scripts/ci/android_fast_smoke.sh
+      - integration_test/**
   pull_request:
     branches:
       - main
