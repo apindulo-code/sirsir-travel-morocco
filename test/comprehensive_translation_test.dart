@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 
 void main() {
@@ -73,5 +76,40 @@ void main() {
       reason: 'Hardcoded user-facing Text literals must use tr()/appTranslations:\n'
           '${violations.join('\n')}',
     );
+  });
+
+  testWidgets('runtime translations and app direction stay correct in all four locales', (tester) async {
+    const expectedTranslations = <String, String>{
+      'ar': 'الحج والعمرة',
+      'en': 'Hajj and Umrah',
+      'fr': 'Hajj et Omra',
+      'es': 'Hach y Umrah',
+    };
+
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(() => appLanguage.value = 'ar');
+
+    for (final locale in ['ar', 'en', 'fr', 'es']) {
+      appLanguage.value = locale;
+      await tester.pumpWidget(
+        const SirSirApp(useMockData: true, showTravelDashboard: false),
+      );
+      await tester.pump();
+
+      expect(
+        tr('الحج والعمرة'),
+        expectedTranslations[locale],
+        reason: 'Incorrect runtime translation for locale $locale',
+      );
+
+      final appDirection = tester.widget<Directionality>(
+        find.byType(Directionality).first,
+      );
+      expect(
+        appDirection.textDirection,
+        locale == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        reason: 'Incorrect application text direction for locale $locale',
+      );
+    }
   });
 }
