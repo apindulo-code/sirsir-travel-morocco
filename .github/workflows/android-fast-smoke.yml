@@ -13,9 +13,7 @@ concurrency:
 jobs:
   android-smoke:
     name: Short Android guest-home smoke test
-    # Standard macOS runners expose Hypervisor.framework; unlike the Linux
-    # runner used previously, this avoids software-only x86_64 TCG emulation.
-    runs-on: macos-14
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -34,8 +32,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install GNU coreutils for bounded diagnostics and smoke execution
-        run: brew install coreutils
+      - name: Enable KVM access for Android Emulator
+        shell: bash
+        run: |
+          if [[ ! -e /dev/kvm ]]; then
+            echo "::error title=KVM_UNAVAILABLE::This GitHub-hosted runner does not expose /dev/kvm. The Android x86_64 emulator cannot use hardware virtualization here."
+            exit 1
+          fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
 
       - name: Install Flutter dependencies
         run: flutter pub get
@@ -47,9 +55,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          cores: 3
+          cores: 2
           ram-size: 4096M
           heap-size: 512M
+          disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
           emulator-boot-timeout: 600
@@ -60,9 +69,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p build/android-smoke-diagnostics
-          gtimeout 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
-          gtimeout 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
-          gtimeout 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
+          timeout 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
+          timeout 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
+          timeout 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
 
       - name: Upload Android smoke diagnostics
         if: always()
