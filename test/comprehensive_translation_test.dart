@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 
 void main() {
@@ -84,6 +85,7 @@ void main() {
       'es': 'Hach y Umrah',
     };
 
+    SharedPreferences.setMockInitialValues({});
     addTearDown(() => appLanguage.value = 'ar');
 
     for (final locale in ['ar', 'en', 'fr', 'es']) {
