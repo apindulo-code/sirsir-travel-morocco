@@ -75,8 +75,6 @@ void main() {
           '${violations.join('\n')}',
     );
   });
-}
-
 
   testWidgets('runtime translations and app direction stay correct in all four locales', (tester) async {
     const expectedTranslations = <String, String>{
