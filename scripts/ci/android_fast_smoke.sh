@@ -9,8 +9,8 @@ capture_failure_diagnostics() {
   local status=$?
   if [[ "$status" -ne 0 ]]; then
     adb devices -l > "$DIAGNOSTICS/adb-devices-at-exit.txt" 2>&1 || true
-    timeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
-    timeout 10s adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
+    ggtimeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
+    gtimeout 10s adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
   fi
   return "$status"
 }
@@ -47,7 +47,7 @@ fi
 # A cold Flutter/Gradle integration-test build can exceed 3 minutes on a hosted runner.
 # Keep the emulator alive while allowing a realistic first-build budget.
 set +e
-timeout --signal=TERM --kill-after=20s 600s \
+gtimeout --signal=TERM --kill-after=20s 600s \
   flutter test integration_test/android_launch_smoke_test.dart \
   -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/flutter-smoke.log"
