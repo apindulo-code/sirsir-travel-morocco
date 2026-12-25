@@ -54,19 +54,29 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      # Use hardware virtualization instead of the unstable software-only TCG path.
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/dev/kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Install the native toolchain before emulator startup so Gradle does not
+      # download/unpack a large NDK while the emulator is under test.
+      - name: Preinstall Android NDK required by Flutter plugins
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;28.2.13676358"
+
       - name: Run one short Android launch smoke test
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          # GitHub-hosted Linux runners may lack KVM; explicitly allow QEMU TCG.
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 3072 -cores 2
           disable-animations: true
-          # TCG boot on hosted runners exceeded the previous five-minute limit.
           emulator-boot-timeout: 600
           script: bash scripts/ci/android_fast_smoke.sh
 
