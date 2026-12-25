@@ -2,12 +2,22 @@ name: Android Fast Smoke Test
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/android-fast-smoke.yml'
+      - 'scripts/ci/**'
+      - 'integration_test/**'
+      - 'android/**'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
 
 permissions:
   contents: read
 
 concurrency:
-  group: sirsir-android-fast-smoke-${{ github.run_id }}
+  group: sirsir-android-fast-smoke-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
