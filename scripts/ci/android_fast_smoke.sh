@@ -9,7 +9,7 @@ capture_failure_diagnostics() {
   local status=$?
   if [[ "$status" -ne 0 ]]; then
     adb devices -l > "$DIAGNOSTICS/adb-devices-at-exit.txt" 2>&1 || true
-    ggtimeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
+    gtimeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
     gtimeout 10s adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
   fi
   return "$status"
