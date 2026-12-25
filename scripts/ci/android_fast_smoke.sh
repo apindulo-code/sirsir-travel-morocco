@@ -4,6 +4,18 @@ set -Eeuo pipefail
 DIAGNOSTICS="build/android-smoke-diagnostics"
 mkdir -p "$DIAGNOSTICS"
 
+# Capture device state before android-emulator-runner tears the emulator down.
+capture_failure_diagnostics() {
+  local status=$?
+  if [[ "$status" -ne 0 ]]; then
+    adb devices -l > "$DIAGNOSTICS/adb-devices-at-exit.txt" 2>&1 || true
+    timeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
+    timeout 10s adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
+  fi
+  return "$status"
+}
+trap capture_failure_diagnostics EXIT
+
 # Device availability is infrastructure; classify it separately from app tests.
 device_ready=0
 for attempt in $(seq 1 30); do
@@ -32,8 +44,10 @@ if [[ "$boot_completed" != "1" ]]; then
   exit 78
 fi
 
+# A cold Flutter/Gradle integration-test build can exceed 3 minutes on a hosted runner.
+# Keep the emulator alive while allowing a realistic first-build budget.
 set +e
-timeout --signal=TERM --kill-after=10s 180s \
+timeout --signal=TERM --kill-after=20s 600s \
   flutter test integration_test/android_launch_smoke_test.dart \
   -d emulator-5554 --reporter expanded \
   2>&1 | tee "$DIAGNOSTICS/flutter-smoke.log"
@@ -46,7 +60,7 @@ if [[ "$test_status" -ne 0 ]]; then
   if [[ "$state" != "device" ]]; then
     echo "::error title=INFRASTRUCTURE_FAILURE::ADB disconnected during Android smoke test; inspect emulator diagnostics."
   elif [[ "$test_status" -eq 124 ]]; then
-    echo "::error title=APP_SMOKE_TIMEOUT::Android smoke test exceeded its 3-minute execution limit while ADB remained connected."
+    echo "::error title=APP_SMOKE_TIMEOUT::Android smoke test exceeded its 10-minute execution limit while ADB remained connected."
   else
     echo "::error title=APP_SMOKE_FAILURE::Android launched but the guest-home smoke assertion failed."
   fi
