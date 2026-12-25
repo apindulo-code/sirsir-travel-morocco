@@ -93,6 +93,8 @@ jobs:
             files: 'test/tourist_place_icon_test.dart test/travel_news_service_test.dart'
           - shard: '29'
             files: 'test/photo_library_screen_test.dart'
+          - shard: '30'
+            files: 'test/hajj_umrah_screen_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
