@@ -8,7 +8,7 @@ This is a CI smoke test, not a full end-to-end test of production Firebase, netw
 ## Workflow
 Workflow: `.github/workflows/android-fast-smoke.yml`
 
-Trigger: manual `workflow_dispatch` only. Run it from GitHub Actions against the feature branch being validated.
+Triggers: manual `workflow_dispatch`, plus pull requests that change the Android smoke workflow, CI smoke scripts, integration tests, Android platform files, Flutter application code, or dependency manifests. The pull-request trigger runs on opened, synchronized, reopened, and ready-for-review events. A concurrency group cancels superseded runs for the same pull request.
 
 Runner: standard `ubuntu-24.04` GitHub-hosted runner.
 
@@ -55,4 +55,4 @@ A green Android build or Flutter widget-test workflow alone does not satisfy thi
 - Run 51797732870 on Ubuntu 24.04 showed that `/dev/kvm` existed but was not accessible to the runner user. The emulator was forced to run without hardware acceleration, warned that x86_64 emulation might not work without it, remained ADB-offline, and did not complete boot.
 - Run 51804195914 proved the KVM permission fix worked: KVM setup passed, the Android x86_64 emulator booted, and `sys.boot_completed=1` was observed. The integration test then failed before app assertions because this repository has no checked-in `android/` platform directory and the workflow had not generated it. The current workflow change adds the same platform-generation step used by the normal Android build workflow.
 
-These are historical observations. They do not claim that the corrected integration test has passed yet.
+Run 51806627948 on commit `2e209267c1df306aefec7d3723e237b914f874fc` completed successfully after platform generation was added. The log confirms `assembleDebug` completed, the APK installed on `emulator-5554`, `Android smoke: guest home renders without crashing` passed, `All tests passed!`, and `ANDROID_SMOKE_RESULT=PASS`. This is the first successful emulator-backed guest-home smoke test for this workflow. It validates only the guest-home launch path, not all app screens or production integrations.
