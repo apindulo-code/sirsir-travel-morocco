@@ -13,12 +13,6 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | tangier.webp | Panoramic view from Tangier.jpg | BilalKh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panoramic_view_from_Tangier.jpg | 2026-12-05 |
 | tetouan.webp | Médina de Tétouan.jpg | Walid El Ammouri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:M%C3%A9dina_de_T%C3%A9touan.jpg | 2026-12-05 |
 | asilah.webp | The Old Medina of Asilah.jpg | RACHID BAYA | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Old_Medina_of_Asilah.jpg | 2026-12-05 |
-| ait-benhaddou.webp | Aidbenhaddou.jpg | CarLaq | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aidbenhaddou.jpg | pending |
-| essaouira.webp | Essaouira morocco.jpg | Haythem El Bougrini | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Essaouira_morocco.jpg | pending |
-| erg-chebbi.webp | Erg Chebbi, Sahara Desert Morocco.jpg | cattan2011 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Erg_Chebbi,_Sahara_Desert_Morocco.jpg | pending |
-| volubilis.webp | The Roman Ruins of Volubilis - Morocco.jpg | Mustang Joe | CC0 1.0 | https://commons.wikimedia.org/wiki/File:The_Roman_Ruins_of_Volubilis_-_Morocco.jpg | pending |
-| ouzoud-falls.webp | Ouzoud Falls, Morocco, 20250126 1235 7438.jpg | Jakub Hałun | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Ouzoud_Falls,_Morocco,_20250126_1235_7438.jpg | pending |
-| dakhla-lagoon.webp | FortecolorWestsaharaIII-30.jpg | Trincerone | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FortecolorWestsaharaIII-30.jpg | pending |
 
 | ait_benhaddou.jpg | Kasbah Ait Ben Haddou.jpg | Abdel Charaf | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_Ait_Ben_Haddou.jpg | 2026-12-08 |
 | essaouira.jpg | Essaouira beach.jpg | Uploadmo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Essaouira_beach.jpg | 2026-12-08 |
