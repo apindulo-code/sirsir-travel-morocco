@@ -33,7 +33,7 @@ void main() {
 
     expect(find.text('SirSir account'), findsOneWidget);
     expect(find.text('Create an account and keep your trips together'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Email'), findsNWidgets(2));
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
     expect(find.text('Privacy and terms'), findsOneWidget);
