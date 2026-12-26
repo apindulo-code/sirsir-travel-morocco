@@ -107,6 +107,7 @@ void main() {
         .doc(auth.currentUser!.uid)
         .get();
     expect(profile.exists, isTrue);
+    expect(profile.data()?['preferredLanguage'], 'en');
   });
 
   testWidgets('shows a clear message when phone verification is requested empty',
