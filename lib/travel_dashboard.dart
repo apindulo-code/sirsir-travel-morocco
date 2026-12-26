@@ -115,6 +115,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "تعذر تحديد الموقع. تأكد من تشغيل GPS ومنح الإذن، أو اختر المدينة يدوياً.": ["Could not determine your location. Make sure GPS is on and permission is granted, or choose a city manually.", "Impossible de déterminer votre position. Vérifiez que le GPS est activé et que l’autorisation est accordée, ou choisissez une ville manuellement.", "No se pudo determinar tu ubicación. Comprueba que el GPS esté activado y que tengas permiso, o elige una ciudad manualmente."],
       "لا يوجد اتصال حالياً. المعروض بيانات محفوظة وقد لا تعكس الحالة الحالية.": ["You are offline. Saved data is shown and may not reflect current conditions.", "Vous êtes hors ligne. Les données enregistrées sont affichées et peuvent ne pas refléter la situation actuelle.", "No hay conexión. Se muestran datos guardados que pueden no reflejar las condiciones actuales."],
       "تعذر جلب البيانات. تحقق من الإنترنت ثم حدّث الصفحة.": ["Could not retrieve data. Check your connection and refresh the page.", "Impossible de récupérer les données. Vérifiez votre connexion puis actualisez la page.", "No se pudieron obtener los datos. Comprueba la conexión y actualiza la página."],
+      "تعذر جلب الأخبار. تحقق من الاتصال ثم أعد المحاولة.": ["Could not load news. Check your connection and try again.", "Impossible de charger les actualités. Vérifiez votre connexion et réessayez.", "No se pudieron cargar las noticias. Comprueba la conexión e inténtalo de nuevo."],
+      "إعادة المحاولة": ["Retry", "Réessayer", "Reintentar"],
+      "جارٍ تحميل بيانات البحر": ["Loading marine data", "Chargement des données marines", "Cargando datos marinos"],
       "صحو": ["Clear", "Ciel dégagé", "Despejado"],
       "غائم": ["Cloudy", "Nuageux", "Nublado"],
       "ضباب": ["Fog", "Brouillard", "Niebla"],
@@ -255,6 +258,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   int selectedMarineHourIndex = 0;
   String location = 'المدينة المختارة';
   List<TravelNewsItem> headlines = [];
+  bool newsLoading = false;
+  String? newsError;
+  bool marineLoading = false;
+  bool marineUnavailable = false;
   int _weatherRequestGeneration = 0;
   int _newsRequestGeneration = 0;
   late final AnimationController ticker;
@@ -333,6 +340,9 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       dataUpdatedAt = today;
       loading = false;
       headlines = [];
+      newsLoading = false;
+      marineLoading = false;
+      marineUnavailable = false;
       return;
     }
 
@@ -432,13 +442,27 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
 
   Future<void> _loadNews() async {
     final requestGeneration = ++_newsRequestGeneration;
+    if (mounted) {
+      setState(() {
+        newsLoading = true;
+        newsError = null;
+      });
+    }
     try {
       final items = await TravelNewsService().fetchLatest(language: widget.language);
       if (!mounted || requestGeneration != _newsRequestGeneration) return;
-      setState(() => headlines = items);
+      setState(() {
+        headlines = items;
+        newsLoading = false;
+        newsError = null;
+      });
     } catch (_) {
       if (!mounted || requestGeneration != _newsRequestGeneration) return;
-      setState(() => headlines = []);
+      setState(() {
+        headlines = [];
+        newsLoading = false;
+        newsError = _tr('تعذر جلب الأخبار. تحقق من الاتصال ثم أعد المحاولة.');
+      });
     }
   }
 
@@ -628,6 +652,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       weather = null;
       prayer = null;
       sea = null;
+      marineLoading = true;
+      marineUnavailable = false;
       dataUpdatedAt = null;
       usingCachedData = false;
     });
@@ -651,6 +677,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           weather = injectedWeather;
           prayer = injectedPrayer;
           sea = injectedMarine is Map<String, dynamic> ? injectedMarine : null;
+          marineLoading = false;
+          marineUnavailable = injectedMarine is! Map<String, dynamic>;
           selectedMarineHourIndex = _initialHourlyIndex((injectedWeather['hourly'] as Map<String, dynamic>?)?['time']);
           dataUpdatedAt = DateTime.now();
           usingCachedData = false;
@@ -676,6 +704,14 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
         'hourly':'wave_height,wave_direction,wave_period,sea_level_height_msl',
         'daily':'wave_height_max','forecast_days':'3',
         'timezone':'Africa/Casablanca'});
+      // Start marine retrieval alongside weather and prayer requests. Its failure
+      // is isolated so it cannot block or invalidate the other dashboard cards.
+      final marineFuture = _getWithRetry(m, timeout: const Duration(seconds: 10))
+          .then<Map<String, dynamic>?>((response) {
+        if (response.statusCode != 200) return null;
+        final decoded = jsonDecode(response.body);
+        return decoded is Map<String, dynamic> ? _addTideExtremes(decoded) : null;
+      }).catchError((_) => null);
       final responses = await Future.wait([
         _getWithRetry(w, timeout: const Duration(seconds: 15)),
         _getWithRetry(p, timeout: const Duration(seconds: 15)),
@@ -694,28 +730,25 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           prayerData['timings'] is! Map<String, dynamic>) {
         throw const FormatException('Unexpected weather or prayer response');
       }
-      Map<String, dynamic>? marineData;
-      try {
-        final marineResponse = await _getWithRetry(m, timeout: const Duration(seconds: 10));
-        if (marineResponse.statusCode == 200) {
-          final decoded = jsonDecode(marineResponse.body);
-          if (decoded is Map<String, dynamic>) {
-            marineData = _addTideExtremes(decoded);
-          }
-        }
-      } catch (_) {
-        marineData = null;
-      }
       if (!mounted || requestGeneration != _weatherRequestGeneration) return;
       final updatedAt = DateTime.now();
       setState(() {
         weather = weatherPayload;
         prayer = prayerData;
-        sea = marineData;
+        sea = null;
+        marineLoading = true;
+        marineUnavailable = false;
         selectedMarineHourIndex = _initialHourlyIndex((weatherPayload['hourly'] as Map<String, dynamic>?)?['time']);
         dataUpdatedAt = updatedAt;
         usingCachedData = false;
         loading = false;
+      });
+      final marineData = await marineFuture;
+      if (!mounted || requestGeneration != _weatherRequestGeneration) return;
+      setState(() {
+        sea = marineData;
+        marineLoading = false;
+        marineUnavailable = marineData == null;
       });
       await _saveWeatherCache(
         lat: lat,
@@ -1176,7 +1209,27 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ]);
           });
         }))),
-        if(c!=null&&!loading) ...[
+        if (newsError != null)
+          Container(
+            key: const ValueKey('news-error-state'),
+            margin: const EdgeInsets.only(top: 6, bottom: 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 6, 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4DF),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE7C77E)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.newspaper_outlined, color: Color(0xFF8A5A12), size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(newsError!, style: const TextStyle(color: Color(0xFF68450E), fontSize: 11))),
+              TextButton(
+                onPressed: newsLoading || widget.useMockData ? null : _loadNews,
+                child: Text(_tr('إعادة المحاولة')),
+              ),
+            ]),
+          ),
+        if(c!=null&&!loading) [...
           const Divider(color: Colors.white24, height: 24),
           Row(children: [
             Expanded(child: Text(_tr('الطقس الآن'), style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w800))),
@@ -1332,10 +1385,25 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             const SizedBox(height: 12),
             if (marineHourly == null || marineHourly['time'] is! List || (marineHourly['time'] as List).isEmpty) ...[
               Row(children: [
-                const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFD36A)),
+                Icon(marineLoading ? Icons.sync_rounded : Icons.cloud_off_rounded, color: const Color(0xFFFFD36A)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(_tr('بيانات البحر غير متاحة مؤقتاً'), key: const ValueKey('marine-unavailable-message'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                IconButton(tooltip: _tr('تحديث البيانات'), onPressed: loading || widget.useMockData ? null : () => _loadCity(city), icon: const Icon(Icons.refresh_rounded, color: Color(0xFF58D7C8))),
+                Expanded(child: Text(
+                  marineLoading
+                      ? _tr('جارٍ تحميل بيانات البحر')
+                      : _tr('بيانات البحر غير متاحة مؤقتاً'),
+                  key: const ValueKey('marine-unavailable-message'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                )),
+                if (marineLoading)
+                  const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                else
+                  IconButton(
+                    tooltip: _tr('إعادة المحاولة'),
+                    onPressed: loading || widget.useMockData ? null : () => _loadCity(city),
+                    icon: const Icon(Icons.refresh_rounded, color: Color(0xFF58D7C8)),
+                  ),
               ]),
               const SizedBox(height: 8),
               _buildMarineTimeline(hourlyTimes),
