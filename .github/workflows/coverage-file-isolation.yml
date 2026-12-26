@@ -99,6 +99,16 @@ jobs:
             files: 'test/background_service_test.dart'
           - shard: '32'
             files: 'test/route_planner_screen_test.dart'
+          - shard: '33'
+            files: 'test/auth_service_test.dart'
+          - shard: '34'
+            files: 'test/firestore_service_test.dart'
+          - shard: '35'
+            files: 'test/auth_screen_test.dart'
+          - shard: '36'
+            files: 'test/background_service_network_test.dart'
+          - shard: '37'
+            files: 'test/file_storage_service_io_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
