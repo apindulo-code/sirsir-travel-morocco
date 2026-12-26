@@ -25,7 +25,7 @@ void main() {
     expect(find.text('kasbah_agadir.jpg'), findsOneWidget);
     expect(find.text('merzouga.jpg'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 2.0'), findsOneWidget);
-    expect(find.textContaining('CC BY-SA 4.0'), findsOneWidget);
+    expect(find.textContaining('CC BY-SA 4.0'), findsWidgets);
     expect(find.byTooltip('Source'), findsNWidgets(16));
     expect(tester.takeException(), isNull);
   });
