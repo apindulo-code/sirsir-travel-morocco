@@ -7,6 +7,7 @@ void main() {
   group('FirestoreService profile operations', () {
     test('creates a UID-scoped profile with the selected language', () async {
       final auth = MockFirebaseAuth(
+        signedIn: true,
         mockUser: MockUser(
           uid: 'user-a',
           email: 'a@example.com',
@@ -32,6 +33,7 @@ void main() {
 
     test('updates an existing profile without replacing its UID or email', () async {
       final auth = MockFirebaseAuth(
+        signedIn: true,
         mockUser: MockUser(
           uid: 'user-a',
           email: 'a@example.com',
@@ -65,7 +67,7 @@ void main() {
 
   group('FirestoreService reviews', () {
     test('creates a review and watches only the signed-in user records', () async {
-      final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'user-a'));
+      final auth = MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'user-a'));
       final firestore = FakeFirebaseFirestore();
       final service = FirestoreService(firestore: firestore, auth: auth);
 
@@ -95,7 +97,7 @@ void main() {
     });
 
     test('rejects ratings outside the inclusive one-to-five range', () async {
-      final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'user-a'));
+      final auth = MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'user-a'));
       final service = FirestoreService(
         firestore: FakeFirebaseFirestore(),
         auth: auth,
