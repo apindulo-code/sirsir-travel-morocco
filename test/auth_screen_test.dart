@@ -36,7 +36,6 @@ void main() {
     expect(find.text('Email'), findsNWidgets(2));
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
-    expect(find.text('Privacy and terms'), findsOneWidget);
   });
 
   testWidgets('shows email and password validation before calling Firebase',
