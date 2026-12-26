@@ -1234,7 +1234,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
               ),
             ]),
           ),
-        if(c!=null&&!loading) [...
+        if (c != null && !loading) ...[
           const Divider(color: Colors.white24, height: 24),
           Row(children: [
             Expanded(child: Text(_tr('الطقس الآن'), style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w800))),
