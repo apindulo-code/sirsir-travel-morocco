@@ -63,6 +63,52 @@ void main() {
     expect(auth.currentUser, isNull);
   });
 
+  testWidgets('registers a new user and persists the UID-scoped profile',
+      (tester) async {
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Create account').first);
+    await tester.pump();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Amina');
+    await tester.enterText(fields.at(1), 'amina@example.com');
+    await tester.enterText(fields.at(2), 'secure-pass-123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final user = auth.currentUser;
+    expect(user?.email, 'amina@example.com');
+    final profile = await firestore.collection('users').doc(user!.uid).get();
+    expect(profile.exists, isTrue);
+    expect(profile.data()?['displayName'], 'Amina');
+    expect(profile.data()?['preferredLanguage'], 'en');
+  });
+
+  testWidgets('signs in with valid credentials and refreshes the profile',
+      (tester) async {
+    await auth.createUserWithEmailAndPassword(
+      email: 'traveller@example.com',
+      password: 'secure-pass-123',
+    );
+    await auth.signOut();
+
+    await tester.pumpWidget(app());
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'traveller@example.com');
+    await tester.enterText(fields.at(1), 'secure-pass-123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(auth.currentUser?.email, 'traveller@example.com');
+    final profile = await firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .get();
+    expect(profile.exists, isTrue);
+  });
+
   testWidgets('shows a clear message when phone verification is requested empty',
       (tester) async {
     await tester.pumpWidget(app());
