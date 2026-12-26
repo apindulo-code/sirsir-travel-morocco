@@ -153,15 +153,16 @@ void main() {
 
     final sliderFinder = find.byKey(const ValueKey('marine-hour-slider'));
     await tester.ensureVisible(sliderFinder);
-    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
+    expect(find.text('تعذر تحميل بيانات البحر. أعد المحاولة.'), findsOneWidget);
 
     final slider = tester.widget<Slider>(sliderFinder);
     slider.onChanged!(12);
     await tester.pump();
 
     expect(find.text('32 °C'), findsOneWidget);
+    expect(find.text('مواقيت الصلاة'), findsOneWidget);
     expect(find.byKey(const ValueKey('marine-unavailable-message')), findsOneWidget);
-    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
+    expect(find.text('تعذر تحميل بيانات البحر. أعد المحاولة.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
