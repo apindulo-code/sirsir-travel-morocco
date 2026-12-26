@@ -1,4 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirsir_travel_morocco/services/firestore_service.dart';
@@ -62,6 +64,103 @@ void main() {
       expect(data['email'], 'a@example.com');
       expect(data['displayName'], 'Amina Updated');
       expect(data['preferredLanguage'], 'es');
+    });
+  });
+
+  group('FirestoreService account deletion', () {
+    test('requires a recent sign-in before deleting account data', () async {
+      final staleSignIn = DateTime.now().subtract(const Duration(minutes: 5));
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(
+          uid: 'user-stale',
+          metadata: UserMetadata(
+            staleSignIn.millisecondsSinceEpoch,
+            staleSignIn.millisecondsSinceEpoch,
+          ),
+        ),
+      );
+      final service = FirestoreService(
+        firestore: FakeFirebaseFirestore(),
+        auth: auth,
+      );
+
+      await expectLater(
+        service.deleteCurrentUserDataAndAccount(),
+        throwsA(isA<StateError>()),
+      );
+      expect(auth.currentUser, isNotNull);
+    });
+
+    test('deletes more than 400 owned records in safe batches and preserves other users',
+        () async {
+      final recentSignIn = DateTime.now();
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(
+          uid: 'user-a',
+          email: 'a@example.com',
+          metadata: UserMetadata(
+            recentSignIn.millisecondsSinceEpoch,
+            recentSignIn.millisecondsSinceEpoch,
+          ),
+        ),
+      );
+      final firestore = FakeFirebaseFirestore();
+      final seed = firestore.batch();
+      seed.set(firestore.collection('users').doc('user-a'), {'uid': 'user-a'});
+      for (var index = 0; index < 405; index++) {
+        seed.set(
+          firestore.collection('bookings').doc('booking-$index'),
+          {'userId': 'user-a'},
+        );
+      }
+      seed.set(firestore.collection('bookings').doc('other-booking'), {
+        'userId': 'user-b',
+      });
+      seed.set(firestore.collection('reviews').doc('review-a'), {
+        'userId': 'user-a',
+      });
+      seed.set(firestore.collection('reviews').doc('review-b'), {
+        'userId': 'user-a',
+      });
+      seed.set(firestore.collection('reviews').doc('other-review'), {
+        'userId': 'user-b',
+      });
+      await seed.commit();
+
+      final service = FirestoreService(firestore: firestore, auth: auth);
+      await service.deleteCurrentUserDataAndAccount();
+
+      expect(
+        (await firestore.collection('users').doc('user-a').get()).exists,
+        isFalse,
+      );
+      expect(
+        (await firestore.collection('bookings')
+            .where('userId', isEqualTo: 'user-a')
+            .get()).docs,
+        isEmpty,
+      );
+      expect(
+        (await firestore.collection('reviews')
+            .where('userId', isEqualTo: 'user-a')
+            .get()).docs,
+        isEmpty,
+      );
+      expect(
+        (await firestore.collection('bookings')
+            .where('userId', isEqualTo: 'user-b')
+            .get()).docs,
+        hasLength(1),
+      );
+      expect(
+        (await firestore.collection('reviews')
+            .where('userId', isEqualTo: 'user-b')
+            .get()).docs,
+        hasLength(1),
+      );
+      expect(auth.currentUser, isNull);
     });
   });
 
