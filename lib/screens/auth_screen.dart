@@ -7,15 +7,25 @@ import 'legal_document_screen.dart';
 /// Sign-in screen. Email/password and SMS are available when their providers
 /// are enabled in the linked Firebase project.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, this.language = 'ar'});
+  const AuthScreen({
+    super.key,
+    this.language = 'ar',
+    this.authService,
+    this.firestoreService,
+  });
 
   final String language;
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  AuthService get _authService => widget.authService ?? AuthService();
+  FirestoreService get _firestoreService =>
+      widget.firestoreService ?? FirestoreService();
 
   String _tr(String arabic) {
     const translations = <String, List<String>>{
@@ -132,7 +142,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final auth = AuthService();
+      final auth = _authService;
       if (_register) {
         final result = await auth.registerWithEmail(
           email: _email.text,
@@ -140,7 +150,7 @@ class _AuthScreenState extends State<AuthScreen> {
         );
         if (result.user != null) {
           try {
-            await FirestoreService().saveCurrentUserProfile(
+            await _firestoreService.saveCurrentUserProfile(
               displayName: _name.text.trim(),
               preferredLanguage: 'ar',
             );
@@ -153,7 +163,7 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await auth.signInWithEmail(email: _email.text, password: _password.text);
         try {
-          await FirestoreService().saveCurrentUserProfile();
+          await _firestoreService.saveCurrentUserProfile();
         } catch (_) {
           _message(_tr('تم تسجيل الدخول، لكن تعذر تحديث ملفك الشخصي. يمكنك متابعة الاستخدام والمحاولة لاحقاً.'));
           return;
@@ -176,13 +186,13 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     setState(() => _busy = true);
     try {
-      await AuthService().verifyPhoneNumber(
+      await _authService.verifyPhoneNumber(
         phoneNumber: _phone.text,
         forceResendingToken: _resendToken,
         onVerificationCompleted: (credential) async {
           try {
-            await AuthService().signInWithPhoneCredential(credential);
-            await FirestoreService().saveCurrentUserProfile();
+            await _authService.signInWithPhoneCredential(credential);
+            await _firestoreService.saveCurrentUserProfile();
             if (mounted) _message(_tr('تم التحقق من رقم الهاتف وتسجيل الدخول.'));
           } catch (_) {
             if (mounted) _message(_tr('تعذر إكمال تسجيل الدخول بهذا الرقم.'));
@@ -220,12 +230,12 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     setState(() => _busy = true);
     try {
-      await AuthService().signInWithSmsCode(
+      await _authService.signInWithSmsCode(
         verificationId: _verificationId!,
         smsCode: _smsCode.text,
       );
       try {
-        await FirestoreService().saveCurrentUserProfile();
+        await _firestoreService.saveCurrentUserProfile();
       } catch (_) {
         _message(_tr('تم تسجيل الدخول، لكن تعذر تحديث ملفك الشخصي. يمكنك متابعة الاستخدام والمحاولة لاحقاً.'));
         return;
@@ -246,7 +256,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
     try {
-      await AuthService().sendPasswordReset(_email.text);
+      await _authService.sendPasswordReset(_email.text);
       _message(_tr('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.'));
     } on FirebaseAuthException catch (e) {
       _message(_friendlyError(e));
@@ -256,8 +266,8 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      stream: AuthService().authStateChanges,
-      initialData: AuthService().currentUser,
+      stream: _authService.authStateChanges,
+      initialData: _authService.currentUser,
       builder: (context, snapshot) {
         final user = snapshot.data;
         if (user != null) {
@@ -312,7 +322,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 FilledButton.icon(
                   onPressed: _busy ? null : () async {
-                    await AuthService().signOut();
+                    await _authService.signOut();
                     if (!context.mounted) return;
                     Navigator.pop(context);
                   },
@@ -344,7 +354,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     if (confirmed != true || !mounted) return;
                     setState(() => _busy = true);
                     try {
-                      await FirestoreService().deleteCurrentUserDataAndAccount();
+                      await _firestoreService.deleteCurrentUserDataAndAccount();
                       _message(_tr('تم حذف الحساب والملف الشخصي وطلبات السفر والتقييمات المرتبطة به.'));
                     } on FirebaseAuthException catch (e) {
                       if (e.code == 'requires-recent-login') {
