@@ -1,0 +1,65 @@
+name: Manual Raster Asset Optimization Artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raster-asset-optimization-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  optimize-assets:
+    name: Optimize images and publish review artifact
+    if: ${{ github.ref == 'refs/heads/perf/compress-assets-images' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install pinned image optimizer dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Create isolated optimization workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/optimized-workspace/assets build/optimized-workspace/scripts
+          cp -a assets/images build/optimized-workspace/assets/
+          cp scripts/optimize_raster_assets.py build/optimized-workspace/scripts/
+
+      - name: Optimize only the staged image copy
+        working-directory: build/optimized-workspace
+        run: python scripts/optimize_raster_assets.py
+
+      - name: Package optimized images and report
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/optimized-workspace/build/asset-optimization-report.txt
+          tar -czf build/sirsir-optimized-images.tar.gz \
+            -C build/optimized-workspace \
+            assets/images build/asset-optimization-report.txt
+          sha256sum build/sirsir-optimized-images.tar.gz \
+            > build/sirsir-optimized-images.tar.gz.sha256
+          sha256sum --check build/sirsir-optimized-images.tar.gz.sha256
+
+      - name: Upload review-only optimized image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-optimized-images-${{ github.run_number }}
+          path: |
+            build/sirsir-optimized-images.tar.gz
+            build/sirsir-optimized-images.tar.gz.sha256
+            build/optimized-workspace/build/asset-optimization-report.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
