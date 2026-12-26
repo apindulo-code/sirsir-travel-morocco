@@ -103,7 +103,8 @@ class BackgroundService {
     return index < 0 ? city : (names[city]?[index] ?? city);
   }
 
-  static Future<bool> refreshWeather() async {
+  static Future<bool> refreshWeather({http.Client? client}) async {
+    final httpClient = client ?? http.Client();
     try {
       final preferences = await SharedPreferences.getInstance();
       final language = preferences.getString('app_language') ?? 'ar';
@@ -130,7 +131,7 @@ class BackgroundService {
         'current': 'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m',
         'timezone': 'auto',
       });
-      final response = await http.get(uri).timeout(const Duration(seconds: 20));
+      final response = await httpClient.get(uri).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) return false;
 
       final decoded = jsonDecode(response.body);
@@ -157,8 +158,10 @@ class BackgroundService {
       return true;
     } catch (error, stack) {
       debugPrint('SirSir background weather refresh failed: $error');
-      debugPrintStack(stackTrace: stack);
+      debugPrint('SirSir background weather refresh stack: $stack');
       return false;
+    } finally {
+      if (client == null) httpClient.close();
     }
   }
 }
