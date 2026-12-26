@@ -23,9 +23,9 @@ License references: https://creativecommons.org/licenses/ ; CC0: https://creativ
 | bab_boujloud.jpg | Fes Bab Bou Jeloud 2011.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fes_Bab_Bou_Jeloud_2011.jpg | 2026-12-11 |
 | cap_spartel.jpg | Faro del cabo Espartel, Marruecos, 2015-12-11, DD 01.JPG | Diego Delso, delso.photo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Faro_del_cabo_Espartel,_Marruecos,_2015-12-11,_DD_01.JPG | 2026-12-11 |
 | kasbah_agadir.jpg | Kasbah of Agadir Oufella.jpg | Mwintirew | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kasbah_of_Agadir_Oufella.jpg | 2026-12-11 |
-| `stadium_moulay_abdellah_rabat.jpg` | Moulay Abdellah Stadium.jpg | Reda benkhadra | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Moulay_Abdellah_Stadium.jpg | 2026-12-26 |
-| `stadium_adrar_agadir.jpg` | Stade-Adrar2019.png | IDF2019 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stade-Adrar2019.png | 2026-12-26 |
-| `stadium_fes.jpg` | Complexe sportif de Fès.jpg | KSKB1935 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Complexe_sportif_de_F%C3%A8s.jpg | 2026-12-26 |
+| stadium_moulay_abdellah_rabat.jpg | Moulay Abdellah Stadium.jpg | Reda benkhadra | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Moulay_Abdellah_Stadium.jpg | 2026-12-26 |
+| stadium_adrar_agadir.jpg | Stade-Adrar2019.png | IDF2019 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stade-Adrar2019.png | 2026-12-26 |
+| stadium_fes.jpg | Complexe sportif de Fès.jpg | KSKB1935 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Complexe_sportif_de_F%C3%A8s.jpg | 2026-12-26 |
 
 | `ctm_bus_front.jpg` | Irizar i6 n°5309 (vue avant gauche) - Compagnie de Transports au Maroc (Chambéry).jpg | Anthony Levrot | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Irizar_i6_n%C2%B05309_(vue_avant_gauche)_-_Compagnie_de_Transports_au_Maroc_(Chamb%C3%A9ry).jpg | 2026-12-15 |
 | `ctm_bus_rear.jpg` | Irizar i6 n°5309 (vue arrière gauche) - Compagnie de Transports au Maroc (Chambéry).jpg | Anthony Levrot | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Irizar_i6_n%C2%B05309_(vue_arri%C3%A8re_gauche)_-_Compagnie_de_Transports_au_Maroc_(Chamb%C3%A9ry).jpg | 2026-12-15 |
