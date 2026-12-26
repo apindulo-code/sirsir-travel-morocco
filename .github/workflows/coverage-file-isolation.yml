@@ -9,6 +9,7 @@ on:
       - '.github/workflows/coverage-file-isolation.yml'
       - 'test/**'
       - 'lib/**'
+      - 'assets/images/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - '.github/workflows/coverage-file-isolation.yml'
       - 'test/**'
       - 'lib/**'
+      - 'assets/images/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
   workflow_dispatch:
