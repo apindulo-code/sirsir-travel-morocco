@@ -1,0 +1,46 @@
+name: Flutter Quality Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Analyze, test and build Flutter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      # The repository generates platform scaffolding in CI rather than
+      # committing generated Flutter platform files.
+      - name: Generate Flutter Web platform files
+        run: flutter create --platforms=web --project-name=sirsir_travel_morocco .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart and Flutter code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test --concurrency=1
+
+      - name: Verify production Web build
+        run: flutter build web --release
