@@ -118,6 +118,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       "تعذر جلب الأخبار. تحقق من الاتصال ثم أعد المحاولة.": ["Could not load news. Check your connection and try again.", "Impossible de charger les actualités. Vérifiez votre connexion et réessayez.", "No se pudieron cargar las noticias. Comprueba la conexión e inténtalo de nuevo."],
       "إعادة المحاولة": ["Retry", "Réessayer", "Reintentar"],
       "جارٍ تحميل بيانات البحر": ["Loading marine data", "Chargement des données marines", "Cargando datos marinos"],
+      "تعذر تحميل بيانات البحر. أعد المحاولة.": ["Could not load marine data. Retry.", "Impossible de charger les données marines. Réessayez.", "No se pudieron cargar los datos marinos. Reintenta."],
       "صحو": ["Clear", "Ciel dégagé", "Despejado"],
       "غائم": ["Cloudy", "Nuageux", "Nublado"],
       "ضباب": ["Fog", "Brouillard", "Niebla"],
@@ -610,6 +611,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
             ? cachedPrayer
             : null;
         sea = cachedSea is Map<String, dynamic> ? cachedSea : null;
+        marineLoading = false;
+        marineUnavailable = cachedSea is! Map<String, dynamic>;
         dataUpdatedAt = cachedAt;
         usingCachedData = true;
         loading = false;
@@ -768,6 +771,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       if (!restored && mounted && requestGeneration == _weatherRequestGeneration && error == null) {
         setState(() {
           loading = false;
+          marineLoading = false;
+          marineUnavailable = true;
           usingCachedData = false;
           error = _tr('تعذر جلب البيانات. تحقق من الإنترنت ثم حدّث الصفحة.');
         });
@@ -1390,6 +1395,8 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
                 Expanded(child: Text(
                   marineLoading
                       ? _tr('جارٍ تحميل بيانات البحر')
+                      : marineUnavailable
+                      ? _tr('تعذر تحميل بيانات البحر. أعد المحاولة.')
                       : _tr('بيانات البحر غير متاحة مؤقتاً'),
                   key: const ValueKey('marine-unavailable-message'),
                   maxLines: 2,
