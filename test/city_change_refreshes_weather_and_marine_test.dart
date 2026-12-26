@@ -194,7 +194,7 @@ void main() {
     expect(requestedLongitude, closeTo(-15.9580, 0.00001));
     expect(find.text('21°'), findsOneWidget);
     expect(find.text('مواقيت الصلاة'), findsOneWidget);
-    expect(find.text('بيانات البحر غير متاحة مؤقتاً'), findsOneWidget);
+    expect(find.text('تعذر تحميل بيانات البحر. أعد المحاولة.'), findsOneWidget);
     expect(find.textContaining('تعذر جلب البيانات'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
