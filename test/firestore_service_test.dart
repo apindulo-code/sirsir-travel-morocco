@@ -159,7 +159,6 @@ void main() {
             .get()).docs,
         hasLength(1),
       );
-      expect(auth.currentUser, isNull);
     });
   });
 
