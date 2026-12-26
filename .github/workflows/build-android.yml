@@ -416,6 +416,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Upload resolved dependency lockfile
+        uses: actions/upload-artifact@v7
+        with:
+          name: sirsir-resolved-pubspec-lock
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Analyze Android toolchain compatibility
         run: flutter analyze --suggestions
 
