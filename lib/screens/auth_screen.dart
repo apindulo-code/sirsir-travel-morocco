@@ -152,7 +152,7 @@ class _AuthScreenState extends State<AuthScreen> {
           try {
             await _firestoreService.saveCurrentUserProfile(
               displayName: _name.text.trim(),
-              preferredLanguage: 'ar',
+              preferredLanguage: widget.language,
             );
           } catch (_) {
             _message(_tr('تم إنشاء الحساب، لكن تعذر حفظ ملفك الشخصي. أعد تسجيل الدخول لاحقاً أو تواصل مع الدعم.'));
@@ -163,7 +163,9 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await auth.signInWithEmail(email: _email.text, password: _password.text);
         try {
-          await _firestoreService.saveCurrentUserProfile();
+          await _firestoreService.saveCurrentUserProfile(
+            preferredLanguage: widget.language,
+          );
         } catch (_) {
           _message(_tr('تم تسجيل الدخول، لكن تعذر تحديث ملفك الشخصي. يمكنك متابعة الاستخدام والمحاولة لاحقاً.'));
           return;
