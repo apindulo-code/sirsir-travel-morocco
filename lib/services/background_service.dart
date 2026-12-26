@@ -158,7 +158,7 @@ class BackgroundService {
       return true;
     } catch (error, stack) {
       debugPrint('SirSir background weather refresh failed: $error');
-      debugPrintStack(stackTrace: stack);
+      debugPrint('SirSir background weather refresh stack: $stack');
       return false;
     } finally {
       if (client == null) httpClient.close();
