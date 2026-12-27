@@ -86,7 +86,7 @@ jobs:
           - shard: '24'
             files: 'test/widget_data_service_test.dart'
           - shard: '25'
-            files: 'test/widget_test.dart'
+            files: 'test/widget_test.dart test/main_coverage_test.dart'
           - shard: '26'
             files: 'test/legal_document_screen_test.dart'
           - shard: '27'
