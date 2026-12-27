@@ -296,9 +296,11 @@ class Fan2030HubScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(_stadiumName(stadium)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
@@ -363,7 +365,8 @@ class Fan2030HubScreen extends StatelessWidget {
                 ),
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
               ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
