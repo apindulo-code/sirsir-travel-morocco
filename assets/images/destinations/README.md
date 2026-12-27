@@ -62,7 +62,8 @@ required to build the app when the committed assets are present.
 | `stadium_adrar_agadir.jpg` | Adrar Stadium, Agadir |
 | `stadium_fes.jpg` | Fes Stadium |
 
-These three photographs were supplied by the project owner through Google Drive
-and optimized to a maximum 1800 px on the longest edge. Their source and
-provider-stated attribution status are recorded in [`../CREDITS.md`](../CREDITS.md).
+These three photographs are sourced from Wikimedia Commons and are licensed
+under CC BY-SA 4.0. Their original authors and source pages are documented in
+[`../CREDITS.md`](../CREDITS.md). The committed app assets retain the existing
+destination filenames and image usage.
 The Hassan II Stadium at Ben Slimane intentionally has no photograph.

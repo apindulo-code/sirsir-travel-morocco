@@ -23,10 +23,13 @@ void main() {
     expect(find.text('ouzoud.jpg'), findsOneWidget);
     expect(find.text('dakhla.jpg'), findsOneWidget);
     expect(find.text('kasbah_agadir.jpg'), findsOneWidget);
+    expect(find.text('stadium_moulay_abdellah_rabat.jpg'), findsOneWidget);
+    expect(find.text('stadium_adrar_agadir.jpg'), findsOneWidget);
+    expect(find.text('stadium_fes.jpg'), findsOneWidget);
     expect(find.text('merzouga.jpg'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 2.0'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 4.0'), findsWidgets);
-    expect(find.byTooltip('Source'), findsNWidgets(16));
+    expect(find.byTooltip('Source'), findsNWidgets(19));
     expect(tester.takeException(), isNull);
   });
 }
