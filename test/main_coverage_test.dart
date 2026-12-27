@@ -146,4 +146,27 @@ void main() {
     expect(find.text('تطوان'), findsWidgets);
   });
 
+
+  testWidgets('home account shortcut falls back to guest information when Firebase is unavailable', (tester) async {
+    firebaseReady = false;
+    await tester.pumpWidget(const MaterialApp(
+      home: HomeScreen(useMockData: true, showTravelDashboard: false),
+    ));
+    await tester.tap(find.byTooltip('حساب SirSir'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('خدمة الحسابات غير متاحة حالياً'), findsOneWidget);
+  });
+
+  testWidgets('home language menu switches to English through the visible control', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: HomeScreen(useMockData: true, showTravelDashboard: false),
+    ));
+    await tester.tap(find.byTooltip('اللغة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(appLanguage.value, 'en');
+    expect(find.text('Discover Morocco with us'), findsOneWidget);
+  });
+
 }
