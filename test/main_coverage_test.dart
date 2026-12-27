@@ -183,4 +183,33 @@ void main() {
     }
   });
 
+
+  testWidgets('fan hub opens stadium detail and returns to the directory', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Fan2030HubScreen(language: 'en'),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tangier Grand Stadium'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tangier Grand Stadium'), findsOneWidget);
+    expect(find.textContaining('Operational status'), findsOneWidget);
+    expect(find.textContaining('Programme status'), findsOneWidget);
+    expect(find.textContaining('Capacity'), findsOneWidget);
+    expect(find.textContaining('candidate upgrade projects'), findsOneWidget);
+    expect(find.text('Close'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fan & Visitor Hub 2030'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
