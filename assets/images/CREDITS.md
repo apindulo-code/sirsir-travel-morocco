@@ -2,7 +2,7 @@
 
 All destination photographs below are sourced from Wikimedia Commons. The uploader records the UTC import date after a successful download. Images are resized and optimized in their committed format (JPEG or WebP); the original author and source are retained. Each image remains under the applicable source license shown in its row (CC BY, CC BY-SA, or CC0). Attribution and license links must remain available in the app or its credits screen.
 
-License references: https://creativecommons.org/licenses/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
+License references: CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ ; CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ ; CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/ ; CC BY-SA 2.0: https://creativecommons.org/licenses/by-sa/2.0/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 | Output file | Commons file title | Author | License | Source page | Download date (UTC) |
 |---|---|---|---|---|---|
