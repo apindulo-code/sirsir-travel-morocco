@@ -301,71 +301,71 @@ class Fan2030HubScreen extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 148,
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 148,
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF102B50), Color(0xFF176A72), Color(0xFF7B263A)],
+                    ),
                   ),
-                ),
-                child: photos.isEmpty
-                    ? Stack(fit: StackFit.expand, children: [
-                        Positioned(
-                          right: 18, bottom: 12,
-                          child: Icon(Icons.stadium_rounded, size: 104, color: Colors.white.withValues(alpha: .16)),
+                  child: photos.isEmpty
+                      ? Stack(fit: StackFit.expand, children: [
+                          Positioned(
+                            right: 18, bottom: 12,
+                            child: Icon(Icons.stadium_rounded, size: 104, color: Colors.white.withValues(alpha: .16)),
+                          ),
+                          Center(child: Text(
+                            _t('لا تتوفر صورة معتمدة لهذا الملعب حالياً', 'No verified photo is available for this stadium yet', 'Aucune photo vérifiée disponible pour ce stade', 'Aún no hay una foto verificada de este estadio'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
+                          )),
+                        ])
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Row(children: [
+                            for (final asset in photos)
+                              Expanded(child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 1),
+                                child: Image.asset(asset, width: double.infinity, height: 148, fit: BoxFit.cover),
+                              )),
+                          ]),
                         ),
-                        Center(child: Text(
-                          _t('لا تتوفر صورة معتمدة لهذا الملعب حالياً', 'No verified photo is available for this stadium yet', 'Aucune photo vérifiée disponible pour ce stade', 'Aún no hay una foto verificada de este estadio'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
-                        )),
-                      ])
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Row(children: [
-                          for (final asset in photos)
-                            Expanded(child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 1),
-                              child: Image.asset(asset, width: double.infinity, height: 148, fit: BoxFit.cover),
-                            )),
-                        ]),
-                      ),
-              ),
-              Text('${_t('المدينة', 'City', 'Ville', 'Ciudad')}: ${_cityName(stadium)}'),
-              const SizedBox(height: 8),
-              Text('${_t('حالة الترشيح', 'Programme status', 'Statut du programme', 'Estado del programa')}: $status'),
-              const SizedBox(height: 8),
-              Text('${_t('الحالة التشغيلية', 'Operational status', 'État opérationnel', 'Estado operativo')}: $operational'),
-              const SizedBox(height: 8),
-              Text('${_t('السعة', 'Capacity', 'Capacité', 'Capacidad')}: ${stadium.capacity}'),
-              if (stadium.targetCapacity != null) ...[
-                const SizedBox(height: 8),
-                Text('${_t('السعة المستهدفة', 'Target capacity', 'Capacité cible', 'Capacidad prevista')}: ${stadium.targetCapacity}'),
-              ],
-              const SizedBox(height: 8),
-              Text(stadium.description),
-              if (stadium.lastVerified != null) ...[
-                const SizedBox(height: 8),
-                Text('${_t('آخر تحقق', 'Last verified', 'Dernière vérification', 'Última verificación')}: ${stadium.lastVerified!.toIso8601String().split('T').first}'),
-              ],
-              const SizedBox(height: 12),
-              Text(
-                _t(
-                  'هذه بيانات تعريفية لمشاريع مرشحة ضمن برنامج التأهيل، وليست تأكيداً لتخصيص مباريات FIFA.',
-                  'This is informational data about candidate upgrade projects, not confirmation of FIFA match allocation.',
-                  'Ces informations concernent des projets candidats à la mise à niveau et ne confirment aucune attribution de match FIFA.',
-                  'Estos datos describen proyectos candidatos a modernización y no confirman asignaciones de partidos FIFA.',
                 ),
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-              ),
-              ],
+                Text('${_t('المدينة', 'City', 'Ville', 'Ciudad')}: ${_cityName(stadium)}'),
+                const SizedBox(height: 8),
+                Text('${_t('حالة الترشيح', 'Programme status', 'Statut du programme', 'Estado del programa')}: $status'),
+                const SizedBox(height: 8),
+                Text('${_t('الحالة التشغيلية', 'Operational status', 'État opérationnel', 'Estado operativo')}: $operational'),
+                const SizedBox(height: 8),
+                Text('${_t('السعة', 'Capacity', 'Capacité', 'Capacidad')}: ${stadium.capacity}'),
+                if (stadium.targetCapacity != null) ...[
+                  const SizedBox(height: 8),
+                  Text('${_t('السعة المستهدفة', 'Target capacity', 'Capacité cible', 'Capacidad prevista')}: ${stadium.targetCapacity}'),
+                ],
+                const SizedBox(height: 8),
+                Text(stadium.description),
+                if (stadium.lastVerified != null) ...[
+                  const SizedBox(height: 8),
+                  Text('${_t('آخر تحقق', 'Last verified', 'Dernière vérification', 'Última verificación')}: ${stadium.lastVerified!.toIso8601String().split('T').first}'),
+                ],
+                const SizedBox(height: 12),
+                Text(
+                  _t(
+                    'هذه بيانات تعريفية لمشاريع مرشحة ضمن برنامج التأهيل، وليست تأكيداً لتخصيص مباريات FIFA.',
+                    'This is informational data about candidate upgrade projects, not confirmation of FIFA match allocation.',
+                    'Ces informations concernent des projets candidats à la mise à niveau et ne confirment aucune attribution de match FIFA.',
+                    'Estos datos describen proyectos candidatos a modernización y no confirman asignaciones de partidos FIFA.',
+                  ),
+                  style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+                ),
+                ],
             ),
           ),
         ),
