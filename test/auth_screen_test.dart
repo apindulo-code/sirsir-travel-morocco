@@ -134,4 +134,75 @@ void main() {
     expect(find.text('Enter your email address first.'), findsOneWidget);
     expect(auth.currentUser, isNull);
   });
+
+  testWidgets('sends a password reset request for a valid email', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.enterText(find.byType(TextFormField).first, 'traveller@example.com');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text('A password-reset link has been sent to your email.'),
+      findsOneWidget,
+    );
+    expect(auth.currentUser, isNull);
+  });
+
+  testWidgets('authenticated account exposes privacy information and safe deletion confirmation', (tester) async {
+    await auth.createUserWithEmailAndPassword(
+      email: 'account@example.com',
+      password: 'secure-pass-123',
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('account@example.com'), findsOneWidget);
+    await tester.tap(find.text('App information'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Terms of use'), findsOneWidget);
+
+    await tester.tap(find.text('Delete my account and data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Permanently delete your account?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(auth.currentUser?.email, 'account@example.com');
+    expect(find.text('Permanently delete your account?'), findsNothing);
+  });
+
+  testWidgets('authenticated account can sign out without deleting its profile', (tester) async {
+    await auth.createUserWithEmailAndPassword(
+      email: 'logout@example.com',
+      password: 'secure-pass-123',
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => AuthScreen(
+                language: 'en',
+                authService: authService,
+                firestoreService: firestoreService,
+              )),
+            ),
+            child: const Text('Open account'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Open account'));
+    await tester.pumpAndSettle();
+    expect(find.text('logout@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(auth.currentUser, isNull);
+    expect(find.text('Open account'), findsOneWidget);
+  });
+
 }
