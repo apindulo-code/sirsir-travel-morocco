@@ -241,8 +241,8 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Resend email verification'), findsOneWidget);
-    await tester.tap(find.text('Resend email verification'));
+    expect(find.text('Resend verification email'), findsOneWidget);
+    await tester.tap(find.text('Resend verification email'));
     await tester.pumpAndSettle();
     expect(find.text('Verification email sent.'), findsOneWidget);
   });
