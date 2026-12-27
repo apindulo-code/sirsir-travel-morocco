@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/models/stadium.dart';
 import 'package:sirsir_travel_morocco/services/favorites_service.dart';
+import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
 
 void main() {
   setUp(() {
@@ -131,5 +132,31 @@ void main() {
     expect(find.textContaining('خدمة الحسابات غير متاحة حالياً'), findsOneWidget);
   });
 
+  testWidgets('fan hub covers stadium, offline phrasebook and travel tools tabs', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Fan2030HubScreen(language: 'en'),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fan & Visitor Hub 2030'), findsOneWidget);
+    expect(find.text('Tangier Grand Stadium'), findsOneWidget);
+    expect(find.text('Grand Stade Hassan II'), findsOneWidget);
+
+    await tester.tap(find.text('Useful phrases'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello / Peace be upon you'), findsOneWidget);
+    expect(find.text('Where is the stadium?'), findsOneWidget);
+
+    await tester.tap(find.text('Getting around'));
+    await tester.pumpAndSettle();
+    expect(find.text('Intercity route planner'), findsOneWidget);
+    expect(find.textContaining('confirm train and bus times'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
 }
