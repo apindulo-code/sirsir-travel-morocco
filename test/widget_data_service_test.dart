@@ -105,6 +105,11 @@ void main() {
         completes,
       );
       expect(debugMessages, contains(contains('SirSir widget update failed')));
+      expect(
+        debugMessages,
+        contains('SirSir widget update stack unavailable'),
+        reason: 'Unparseable platform stack traces must not escape the error handler.',
+      );
     });
   });
 
