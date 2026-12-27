@@ -108,5 +108,35 @@ void main() {
         ]),
       );
     });
+
+    test('reports duplicate names, unknown statuses and missing candidate evidence', () {
+      const first = Stadium(
+        name: 'Duplicate', city: 'Test', capacity: 'Unknown',
+        description: 'Fixture', status: 'unlisted',
+        operationalStatus: 'unlisted',
+      );
+      const second = Stadium(
+        name: 'Duplicate', city: 'Test', capacity: 'Unknown',
+        description: 'Fixture', status: 'candidate',
+        operationalStatus: 'verification_pending',
+      );
+      final errors = validateStadiumData([first, second], now: now);
+
+      expect(errors, contains('Duplicate stadium name: Duplicate'));
+      expect(errors, contains('Invalid nomination status for Duplicate'));
+      expect(errors, contains('Invalid operational status for Duplicate'));
+      expect(errors, contains('Candidate stadium requires a source URL: Duplicate'));
+      expect(errors, contains('Candidate stadium requires a verification date: Duplicate'));
+    });
+
+    test('status labels use explicit safe fallbacks for unknown values', () {
+      const stadium = Stadium(
+        name: 'Unknown', city: 'Test', capacity: 'Unknown',
+        description: 'Fixture', status: 'unexpected',
+        operationalStatus: 'unexpected',
+      );
+      expect(stadium.nominationStatusLabel, 'قيد التحقق');
+      expect(stadium.operationalStatusLabel, 'قيد التحقق');
+    });
   });
 }
