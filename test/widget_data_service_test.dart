@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/services/widget_data_service.dart';
+import 'package:sirsir_travel_morocco/services/widget_data_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
