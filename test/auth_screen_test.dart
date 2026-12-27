@@ -232,7 +232,7 @@ void main() {
       signedIn: true,
       mockUser: MockUser(
         email: 'unverified@example.com',
-        emailVerified: false,
+        isEmailVerified: false,
       ),
     );
     authService = AuthService(auth: auth);
