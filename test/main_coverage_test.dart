@@ -108,7 +108,10 @@ void main() {
     expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
 
     await FavoritesService.toggleFavorite('قصر آيت بن حدو');
-    await tester.pumpWidget(const MaterialApp(home: FavoritesScreen()));
+    await tester.pumpWidget(const MaterialApp(
+      key: ValueKey('favorites-populated'),
+      home: FavoritesScreen(),
+    ));
     await tester.pumpAndSettle();
     expect(find.text('قصر آيت بن حدو'), findsOneWidget);
 
