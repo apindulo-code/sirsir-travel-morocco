@@ -195,10 +195,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tangier Grand Stadium'));
+    await tester.tap(find.byKey(const ValueKey('stadium-name-الملعب الكبير لطنجة')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tangier Grand Stadium'), findsOneWidget);
+    // The directory item remains mounted behind the modal route.
+    expect(find.text('Tangier Grand Stadium'), findsNWidgets(2));
     expect(find.textContaining('Operational status'), findsOneWidget);
     expect(find.textContaining('Programme status'), findsOneWidget);
     expect(find.textContaining('Capacity'), findsOneWidget);
