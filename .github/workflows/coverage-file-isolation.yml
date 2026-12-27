@@ -111,6 +111,8 @@ jobs:
             files: 'test/background_service_network_test.dart'
           - shard: '37'
             files: 'test/file_storage_service_io_test.dart'
+          - shard: '38'
+            files: 'test/file_storage_service_facade_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
