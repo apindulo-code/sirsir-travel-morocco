@@ -228,10 +228,16 @@ void main() {
   });
 
   testWidgets('unverified account offers email verification resend', (tester) async {
-    await auth.createUserWithEmailAndPassword(
-      email: 'unverified@example.com',
-      password: 'secure-pass-123',
+    auth = MockFirebaseAuth(
+      signedIn: true,
+      mockUser: MockUser(
+        email: 'unverified@example.com',
+        emailVerified: false,
+      ),
     );
+    authService = AuthService(auth: auth);
+    firestoreService = FirestoreService(firestore: firestore, auth: auth);
+
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
