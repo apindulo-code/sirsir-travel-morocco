@@ -205,4 +205,42 @@ void main() {
     expect(find.text('Open account'), findsOneWidget);
   });
 
+
+  testWidgets('authenticated account opens both legal documents', (tester) async {
+    await auth.createUserWithEmailAndPassword(
+      email: 'legal@example.com',
+      password: 'secure-pass-123',
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('App information'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy policy'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('App information'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terms of use'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terms of use'), findsOneWidget);
+  });
+
+  testWidgets('unverified account offers email verification resend', (tester) async {
+    await auth.createUserWithEmailAndPassword(
+      email: 'unverified@example.com',
+      password: 'secure-pass-123',
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Resend email verification'), findsOneWidget);
+    await tester.tap(find.text('Resend email verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verification email sent.'), findsOneWidget);
+  });
+
 }
