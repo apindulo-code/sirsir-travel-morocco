@@ -86,7 +86,10 @@ void main() {
       };
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
-        throw PlatformException(code: 'widget-unavailable');
+        Error.throwWithStackTrace(
+          PlatformException(code: 'widget-unavailable'),
+          StackTrace.current,
+        );
       });
 
       await expectLater(
