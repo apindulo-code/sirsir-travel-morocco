@@ -107,8 +107,8 @@ void main() {
       expect(debugMessages, contains(contains('SirSir widget update failed')));
       expect(
         debugMessages,
-        contains('SirSir widget update stack unavailable'),
-        reason: 'Unparseable platform stack traces must not escape the error handler.',
+        contains(contains('StandardMethodCodec.decodeEnvelope')),
+        reason: 'The caught platform failure should retain diagnostic stack output.',
       );
     });
   });
