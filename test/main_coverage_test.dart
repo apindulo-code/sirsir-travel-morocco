@@ -114,4 +114,36 @@ void main() {
     expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
     expect(await FavoritesService.getFavorites(), isEmpty);
   });
+
+  testWidgets('home shortcuts open favorites and official booking pages', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: HomeScreen(useMockData: true, showTravelDashboard: false),
+    ));
+    await tester.tap(find.byTooltip('المفضلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('حجوزاتي'));
+    await tester.pumpAndSettle();
+    expect(find.text('ONCF'), findsOneWidget);
+  });
+
+  testWidgets('discovery lets visitors save a place and open its city guide', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: DiscoverScreen()));
+    await tester.pumpAndSettle();
+
+    final favoriteButtons = find.byTooltip('المفضلة');
+    expect(favoriteButtons, findsWidgets);
+    await tester.tap(favoriteButtons.last);
+    await tester.pumpAndSettle();
+    expect(await FavoritesService.isFavorite('خليج الداخلة'), isTrue);
+
+    await tester.tap(find.text('خليج الداخلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('خليج الداخلة'), findsOneWidget);
+    expect(find.text('الداخلة'), findsWidgets);
+  });
+
 }
