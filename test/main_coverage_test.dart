@@ -166,7 +166,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    for (final locale in <({String code, String title, String tab, String stadium, String phrase})>[
+    for (final locale in <({String code, String title, String tab, String phrase})>[
       (code: 'fr', title: 'Espace supporters et visiteurs 2030', tab: 'Expressions utiles', phrase: 'Où se trouve le stade ?'),
       (code: 'es', title: 'Centro de aficionados y visitantes 2030', tab: 'Frases útiles', phrase: '¿Dónde está el estadio?'),
     ]) {
