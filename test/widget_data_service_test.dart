@@ -88,7 +88,9 @@ void main() {
           .setMockMethodCallHandler(channel, (call) async {
         Error.throwWithStackTrace(
           PlatformException(code: 'widget-unavailable'),
-          StackTrace.current,
+          StackTrace.fromString(
+            '#0      widgetFailure (test/widget_data_service_test.dart:1:1)',
+          ),
         );
       });
 
