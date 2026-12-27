@@ -136,14 +136,14 @@ void main() {
 
     final favoriteButtons = find.byTooltip('المفضلة');
     expect(favoriteButtons, findsWidgets);
-    await tester.tap(favoriteButtons.last);
+    await tester.tap(favoriteButtons.at(1));
     await tester.pumpAndSettle();
-    expect(await FavoritesService.isFavorite('خليج الداخلة'), isTrue);
+    expect(await FavoritesService.isFavorite('المدينة العتيقة'), isTrue);
 
-    await tester.tap(find.text('خليج الداخلة'));
+    await tester.tap(find.text('المدينة العتيقة').first);
     await tester.pumpAndSettle();
-    expect(find.text('خليج الداخلة'), findsOneWidget);
-    expect(find.text('الداخلة'), findsWidgets);
+    expect(find.text('المدينة العتيقة'), findsWidgets);
+    expect(find.text('تطوان'), findsWidgets);
   });
 
 }
