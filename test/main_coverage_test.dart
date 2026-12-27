@@ -38,7 +38,7 @@ void main() {
     await changeAppLanguage('en');
     await tester.pumpAndSettle();
     expect(appLanguage.value, 'en');
-    expect(find.text('Discover Morocco with us'), findsOneWidget);
+    expect(find.text('Discover Morocco'), findsOneWidget);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('app_language'), 'en');
   });
@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(appLanguage.value, 'en');
-    expect(find.text('Discover Morocco with us'), findsOneWidget);
+    expect(find.text('Discover Morocco'), findsOneWidget);
   });
 
 }
