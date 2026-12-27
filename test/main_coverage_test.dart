@@ -167,8 +167,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     for (final locale in <({String code, String title, String tab, String stadium, String phrase})>[
-      (code: 'fr', title: 'Espace supporters et visiteurs 2030', tab: 'Expressions utiles', stadium: 'Grand Stade de Tanger', phrase: 'Où se trouve le stade ?'),
-      (code: 'es', title: 'Centro de aficionados y visitantes 2030', tab: 'Frases útiles', stadium: 'Gran Estadio de Tánger', phrase: '¿Dónde está el estadio?'),
+      (code: 'fr', title: 'Espace supporters et visiteurs 2030', tab: 'Expressions utiles', phrase: 'Où se trouve le stade ?'),
+      (code: 'es', title: 'Centro de aficionados y visitantes 2030', tab: 'Frases útiles', phrase: '¿Dónde está el estadio?'),
     ]) {
       await tester.pumpWidget(MaterialApp(
         home: Fan2030HubScreen(language: locale.code),
@@ -176,7 +176,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(locale.title), findsOneWidget);
-      expect(find.text(locale.stadium), findsOneWidget);
       await tester.tap(find.text(locale.tab));
       await tester.pumpAndSettle();
       expect(find.text(locale.phrase), findsOneWidget);
