@@ -222,8 +222,6 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('App information'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Terms of use'));
     await tester.pumpAndSettle();
     expect(find.text('Terms of use'), findsOneWidget);
