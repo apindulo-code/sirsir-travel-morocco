@@ -90,4 +90,32 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('route planner swaps cities and translates the complete origin list', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: RoutePlannerScreen(language: 'en')),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.byTooltip('Swap cities'));
+    await tester.pump();
+    expect(find.text('Casablanca'), findsOneWidget);
+    expect(find.text('طنجة'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Rabat'), findsOneWidget);
+    expect(find.text('Marrakech'), findsOneWidget);
+    expect(find.text('Fez'), findsOneWidget);
+
+    await tester.tap(find.text('Rabat').last);
+    await tester.pump();
+    expect(find.text('Rabat'), findsOneWidget);
+  });
+
 }
