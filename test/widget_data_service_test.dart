@@ -105,11 +105,13 @@ void main() {
         completes,
       );
       expect(debugMessages, contains(contains('SirSir widget update failed')));
-      // The supplied VM stack trace is intentionally rejected by Flutter's
-      // formatter; the service must contain that diagnostic failure safely.
+      // Flutter may successfully format the platform-channel stack trace;
+      // assert that useful diagnostics were emitted without depending on the
+      // formatter's fallback path or a particular runtime stack format.
       expect(
-        debugMessages,
-        contains('SirSir widget update stack unavailable'),
+        debugMessages.any((message) =>
+            message.contains('WidgetDataService.update')),
+        isTrue,
       );
     });
   });
