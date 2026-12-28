@@ -76,9 +76,10 @@ void main() {
 
       expect(verificationId, isNotNull);
       expect(verificationId, isNotEmpty);
-      // The mock resolves the code-sent callback; it does not emulate Firebase's
-      // server-issued resend token, so only callback forwarding is asserted.
-      expect(receivedResendToken, isNull);
+      // firebase_auth_mocks uses 0 as its synthetic resend token; it does not
+      // emulate Firebase's server-issued token. Assert the mock contract rather
+      // than treating the synthetic value as a production resend token.
+      expect(receivedResendToken, 0);
     });
 
     test('uses the Firebase phone credential to sign in with a trimmed SMS code', () async {
