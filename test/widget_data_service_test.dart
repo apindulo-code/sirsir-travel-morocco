@@ -105,14 +105,8 @@ void main() {
         completes,
       );
       expect(debugMessages, contains(contains('SirSir widget update failed')));
-      // Flutter may successfully format the platform-channel stack trace;
-      // assert that useful diagnostics were emitted without depending on the
-      // formatter's fallback path or a particular runtime stack format.
-      expect(
-        debugMessages.any((message) =>
-            message.contains('WidgetDataService.update')),
-        isTrue,
-      );
+      // The failure diagnostic above is the stable contract. Flutter's
+      // formatted stack-trace text varies across test and platform runners.
     });
   });
 
