@@ -167,7 +167,7 @@ jobs:
               echo "coverage_generated=false" >> "diagnostics/${name%.dart}.exit"
             elif [ -s coverage/lcov.info ]; then
               cp coverage/lcov.info "coverage/isolation/${name%.dart}.lcov"
-              lcov --summary coverage/lcov.info > "diagnostics/${name%.dart}-summary.txt" 2>&1 || true
+              lcov --rc branch_coverage=1 --summary coverage/lcov.info > "diagnostics/${name%.dart}-summary.txt" 2>&1 || true
               echo "coverage_generated=true" >> "diagnostics/${name%.dart}.exit"
             else
               # Pure/asset tests may pass without touching instrumented lib/ sources.
@@ -222,9 +222,9 @@ jobs:
           for report in "${reports[@]}"; do
             args+=(--add-tracefile "$report")
           done
-          lcov "${args[@]}" --output-file coverage/lcov.info
+          lcov --rc branch_coverage=1 "${args[@]}" --output-file coverage/lcov.info
           echo "Merged LCOV inputs: ${#reports[@]}"
-          lcov --summary coverage/lcov.info
+          lcov --rc branch_coverage=1 --summary coverage/lcov.info
           echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
 
       - name: Upload merged project coverage
