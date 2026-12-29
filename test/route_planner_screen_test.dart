@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:sirsir_travel_morocco/screens/route_planner_screen.dart';
 
 void main() {
@@ -116,6 +117,82 @@ void main() {
     await tester.tap(find.text('Rabat').last);
     await tester.pump();
     expect(find.text('Rabat'), findsOneWidget);
+  });
+
+  testWidgets('route planner renders distance and duration from a valid OSRM response', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Uri? requestedUri;
+
+    await tester.pumpWidget(MaterialApp(
+      home: RoutePlannerScreen(
+        language: 'en',
+        routeRequest: (uri) async {
+          requestedUri = uri;
+          return http.Response(
+            '{"code":"Ok","routes":[{"distance":25000,"duration":5400,"geometry":{"coordinates":[[-5.8340,35.7595],[-7.5898,33.5731]]}}]}',
+            200,
+          );
+        },
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calculate route'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(requestedUri, isNotNull);
+    expect(requestedUri!.host, 'router.project-osrm.org');
+    expect(find.text('About 25 km'), findsOneWidget);
+    expect(find.text('1 h 30 min'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('route planner shows retry guidance when OSRM returns an error status', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RoutePlannerScreen(
+        language: 'en',
+        routeRequest: (_) async => http.Response('service unavailable', 503),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calculate route'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Could not calculate the route. You can open directions in Google Maps.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Calculating route…'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('route planner handles an OSRM response with no available routes', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RoutePlannerScreen(
+        language: 'en',
+        routeRequest: (_) async => http.Response('{"code":"NoRoute","routes":[]}', 200),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calculate route'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Could not calculate the route. You can open directions in Google Maps.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
 }
