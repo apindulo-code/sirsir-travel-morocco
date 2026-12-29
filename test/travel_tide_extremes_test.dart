@@ -39,6 +39,7 @@ void main() {
           'time': [
             now.subtract(const Duration(hours: 3)).toIso8601String(),
             now.subtract(const Duration(hours: 2)).toIso8601String(),
+            now.subtract(const Duration(hours: 1)).toIso8601String(),
           ],
           'sea_level_height_msl': ['missing', 0.9, 0.2],
         },
