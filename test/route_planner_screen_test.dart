@@ -195,4 +195,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('route planner handles a successful HTTP response with missing routes', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RoutePlannerScreen(
+        language: 'en',
+        routeRequest: (_) async => http.Response('{"code":"Ok"}', 200),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calculate route'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Could not calculate the route. You can open directions in Google Maps.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('route planner recovers when the route request throws', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RoutePlannerScreen(
+        language: 'en',
+        routeRequest: (_) async => throw Exception('network unavailable'),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Calculate route'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Could not calculate the route. You can open directions in Google Maps.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Calculating route…'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
