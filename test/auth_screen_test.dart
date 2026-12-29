@@ -1,4 +1,5 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -247,4 +248,55 @@ void main() {
     expect(find.text('Verification email sent.'), findsOneWidget);
   });
 
+
+  testWidgets('maps Firebase authentication error codes to localized safe messages',
+      (tester) async {
+    const failures = <({String code, String message})>[
+      (code: 'invalid-email', message: 'Invalid email address format.'),
+      (code: 'user-not-found', message: 'The sign-in details are incorrect.'),
+      (code: 'invalid-credential', message: 'The sign-in details are incorrect.'),
+      (code: 'wrong-password', message: 'Incorrect password.'),
+      (code: 'email-already-in-use', message: 'This email is already registered.'),
+      (code: 'weak-password', message: 'Choose a password with at least 6 characters.'),
+      (code: 'too-many-requests', message: 'Too many attempts. Try again later.'),
+      (code: 'operation-not-allowed', message: 'This sign-in method is not enabled in Firebase settings.'),
+      (code: 'invalid-phone-number', message: 'Invalid phone number. Include the country code, such as +212.'),
+      (code: 'quota-exceeded', message: 'The verification message limit has been reached. Try again later.'),
+      (code: 'unknown-code', message: 'Could not complete the operation. Check your settings and connection.'),
+    ];
+
+    for (final failure in failures) {
+      final failingAuth = MockFirebaseAuth();
+      authService = _FailingAuthService(
+        FirebaseAuthException(code: failure.code),
+        failingAuth,
+      );
+      firestoreService = FirestoreService(firestore: firestore, auth: failingAuth);
+
+      await tester.pumpWidget(app());
+      await tester.enterText(find.byType(TextFormField).at(0), 'person@example.com');
+      await tester.enterText(find.byType(TextFormField).at(1), 'secure-pass-123');
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text(failure.message), findsOneWidget, reason: failure.code);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+}
+
+class _FailingAuthService extends AuthService {
+  _FailingAuthService(this.failure, MockFirebaseAuth auth) : super(auth: auth);
+
+  final FirebaseAuthException failure;
+
+  @override
+  Future<UserCredential> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    throw failure;
+  }
 }
