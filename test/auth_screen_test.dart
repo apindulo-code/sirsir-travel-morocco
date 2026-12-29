@@ -252,7 +252,7 @@ void main() {
   testWidgets('maps Firebase authentication error codes to localized safe messages',
       (tester) async {
     const failures = <({String code, String message})>[
-      (code: 'invalid-email', message: 'Invalid email address format.'),
+      (code: 'invalid-email', message: 'صيغة البريد الإلكتروني غير صحيحة.'),
       (code: 'user-not-found', message: 'The sign-in details are incorrect.'),
       (code: 'invalid-credential', message: 'The sign-in details are incorrect.'),
       (code: 'wrong-password', message: 'Incorrect password.'),
