@@ -65,6 +65,67 @@ bool isTravelPrayerTimesCacheFresh(DateTime savedAt, DateTime now) {
       age < const Duration(hours: 6);
 }
 
+
+Map<String, dynamic> addTravelTideExtremes(Map<String, dynamic> marine) {
+  final hourly = marine['hourly'];
+  if (hourly is! Map<String, dynamic>) return marine;
+  final times = hourly['time'];
+  final levels = hourly['sea_level_height_msl'];
+  if (times is! List || levels is! List || times.length != levels.length) {
+    return marine;
+  }
+
+  double? minLevel;
+  double? maxLevel;
+  DateTime? minTime;
+  DateTime? maxTime;
+  double? latestLevel;
+  DateTime? latestTime;
+  final now = DateTime.now();
+  for (var i = 0; i < levels.length; i++) {
+    final level = (levels[i] as num?)?.toDouble();
+    final rawTime = times[i];
+    if (level == null || rawTime is! String) continue;
+    final time = DateTime.tryParse(rawTime);
+    if (time == null) continue;
+    if (minLevel == null || level < minLevel) {
+      minLevel = level;
+      minTime = time;
+    }
+    if (maxLevel == null || level > maxLevel) {
+      maxLevel = level;
+      maxTime = time;
+    }
+    if (!time.isBefore(now) && (latestTime == null || time.isBefore(latestTime))) {
+      latestLevel = level;
+      latestTime = time;
+    }
+  }
+  if (minLevel == null || maxLevel == null || minTime == null || maxTime == null) {
+    return marine;
+  }
+  final currentLevel = latestLevel ??
+      ((levels.firstWhere((v) => v is num, orElse: () => null) as num?)?.toDouble());
+  String? activity;
+  if (currentLevel != null && maxLevel > minLevel) {
+    final position = (currentLevel - minLevel) / (maxLevel - minLevel);
+    activity = position >= .70
+        ? 'high'
+        : position <= .30
+            ? 'low'
+            : 'moderate';
+  }
+  return {
+    ...marine,
+    'tide_extremes': {
+      'high': {'value': maxLevel, 'time': maxTime.toIso8601String()},
+      'low': {'value': minLevel, 'time': minTime.toIso8601String()},
+      'fish_activity_estimate': activity,
+    },
+  };
+}
+
+
 typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
   required double latitude,
   required double longitude,
@@ -713,7 +774,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
           .then<Map<String, dynamic>?>((response) {
         if (response.statusCode != 200) return null;
         final decoded = jsonDecode(response.body);
-        return decoded is Map<String, dynamic> ? _addTideExtremes(decoded) : null;
+        return decoded is Map<String, dynamic> ? addTravelTideExtremes(decoded) : null;
       }).catchError((_) => null);
       final responses = await Future.wait([
         _getWithRetry(w, timeout: const Duration(seconds: 15)),
@@ -824,64 +885,6 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
   }
 
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
-  Map<String, dynamic> _addTideExtremes(Map<String, dynamic> marine) {
-    final hourly = marine['hourly'];
-    if (hourly is! Map<String, dynamic>) return marine;
-    final times = hourly['time'];
-    final levels = hourly['sea_level_height_msl'];
-    if (times is! List || levels is! List || times.length != levels.length) {
-      return marine;
-    }
-
-    double? minLevel;
-    double? maxLevel;
-    DateTime? minTime;
-    DateTime? maxTime;
-    double? latestLevel;
-    DateTime? latestTime;
-    final now = DateTime.now();
-    for (var i = 0; i < levels.length; i++) {
-      final level = (levels[i] as num?)?.toDouble();
-      final rawTime = times[i];
-      if (level == null || rawTime is! String) continue;
-      final time = DateTime.tryParse(rawTime);
-      if (time == null) continue;
-      if (minLevel == null || level < minLevel) {
-        minLevel = level;
-        minTime = time;
-      }
-      if (maxLevel == null || level > maxLevel) {
-        maxLevel = level;
-        maxTime = time;
-      }
-      if (!time.isBefore(now) && (latestTime == null || time.isBefore(latestTime))) {
-        latestLevel = level;
-        latestTime = time;
-      }
-    }
-    if (minLevel == null || maxLevel == null || minTime == null || maxTime == null) {
-      return marine;
-    }
-    final currentLevel = latestLevel ??
-        ((levels.firstWhere((v) => v is num, orElse: () => null) as num?)?.toDouble());
-    String? activity;
-    if (currentLevel != null && maxLevel > minLevel) {
-      final position = (currentLevel - minLevel) / (maxLevel - minLevel);
-      activity = position >= .70
-          ? 'high'
-          : position <= .30
-              ? 'low'
-              : 'moderate';
-    }
-    return {
-      ...marine,
-      'tide_extremes': {
-        'high': {'value': maxLevel, 'time': maxTime.toIso8601String()},
-        'low': {'value': minLevel, 'time': minTime.toIso8601String()},
-        'fish_activity_estimate': activity,
-      },
-    };
-  }
 
   String _formatTide(dynamic tide) {
     if (tide is! Map<String, dynamic>) return _tr('غير متاح حالياً');
