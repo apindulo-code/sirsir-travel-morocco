@@ -105,8 +105,14 @@ Map<String, dynamic> addTravelTideExtremes(Map<String, dynamic> marine) {
   if (minLevel == null || maxLevel == null || minTime == null || maxTime == null) {
     return marine;
   }
-  final currentLevel = latestLevel ??
-      ((levels.firstWhere((v) => v is num, orElse: () => null) as num?)?.toDouble());
+  double? firstNumericLevel;
+  for (final value in levels) {
+    if (value is num) {
+      firstNumericLevel = value.toDouble();
+      break;
+    }
+  }
+  final currentLevel = latestLevel ?? firstNumericLevel;
   String? activity;
   if (currentLevel != null && maxLevel > minLevel) {
     final position = (currentLevel - minLevel) / (maxLevel - minLevel);
