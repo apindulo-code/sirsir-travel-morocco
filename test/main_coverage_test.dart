@@ -214,3 +214,36 @@ void main() {
 
 
 }
+
+  testWidgets('city guide renders a populated destination and its transport categories', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: CityGuideScreen(city: 'طنجة')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دليل المدينة'), findsNothing);
+    expect(find.text('طنجة'), findsWidgets);
+    expect(find.text('المعالم السياحية'), findsOneWidget);
+    expect(find.text('مغارة هرقل'), findsOneWidget);
+    expect(find.text('النقل والوصول'), findsOneWidget);
+    expect(find.text('محطات القطار'), findsOneWidget);
+    expect(find.text('المطارات'), findsOneWidget);
+    expect(find.text('محطات الحافلات'), findsOneWidget);
+    expect(find.text('مواقف سيارات الأجرة'), findsOneWidget);
+    expect(find.text('الطرق السيارة ومداخلها'), findsOneWidget);
+    expect(find.text('الموانئ'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('city guide presents the explicit empty-attractions state', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CityGuideScreen(city: 'مدينة اختبار غير مسجلة')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مدينة اختبار غير مسجلة'), findsWidgets);
+    expect(find.text('لا توجد معالم مسجلة لهذه المدينة بعد.'), findsOneWidget);
+    expect(find.text('النقل والوصول'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
