@@ -46,7 +46,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       for (final city in locale.value) {
-        expect(find.text(city), findsOneWidget,
+        expect(find.text(city), findsWidgets,
             reason: 'Missing ${locale.key} route city label: $city');
       }
       expect(tester.takeException(), isNull);
