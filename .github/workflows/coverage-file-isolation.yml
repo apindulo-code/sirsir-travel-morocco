@@ -115,6 +115,8 @@ jobs:
             files: 'test/file_storage_service_facade_test.dart'
           - shard: '39'
             files: 'test/route_planner_city_mapping_test.dart test/firebase_options_test.dart'
+          - shard: '40'
+            files: 'test/travel_tide_extremes_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
