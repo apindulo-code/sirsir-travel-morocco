@@ -83,7 +83,8 @@ Map<String, dynamic> addTravelTideExtremes(Map<String, dynamic> marine) {
   DateTime? latestTime;
   final now = DateTime.now();
   for (var i = 0; i < levels.length; i++) {
-    final level = (levels[i] as num?)?.toDouble();
+    final rawLevel = levels[i];
+    final level = rawLevel is num ? rawLevel.toDouble() : null;
     final rawTime = times[i];
     if (level == null || rawTime is! String) continue;
     final time = DateTime.tryParse(rawTime);
