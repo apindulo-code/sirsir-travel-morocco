@@ -111,4 +111,19 @@ void main() {
       isTrue,
     );
   });
+
+  test('prayer cache rejects previous-day and future timestamps and expires at six hours', () {
+    final now = DateTime(2026, 12, 29, 17);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 12), now), isTrue);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 11), now), isFalse);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 17, 1), now), isFalse);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 28, 23, 59), now), isFalse);
+  });
+
+  test('sea gauge repaints only when its progress changes', () {
+    const original = SeaStateGaugePainter(progress: 0.25);
+    expect(original.shouldRepaint(const SeaStateGaugePainter(progress: 0.25)), isFalse);
+    expect(original.shouldRepaint(const SeaStateGaugePainter(progress: 0.75)), isTrue);
+  });
+
 }
