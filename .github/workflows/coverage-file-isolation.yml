@@ -9,6 +9,8 @@ on:
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
       - '.github/scripts/**'
+      - '.github/workflows/android-fast-smoke.yml'
+      - 'scripts/ci/**'
       - 'test/**'
       - 'integration_test/**'
       - 'lib/**'
