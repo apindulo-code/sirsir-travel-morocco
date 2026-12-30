@@ -362,7 +362,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p coverage
-          mapfile -t reports < <(find coverage-artifacts -type f \\( -path '*/coverage/isolation/*.lcov' -o -name 'merged-integration.lcov' \\) | sort)
+          mapfile -t reports < <(find coverage-artifacts -type f \( -path '*/coverage/isolation/*.lcov' -o -name 'merged-integration.lcov' \) | sort)
           if [ "${#reports[@]}" -eq 0 ]; then
             echo "::error::No per-file LCOV reports were downloaded"
             exit 1
