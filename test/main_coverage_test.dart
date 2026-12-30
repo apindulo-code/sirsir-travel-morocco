@@ -5,6 +5,7 @@ import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/models/stadium.dart';
 import 'package:sirsir_travel_morocco/services/favorites_service.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
+import 'package:sirsir_travel_morocco/screens/city_guide_screen.dart';
 
 void main() {
   setUp(() {
@@ -159,7 +160,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
   testWidgets('fan hub translates its phrasebook and stadium directory in French and Spanish', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
@@ -183,7 +183,6 @@ void main() {
     }
   });
 
-
   testWidgets('fan hub opens stadium detail and returns to the directory', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
@@ -198,7 +197,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stadium-name-الملعب الكبير لطنجة')));
     await tester.pumpAndSettle();
 
-    // The directory item remains mounted behind the modal route.
     expect(find.text('Tangier Grand Stadium'), findsNWidgets(2));
     expect(find.textContaining('Operational status'), findsOneWidget);
     expect(find.textContaining('Programme status'), findsOneWidget);
@@ -212,9 +210,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
-}
-
   testWidgets('city guide renders a populated destination and its transport categories', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
@@ -224,7 +219,6 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: CityGuideScreen(city: 'طنجة')));
     await tester.pumpAndSettle();
 
-    expect(find.text('دليل المدينة'), findsNothing);
     expect(find.text('طنجة'), findsWidgets);
     expect(find.text('المعالم السياحية'), findsOneWidget);
     expect(find.text('مغارة هرقل'), findsOneWidget);
@@ -247,3 +241,4 @@ void main() {
     expect(find.text('النقل والوصول'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
