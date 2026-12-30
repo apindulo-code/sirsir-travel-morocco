@@ -5,12 +5,18 @@ DIAGNOSTICS="build/android-smoke-diagnostics"
 mkdir -p "$DIAGNOSTICS"
 APK="build/app/outputs/flutter-apk/app-debug.apk"
 
+adb_bounded() {
+  local seconds="$1"
+  shift
+  timeout --foreground --signal=TERM --kill-after=5s "${seconds}s" adb "$@"
+}
+
 capture_failure_diagnostics() {
   local status=$?
   if [[ "$status" -ne 0 ]]; then
-    adb devices -l > "$DIAGNOSTICS/adb-devices-at-exit.txt" 2>&1 || true
-    timeout 20s adb -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
-    timeout 10s adb -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
+    timeout --foreground 10s adb devices -l > "$DIAGNOSTICS/adb-devices-at-exit.txt" 2>&1 || true
+    adb_bounded 20 -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-at-exit.txt" 2>&1 || true
+    adb_bounded 15 -s emulator-5554 shell getprop > "$DIAGNOSTICS/getprop-at-exit.txt" 2>&1 || true
     [[ -f "$APK" ]] && cp "$APK" "$DIAGNOSTICS/app-debug.apk" || true
   fi
   return "$status"
@@ -22,17 +28,23 @@ if [[ ! -f "$APK" ]]; then
   exit 2
 fi
 
+timeout --foreground 15s adb start-server
+adb devices -l | tee "$DIAGNOSTICS/adb-devices-before-install.txt"
 device_ready=0
-for attempt in $(seq 1 30); do
-  state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
+for attempt in $(seq 1 60); do
+  state="$(adb_bounded 8 -s emulator-5554 get-state 2>/dev/null || true)"
   if [[ "$state" == "device" ]]; then
-    device_ready=1
-    break
+    boot="$(adb_bounded 8 -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+    if [[ "$boot" == "1" ]]; then
+      device_ready=1
+      break
+    fi
   fi
   sleep 2
 done
 if [[ "$device_ready" != "1" ]]; then
-  echo "::error title=INFRASTRUCTURE_FAILURE::Android emulator is unavailable or ADB is offline."
+  adb devices -l > "$DIAGNOSTICS/adb-device-timeout.txt" 2>&1 || true
+  echo "::error title=INFRASTRUCTURE_FAILURE::Android emulator did not reach an online, boot-completed state within 120 seconds."
   exit 78
 fi
 
@@ -47,14 +59,14 @@ if [[ -z "$APP_ID" ]]; then
   exit 2
 fi
 
-adb logcat -c
-adb install -r "$APK"
-adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+adb_bounded 20 -s emulator-5554 logcat -c
+adb_bounded 180 -s emulator-5554 install -r "$APK"
+adb_bounded 30 -s emulator-5554 shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
 
 launched=0
-for attempt in $(seq 1 30); do
-  pid="$(adb shell pidof "$APP_ID" 2>/dev/null | tr -d '\\r' || true)"
-  activity="$(adb shell dumpsys activity activities 2>/dev/null | tr -d '\\r' | grep -E 'mResumedActivity|topResumedActivity' | head -n 1 || true)"
+for attempt in $(seq 1 45); do
+  pid="$(adb_bounded 10 -s emulator-5554 shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)"
+  activity="$(adb_bounded 15 -s emulator-5554 shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -E 'mResumedActivity|topResumedActivity' | head -n 1 || true)"
   if [[ -n "$pid" && "$activity" == *"$APP_ID"* ]]; then
     launched=1
     break
@@ -63,17 +75,16 @@ for attempt in $(seq 1 30); do
 done
 
 if [[ "$launched" != "1" ]]; then
-  adb logcat -d -t 3000 > "$DIAGNOSTICS/logcat-launch-failure.txt" 2>&1 || true
+  adb_bounded 20 -s emulator-5554 logcat -d -t 3000 > "$DIAGNOSTICS/logcat-launch-failure.txt" 2>&1 || true
   echo "::error title=APP_LAUNCH_FAILURE::The app process did not reach a resumed Android activity."
   exit 1
 fi
 
-# Keep the app foregrounded briefly and ensure the process remains alive.
 sleep 10
-pid_after="$(adb shell pidof "$APP_ID" 2>/dev/null | tr -d '\\r' || true)"
-activity_after="$(adb shell dumpsys activity activities 2>/dev/null | tr -d '\\r' | grep -E 'mResumedActivity|topResumedActivity' | head -n 1 || true)"
-adb logcat -d -t 4000 > "$DIAGNOSTICS/logcat-after-launch.txt" 2>&1 || true
-adb exec-out screencap -p > "$DIAGNOSTICS/android-smoke-screen.png"
+pid_after="$(adb_bounded 10 -s emulator-5554 shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)"
+activity_after="$(adb_bounded 15 -s emulator-5554 shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -E 'mResumedActivity|topResumedActivity' | head -n 1 || true)"
+adb_bounded 20 -s emulator-5554 logcat -d -t 4000 > "$DIAGNOSTICS/logcat-after-launch.txt" 2>&1 || true
+adb_bounded 30 -s emulator-5554 exec-out screencap -p > "$DIAGNOSTICS/android-smoke-screen.png"
 
 if [[ -z "$pid_after" || "$activity_after" != *"$APP_ID"* ]]; then
   echo "::error title=APP_CRASHED_AFTER_LAUNCH::The app did not remain alive in the foreground."
