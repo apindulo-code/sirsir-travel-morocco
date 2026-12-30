@@ -5,7 +5,6 @@ import 'package:sirsir_travel_morocco/main.dart';
 import 'package:sirsir_travel_morocco/models/stadium.dart';
 import 'package:sirsir_travel_morocco/services/favorites_service.dart';
 import 'package:sirsir_travel_morocco/screens/fan_2030_hub_screen.dart';
-import 'package:sirsir_travel_morocco/screens/city_guide_screen.dart';
 
 void main() {
   setUp(() {
