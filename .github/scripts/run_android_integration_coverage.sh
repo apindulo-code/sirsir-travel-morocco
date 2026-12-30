@@ -30,41 +30,62 @@ if [[ "$ready" != "1" ]]; then
   exit 1
 fi
 
+# android_launch_smoke_test duplicates the dedicated direct-ADB Fast Smoke
+# check. It passed its assertion but hung in integration_test tearDownAll on
+# the previous run, so the dedicated smoke workflow owns this check now.
 tests=(
-  integration_test/android_launch_smoke_test.dart
   integration_test/app_launch_test.dart
   integration_test/phone_auth_emulator_test.dart
   integration_test/visual_screenshots_test.dart
 )
 
-# One Flutter invocation is intentional: the TCG-backed Android emulator is
-# extremely slow to build/install on hosted runners. Rebuilding/reinstalling
-# once per test file consumed most of the previous 15-minute command budget
-# and repeatedly destabilized adb. A single invocation builds and installs
-# the instrumentation APK once, then executes all four test files on one
-# persistent emulator, producing one truthful combined LCOV report.
-log="diagnostics/android-integration-all.log"
-set +e
-timeout --signal=TERM --kill-after=60s 60m flutter test \
-  --coverage --branch-coverage \
-  "${tests[@]}" -d emulator-5554 --reporter expanded 2>&1 | tee "$log"
-test_exit=${PIPESTATUS[0]}
-set -e
-printf 'test_exit=%s\n' "$test_exit" > diagnostics/android-integration-all.exit
-printf 'test_files=%s\n' "${#tests[@]}" >> diagnostics/android-integration-all.exit
+failures=0
+reports=()
+for test_file in "${tests[@]}"; do
+  name="${test_file##*/}"
+  stem="${name%.dart}"
+  log="diagnostics/${stem}.log"
+  rm -f coverage/lcov.info
+  echo "===== ANDROID INTEGRATION: $test_file ====="
+  set +e
+  timeout --signal=TERM --kill-after=30s 18m flutter test \
+    --coverage --branch-coverage --concurrency=1 \
+    "$test_file" -d emulator-5554 --reporter expanded 2>&1 | tee "$log"
+  test_exit=${PIPESTATUS[0]}
+  set -e
 
-if [[ "$test_exit" -ne 0 ]]; then
-  echo "coverage_generated=false" >> diagnostics/android-integration-all.exit
-  echo "::error::Android integration test suite failed (exit $test_exit). See diagnostics/android-integration-all.log."
-  exit "$test_exit"
+  {
+    printf 'test_file=%s\n' "$test_file"
+    printf 'test_exit=%s\n' "$test_exit"
+    if [[ "$test_exit" -eq 124 ]]; then
+      printf 'timed_out=true (18 minute per-file limit)\n'
+    else
+      printf 'timed_out=false\n'
+    fi
+  } > "diagnostics/${stem}.exit"
+
+  if [[ "$test_exit" -eq 0 && -s coverage/lcov.info ]]; then
+    cp coverage/lcov.info "coverage/integration/${stem}.lcov"
+    reports+=(--add-tracefile "coverage/integration/${stem}.lcov")
+    echo "coverage_generated=true" >> "diagnostics/${stem}.exit"
+  else
+    failures=$((failures + 1))
+    echo "coverage_generated=false" >> "diagnostics/${stem}.exit"
+    echo "::error file=$test_file::Android integration test failed or produced no LCOV (exit $test_exit)."
+  fi
+done
+
+printf 'test_files=%s\n' "${#tests[@]}" > diagnostics/android-integration-summary.txt
+printf 'failed_files=%s\n' "$failures" >> diagnostics/android-integration-summary.txt
+if [[ "${#reports[@]}" -gt 0 ]]; then
+  lcov --rc branch_coverage=1 "${reports[@]}" --output-file coverage/integration/merged-integration.lcov
+  lcov --rc branch_coverage=1 --summary coverage/integration/merged-integration.lcov
+  echo "coverage_generated=true" >> diagnostics/android-integration-summary.txt
+else
+  echo "coverage_generated=false" >> diagnostics/android-integration-summary.txt
 fi
 
-if [[ ! -s coverage/lcov.info ]]; then
-  echo "coverage_generated=false" >> diagnostics/android-integration-all.exit
-  echo "::error::Android integration suite passed but generated no LCOV report."
+if [[ "$failures" -ne 0 ]]; then
+  echo "::error::One or more Android integration files failed. See per-file diagnostics."
   exit 1
 fi
-
-cp coverage/lcov.info coverage/integration/merged-integration.lcov
-echo "coverage_generated=true" >> diagnostics/android-integration-all.exit
-lcov --rc branch_coverage=1 --summary coverage/integration/merged-integration.lcov
