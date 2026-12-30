@@ -64,13 +64,13 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      # Resolve Android SDK/NDK/CMake and warm the Gradle app build before
-      # starting the emulator. This avoids a cold native build competing with
-      # the emulator for CPU, memory and ADB responsiveness.
-      - name: Prebuild Android debug APK before emulator startup
-        run: flutter build apk --debug
+      # Build the lightweight guest smoke entrypoint before emulator startup.
+      # The smoke runner then installs and launches the APK with adb directly,
+      # avoiding Flutter's instrumentation/Gradle runner inside the emulator session.
+      - name: Prebuild lightweight Android guest smoke APK
+        run: flutter build apk --debug --target tool/android_smoke/main.dart
 
-      - name: Run one short Android launch smoke test
+      - name: Install and launch Android guest smoke APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -78,8 +78,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           cores: 2
-          ram-size: 2048M
-          heap-size: 384M
+          ram-size: 4096M
+          heap-size: 512M
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
