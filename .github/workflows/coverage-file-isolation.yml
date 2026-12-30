@@ -298,10 +298,29 @@ jobs:
           lcov --rc branch_coverage=1 --summary coverage/lcov.info
           echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
 
-      - name: Upload merged project coverage
+      - name: Install Coverde coverage analyzer
+        run: dart pub global activate coverde
+
+      - name: Generate uncovered-line and HTML coverage reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.pub-cache/bin:$PATH"
+          coverde report console \
+            --input coverage/lcov.info \
+            --file-coverage-log-level line-content \
+            | tee coverage/uncovered-lines.txt
+          coverde report lcov-html \
+            --input coverage/lcov.info \
+            --output coverage/html/
+
+      - name: Upload merged project coverage and analysis reports
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-merged-isolated-coverage
-          path: coverage/lcov.info
+          path: |
+            coverage/lcov.info
+            coverage/uncovered-lines.txt
+            coverage/html/
           if-no-files-found: error
           retention-days: 14
