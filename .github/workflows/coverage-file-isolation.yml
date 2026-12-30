@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - diagnostic/coverage-isolate-all-test-files
+      - test/coverage-completion
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
       - 'test/**'
