@@ -328,7 +328,7 @@ jobs:
           name: coverage-integration-android
           path: |
             diagnostics/
-            coverage/integration/
+            coverage/integration/merged-integration.lcov
           if-no-files-found: warn
           retention-days: 14
 
@@ -362,7 +362,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p coverage
-          mapfile -t reports < <(find coverage-artifacts -type f -name '*.lcov' | sort)
+          mapfile -t reports < <(find coverage-artifacts -type f \\( -path '*/coverage/isolation/*.lcov' -o -name 'merged-integration.lcov' \\) | sort)
           if [ "${#reports[@]}" -eq 0 ]; then
             echo "::error::No per-file LCOV reports were downloaded"
             exit 1
