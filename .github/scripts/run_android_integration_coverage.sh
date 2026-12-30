@@ -36,43 +36,35 @@ tests=(
   integration_test/phone_auth_emulator_test.dart
   integration_test/visual_screenshots_test.dart
 )
-failures=0
-for test_file in "${tests[@]}"; do
-  name="${test_file##*/}"
-  log="diagnostics/${name%.dart}.log"
-  rm -f coverage/lcov.info
-  set +e
-  timeout --signal=TERM --kill-after=30s 15m flutter test --coverage --branch-coverage --concurrency=1 "$test_file" -d emulator-5554 --reporter expanded 2>&1 | tee "$log"
-  test_exit=${PIPESTATUS[0]}
-  set -e
-  printf 'test_exit=%s\n' "$test_exit" > "diagnostics/${name%.dart}.exit"
-  if [[ "$test_exit" -ne 0 ]]; then
-    failures=$((failures + 1))
-    echo "coverage_generated=false" >> "diagnostics/${name%.dart}.exit"
-    continue
-  fi
-  if [[ -s coverage/lcov.info ]]; then
-    cp coverage/lcov.info "coverage/integration/${name%.dart}.lcov"
-    echo "coverage_generated=true" >> "diagnostics/${name%.dart}.exit"
-  else
-    echo "::error::Integration test passed but generated no LCOV: $test_file"
-    failures=$((failures + 1))
-    echo "coverage_generated=false" >> "diagnostics/${name%.dart}.exit"
-  fi
-done
 
-echo "failed_integration_files=$failures"
-if [[ "$failures" -ne 0 ]]; then
+# One Flutter invocation is intentional: the TCG-backed Android emulator is
+# extremely slow to build/install on hosted runners. Rebuilding/reinstalling
+# once per test file consumed most of the previous 15-minute command budget
+# and repeatedly destabilized adb. A single invocation builds and installs
+# the instrumentation APK once, then executes all four test files on one
+# persistent emulator, producing one truthful combined LCOV report.
+log="diagnostics/android-integration-all.log"
+set +e
+timeout --signal=TERM --kill-after=60s 60m flutter test \
+  --coverage --branch-coverage \
+  "${tests[@]}" -d emulator-5554 --reporter expanded 2>&1 | tee "$log"
+test_exit=${PIPESTATUS[0]}
+set -e
+printf 'test_exit=%s\n' "$test_exit" > diagnostics/android-integration-all.exit
+printf 'test_files=%s\n' "${#tests[@]}" >> diagnostics/android-integration-all.exit
+
+if [[ "$test_exit" -ne 0 ]]; then
+  echo "coverage_generated=false" >> diagnostics/android-integration-all.exit
+  echo "::error::Android integration test suite failed (exit $test_exit). See diagnostics/android-integration-all.log."
+  exit "$test_exit"
+fi
+
+if [[ ! -s coverage/lcov.info ]]; then
+  echo "coverage_generated=false" >> diagnostics/android-integration-all.exit
+  echo "::error::Android integration suite passed but generated no LCOV report."
   exit 1
 fi
-mapfile -t reports < <(find coverage/integration -type f -name '*.lcov' | sort)
-if [[ "${#reports[@]}" -eq 0 ]]; then
-  echo "::error::No integration LCOV reports were generated."
-  exit 1
-fi
-args=()
-for report in "${reports[@]}"; do
-  args+=(--add-tracefile "$report")
-done
-lcov --rc branch_coverage=1 "${args[@]}" --output-file coverage/integration/merged-integration.lcov
+
+cp coverage/lcov.info coverage/integration/merged-integration.lcov
+echo "coverage_generated=true" >> diagnostics/android-integration-all.exit
 lcov --rc branch_coverage=1 --summary coverage/integration/merged-integration.lcov
