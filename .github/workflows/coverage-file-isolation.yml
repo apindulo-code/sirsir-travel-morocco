@@ -8,6 +8,7 @@ on:
       - test/coverage-completion
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
+      - '.github/scripts/**'
       - 'test/**'
       - 'integration_test/**'
       - 'lib/**'
