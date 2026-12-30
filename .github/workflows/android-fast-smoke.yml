@@ -83,7 +83,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           script: bash scripts/ci/android_fast_smoke.sh
 
       - name: Capture Android diagnostics after failure
@@ -91,9 +91,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p build/android-smoke-diagnostics
-          timeout 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
-          timeout 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
-          timeout 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
+          timeout --foreground 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
+          timeout --foreground 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
+          timeout --foreground 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
 
       - name: Upload Android smoke diagnostics
         if: always()
