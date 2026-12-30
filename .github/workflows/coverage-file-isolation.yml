@@ -239,6 +239,8 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: bash .github/scripts/run_android_integration_coverage.sh
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
 
       - name: Upload integration coverage and diagnostics
         if: always()
