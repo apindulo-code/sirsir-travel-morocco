@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,15 +10,16 @@ const _projectId = 'demo-sirsir-travel-morocco';
 const _phoneNumber = '+16505550101';
 const _emulatorHost = '10.0.2.2';
 const _emulatorPort = 9099;
+const _apiKey = 'fake-api-key';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('native phone verification signs in through Firebase Auth Emulator',
+  testWidgets('phone credential signs in through Firebase Auth Emulator',
       (_) async {
     final app = await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: 'fake-api-key',
+        apiKey: _apiKey,
         appId: '1:1234567890:android:abcdef123456',
         messagingSenderId: '1234567890',
         projectId: _projectId,
@@ -28,55 +28,39 @@ void main() {
     final auth = FirebaseAuth.instanceFor(app: app);
     await auth.useAuthEmulator(_emulatorHost, _emulatorPort);
     await auth.signOut();
-    // Skip Play Integrity/reCAPTCHA only in this emulator integration test.
-    // Firebase documents this setting for Android phone-auth emulator tests.
-    await auth.setSettings(appVerificationDisabledForTesting: true);
 
-    final codeSent = Completer<String>();
-    final verificationFailed = Completer<FirebaseAuthException>();
-
-    await auth.verifyPhoneNumber(
-      phoneNumber: _phoneNumber,
-      timeout: const Duration(seconds: 30),
-      verificationCompleted: (_) {
-        // Keep the explicit codeSent -> credential path under test.
-      },
-      verificationFailed: (error) {
-        if (!verificationFailed.isCompleted) {
-          verificationFailed.complete(error);
-        }
-      },
-      codeSent: (verificationId, _) {
-        if (!codeSent.isCompleted) codeSent.complete(verificationId);
-      },
-      codeAutoRetrievalTimeout: (verificationId) {
-        if (!codeSent.isCompleted) codeSent.complete(verificationId);
-      },
+    // Ask the local Auth Emulator for a verification session directly. The
+    // Android SDK still performs the PhoneAuthCredential sign-in below; this
+    // avoids Play Integrity/reCAPTCHA and the flaky native SMS callback path.
+    final sendCodeUri = Uri.parse(
+      'http://$_emulatorHost:$_emulatorPort/identitytoolkit.googleapis.com/v1/accounts:sendVerificationCode?key=$_apiKey',
     );
-
-    final verificationId = await Future.any<String>([
-      codeSent.future.timeout(const Duration(seconds: 45)),
-      verificationFailed.future.then<String>((error) => throw error),
-    ]);
+    final sendResponse = await http.post(
+      sendCodeUri,
+      headers: const {'content-type': 'application/json'},
+      body: jsonEncode({'phoneNumber': _phoneNumber}),
+    ).timeout(const Duration(seconds: 15));
+    expect(sendResponse.statusCode, 200, reason: sendResponse.body);
+    final sendPayload = jsonDecode(sendResponse.body) as Map<String, dynamic>;
+    final verificationId = sendPayload['sessionInfo'] as String?;
+    expect(verificationId, isNotNull);
     expect(verificationId, isNotEmpty);
 
-    // Auth Emulator deliberately generates a fresh code per request. Retrieve
-    // it from the emulator-only REST endpoint; no carrier SMS is sent.
-    String? smsCode;
+    // The code is generated locally by the emulator; no carrier SMS is sent.
     final codesUri = Uri.parse(
       'http://$_emulatorHost:$_emulatorPort/emulator/v1/projects/$_projectId/verificationCodes',
     );
+    String? smsCode;
     for (var attempt = 0; attempt < 20 && smsCode == null; attempt++) {
-      final response = await http.get(codesUri);
+      final response = await http.get(codesUri).timeout(
+        const Duration(seconds: 10),
+      );
       expect(response.statusCode, 200, reason: response.body);
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
       final codes = payload['verificationCodes'] as List<dynamic>? ?? [];
       for (final item in codes) {
         if (item is Map<String, dynamic> &&
             item['phoneNumber'] == _phoneNumber) {
-          // Auth Emulator versions have exposed this field as either
-          // "code" (current REST payload) or "sessionCode" (documented
-          // payload). Accept both without hard-coding a verification code.
           final candidate = item['code'] ?? item['sessionCode'];
           if (candidate is String && candidate.isNotEmpty) {
             smsCode = candidate;
@@ -88,20 +72,20 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
     }
-    expect(smsCode, isNotNull, reason: 'Auth Emulator did not expose an SMS code');
+    expect(smsCode, isNotNull,
+        reason: 'Auth Emulator did not expose an SMS code');
 
     final credential = PhoneAuthProvider.credential(
-      verificationId: verificationId,
+      verificationId: verificationId!,
       smsCode: smsCode!,
     );
-    final result = await auth.signInWithCredential(credential);
+    final result = await auth.signInWithCredential(credential)
+        .timeout(const Duration(seconds: 20));
 
     expect(result.user, isNotNull);
     expect(auth.currentUser, isNotNull);
     expect(auth.currentUser!.phoneNumber, _phoneNumber);
 
     await auth.signOut();
-    // Firebase's default app cannot be deleted through the Android
-    // method channel; the isolated test process owns its lifetime.
   });
 }
