@@ -8,7 +8,7 @@ import 'package:integration_test/integration_test.dart';
 
 const _projectId = 'demo-sirsir-travel-morocco';
 const _phoneNumber = '+16505550101';
-const _emulatorHost = '10.0.2.2';
+const _emulatorHost = '127.0.0.1';
 const _emulatorPort = 9099;
 const _apiKey = 'fake-api-key';
 
