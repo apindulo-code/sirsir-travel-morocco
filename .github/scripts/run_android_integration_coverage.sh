@@ -30,6 +30,19 @@ if [[ "$ready" != "1" ]]; then
   exit 1
 fi
 
+# Route Android guest loopback to the host Auth Emulator. This avoids relying
+# on the emulator host alias (10.0.2.2), which was unreachable in CI diagnostics.
+if ! adb -s emulator-5554 reverse tcp:9099 tcp:9099; then
+  echo "::error::Could not establish adb reverse for Firebase Auth Emulator."
+  adb devices -l || true
+  exit 1
+fi
+adb -s emulator-5554 reverse --list | tee diagnostics/adb-reverse.txt
+if ! grep -q "tcp:9099 tcp:9099" diagnostics/adb-reverse.txt; then
+  echo "::error::ADB reverse mapping for Firebase Auth Emulator was not confirmed."
+  exit 1
+fi
+
 # android_launch_smoke_test duplicates the dedicated direct-ADB Fast Smoke
 # check. It passed its assertion but hung in integration_test tearDownAll on
 # the previous run, so the dedicated smoke workflow owns this check now.
