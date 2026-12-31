@@ -25,9 +25,11 @@ void main() {
         projectId: _projectId,
       ),
     );
+    debugPrint('AUTH: Firebase app initialized');
     final auth = FirebaseAuth.instanceFor(app: app);
     await auth.useAuthEmulator(_emulatorHost, _emulatorPort);
     await auth.signOut();
+    debugPrint('AUTH: SDK connected to local Auth Emulator');
 
     // Ask the local Auth Emulator for a verification session directly. The
     // Android SDK still performs the PhoneAuthCredential sign-in below; this
@@ -41,6 +43,7 @@ void main() {
       body: jsonEncode({'phoneNumber': _phoneNumber}),
     ).timeout(const Duration(seconds: 15));
     expect(sendResponse.statusCode, 200, reason: sendResponse.body);
+    debugPrint('AUTH: emulator verification session created');
     final sendPayload = jsonDecode(sendResponse.body) as Map<String, dynamic>;
     final verificationId = sendPayload['sessionInfo'] as String?;
     expect(verificationId, isNotNull);
@@ -75,6 +78,7 @@ void main() {
     expect(smsCode, isNotNull,
         reason: 'Auth Emulator did not expose an SMS code');
 
+    debugPrint('AUTH: local SMS code retrieved');
     final credential = PhoneAuthProvider.credential(
       verificationId: verificationId!,
       smsCode: smsCode!,
@@ -82,6 +86,7 @@ void main() {
     final result = await auth.signInWithCredential(credential)
         .timeout(const Duration(seconds: 20));
 
+    debugPrint('AUTH: native Firebase SDK accepted phone credential');
     expect(result.user, isNotNull);
     expect(auth.currentUser, isNotNull);
     expect(auth.currentUser!.phoneNumber, _phoneNumber);
