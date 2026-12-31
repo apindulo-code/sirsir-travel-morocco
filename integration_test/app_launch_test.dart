@@ -66,8 +66,11 @@ void main() {
         // here isolates guest navigation from map/chart/animation GPU load.
         showTravelDashboard: false,
       ));
+      debugPrint('E2E: pumpWidget returned; guest widget tree attached');
       await tester.pump(const Duration(milliseconds: 800));
+      debugPrint('E2E: first settling frame completed');
       await tester.pump();
+      debugPrint('E2E: initial frame sequence completed');
 
       // The current carousel renders destination city/name, not the retired
       // marketing tagline. Assert stable home-shell content and the carousel key.
