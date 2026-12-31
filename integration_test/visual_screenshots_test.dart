@@ -16,13 +16,18 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     app.appLanguage.value = 'ar';
     app.firebaseReady = false;
+    debugPrint('VISUAL: converting Flutter surface to image');
     await binding.convertFlutterSurfaceToImage();
+    debugPrint('VISUAL: surface conversion completed');
 
+    debugPrint('VISUAL: attaching guest app widget tree');
     await tester.pumpWidget(const app.SirSirApp(
       useMockData: true,
       showTravelDashboard: false,
     ));
+    debugPrint('VISUAL: guest app pumpWidget returned');
     await tester.pump(const Duration(milliseconds: 900));
+    debugPrint('VISUAL: initial guest frame completed');
     expect(find.byType(app.HomeScreen), findsOneWidget);
     expect(find.text('سير سير للسياحة في المغرب'), findsOneWidget);
     await binding.takeScreenshot('00-home-guest');
