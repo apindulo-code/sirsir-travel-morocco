@@ -244,7 +244,7 @@ jobs:
           properties = Path("android/gradle.properties")
           settings = properties.read_text(encoding="utf-8")
           settings = re.sub(
-              r"(?m)^org\\.gradle\\.jvmargs=.*$",
+              r"(?m)^org\.gradle\.jvmargs=.*$",
               "org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=2",
               settings,
           )
