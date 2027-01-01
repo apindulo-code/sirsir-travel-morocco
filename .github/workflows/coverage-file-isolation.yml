@@ -275,16 +275,19 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Auth integration uses the local Firebase Emulator over ADB reverse;
+          # Google Play services are not required. AOSP avoids background GMS
+          # startup/ANRs and leaves more CPU for Flutter instrumentation.
+          target: default
           arch: x86_64
           profile: pixel_2
-          cores: 2
-          ram-size: 2048M
-          heap-size: 256M
-          disable-linux-hw-accel: true
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 900
           script: bash .github/scripts/run_android_integration_coverage.sh
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
