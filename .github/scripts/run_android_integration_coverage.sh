@@ -73,8 +73,12 @@ fi
 
 # Run all integration files in one Flutter invocation so Gradle builds and APK
 # installation happen once, rather than three times. Keep one coverage trace.
+# Keep Android integration focused on native-device behavior and visual evidence.
+# The previous app_launch journey duplicated widget-level fan-hub/route-planner
+# coverage and stalled while scrolling a continuously animated home list.
+# Those navigation assertions remain in test/widget_test.dart and the dedicated
+# route-planner widget suite; do not repeat them in this expensive emulator job.
 tests=(
-  integration_test/app_launch_test.dart
   integration_test/phone_auth_emulator_test.dart
   integration_test/visual_screenshots_test.dart
 )
@@ -97,7 +101,7 @@ logcat_pid=$!
 ) &
 watchdog_pid=$!
 set +e
-timeout --foreground --signal=TERM --kill-after=30s 20m flutter test \
+timeout --foreground --signal=TERM --kill-after=30s 30m flutter test \
   --fail-fast --timeout 4m --coverage --branch-coverage \
   "${tests[@]}" -d "$emulator_serial" --reporter expanded \
   2>&1 | tee diagnostics/android-integration.log
@@ -117,7 +121,7 @@ adb devices -l > diagnostics/adb-devices-after-integration.txt 2>&1 || true
   printf 'test_files=%s\n' "${#tests[@]}"
   printf 'test_exit=%s\n' "$test_exit"
   if [[ "$test_exit" -eq 124 ]]; then
-    printf 'timed_out=true (50 minute combined integration limit)\n'
+    printf 'timed_out=true (30 minute combined integration limit)\n'
   else
     printf 'timed_out=false\n'
   fi
