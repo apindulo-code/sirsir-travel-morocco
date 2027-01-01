@@ -326,6 +326,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Checkout repository for source-aware coverage analysis
+        uses: actions/checkout@v7
+
       - name: Set up Flutter SDK for coverage reporting
         uses: subosito/flutter-action@v2
         with:
