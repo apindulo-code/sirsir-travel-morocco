@@ -367,6 +367,9 @@ jobs:
           done
           lcov --rc branch_coverage=1 "${args[@]}" --output-file coverage/lcov.info
           echo "Merged LCOV inputs: ${#reports[@]}"
+          # Normalize absolute runner paths to repository-relative paths.
+          # Coverde resolves SF records against the checked-out workspace.
+          sed -i "s#^SF:${GITHUB_WORKSPACE}/#SF:#" coverage/lcov.info
           lcov --rc branch_coverage=1 --summary coverage/lcov.info
           echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
 
