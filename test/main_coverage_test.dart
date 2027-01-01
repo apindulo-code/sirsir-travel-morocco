@@ -253,9 +253,9 @@ void main() {
 
     await tester.tap(find.byTooltip('المفضلة'));
     await tester.pump(const Duration(milliseconds: 500));
-    // The dedicated FavoritesScreen test verifies the empty-state content.
-    // Here we assert navigation itself, avoiding a timing-dependent FutureBuilder assertion.
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('المفضلة')), findsOneWidget);
+    // Assert the destination widget directly; its AppBar title may be
+    // rebuilt after the route transition and is covered by the screen test.
+    expect(find.byType(FavoritesScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 500));
 
