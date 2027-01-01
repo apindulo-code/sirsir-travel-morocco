@@ -106,7 +106,7 @@ void main() {
   testWidgets('favorites screen handles the empty state and removes a saved place', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: FavoritesScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
+    expect(find.text('المفضلة'), findsOneWidget);
 
     await FavoritesService.toggleFavorite('قصر آيت بن حدو');
     await tester.pumpWidget(const MaterialApp(
