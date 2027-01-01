@@ -324,8 +324,15 @@ jobs:
     needs: [isolate, integration-coverage]
     if: success()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
+      - name: Set up Flutter SDK for coverage reporting
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
       - name: Download all per-file coverage artifacts
         uses: actions/download-artifact@v7
         with:
@@ -364,7 +371,7 @@ jobs:
           echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
 
       - name: Install Coverde coverage analyzer
-        run: dart pub global activate coverde
+        run: flutter pub global activate coverde
 
       - name: Generate uncovered-line and HTML coverage reports
         shell: bash
