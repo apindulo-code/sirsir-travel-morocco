@@ -252,13 +252,13 @@ void main() {
     ));
 
     await tester.tap(find.byTooltip('المفضلة'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     await tester.tap(find.byTooltip('حجوزاتي'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ONCF'), findsOneWidget);
     expect(find.text('CTM'), findsOneWidget);
     expect(find.text('RAM'), findsOneWidget);
