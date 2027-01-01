@@ -22,12 +22,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Check out photo-library branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: feature/v2.5-photo-library
           fetch-depth: 0
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install image dependencies
@@ -41,7 +41,7 @@ jobs:
         run: python scripts/download_photo_library.py
       - name: Preserve partial download results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: photo-library-results
           path: |
