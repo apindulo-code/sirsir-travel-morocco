@@ -18,6 +18,7 @@ void main() {
 
   testWidgets('phone credential signs in through Firebase Auth Emulator',
       (_) async {
+    debugPrint('AUTH: initializing Firebase Core');
     final app = await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: _apiKey,
@@ -25,11 +26,13 @@ void main() {
         messagingSenderId: '1234567890',
         projectId: _projectId,
       ),
-    );
+    ).timeout(const Duration(seconds: 45));
     debugPrint('AUTH: Firebase app initialized');
     final auth = FirebaseAuth.instanceFor(app: app);
-    await auth.useAuthEmulator(_emulatorHost, _emulatorPort);
-    await auth.signOut();
+    await auth
+        .useAuthEmulator(_emulatorHost, _emulatorPort)
+        .timeout(const Duration(seconds: 20));
+    await auth.signOut().timeout(const Duration(seconds: 15));
     debugPrint('AUTH: SDK connected to local Auth Emulator');
 
     // Ask the local Auth Emulator for a verification session directly. The
@@ -92,6 +95,6 @@ void main() {
     expect(auth.currentUser, isNotNull);
     expect(auth.currentUser!.phoneNumber, _phoneNumber);
 
-    await auth.signOut();
+    await auth.signOut().timeout(const Duration(seconds: 15));
   });
 }
