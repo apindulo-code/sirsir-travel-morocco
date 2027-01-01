@@ -249,9 +249,9 @@ jobs:
               settings,
           )
           if "org.gradle.jvmargs=" not in settings:
-              settings += "\\norg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=2\\n"
+              settings += "\norg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=2\n"
           if "org.gradle.workers.max=" not in settings:
-              settings += "org.gradle.workers.max=2\\n"
+              settings += "org.gradle.workers.max=2\n"
           properties.write_text(settings, encoding="utf-8")
           PY
 
