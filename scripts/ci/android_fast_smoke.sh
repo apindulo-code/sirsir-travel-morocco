@@ -70,10 +70,10 @@ adb_bounded 180 -s "$EMULATOR_SERIAL" install -r "$APK"
 adb_bounded 30 -s "$EMULATOR_SERIAL" shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
 
 launched=0
-for attempt in $(seq 1 30); do
+for attempt in $(seq 1 8); do
   # Verify the guest app process without repeatedly invoking dumpsys, which can
   # stall on a cold emulator and exhaust the smoke action's execution window.
-  pid="$(adb_bounded 5 -s "$EMULATOR_SERIAL" shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)"
+  pid="$(adb_bounded 3 -s "$EMULATOR_SERIAL" shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)"
   if [[ -n "$pid" ]]; then
     launched=1
     break
@@ -89,8 +89,8 @@ fi
 
 sleep 8
 pid_after="$(adb_bounded 5 -s "$EMULATOR_SERIAL" shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)"
-adb_bounded 20 -s "$EMULATOR_SERIAL" logcat -d -t 4000 > "$DIAGNOSTICS/logcat-after-launch.txt" 2>&1 || true
-adb_bounded 30 -s "$EMULATOR_SERIAL" exec-out screencap -p > "$DIAGNOSTICS/android-smoke-screen.png"
+adb_bounded 8 -s "$EMULATOR_SERIAL" logcat -d -t 2000 > "$DIAGNOSTICS/logcat-after-launch.txt" 2>&1 || true
+adb_bounded 10 -s "$EMULATOR_SERIAL" exec-out screencap -p > "$DIAGNOSTICS/android-smoke-screen.png"
 
 if [[ -z "$pid_after" ]]; then
   echo "::error title=APP_CRASHED_AFTER_LAUNCH::The app process did not remain alive after launch."
