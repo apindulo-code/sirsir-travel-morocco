@@ -5,7 +5,17 @@ mkdir -p diagnostics coverage/integration
 npm install --global firebase-tools
 firebase emulators:start --only auth --project demo-sirsir-travel-morocco > diagnostics/firebase-auth-emulator.log 2>&1 &
 firebase_pid=$!
+logcat_pid=""
+watchdog_pid=""
 cleanup() {
+  if [[ -n "$logcat_pid" ]]; then
+    kill "$logcat_pid" 2>/dev/null || true
+    wait "$logcat_pid" 2>/dev/null || true
+  fi
+  if [[ -n "$watchdog_pid" ]]; then
+    kill "$watchdog_pid" 2>/dev/null || true
+    wait "$watchdog_pid" 2>/dev/null || true
+  fi
   kill "$firebase_pid" 2>/dev/null || true
   wait "$firebase_pid" 2>/dev/null || true
 }
@@ -71,14 +81,34 @@ tests=(
 rm -f coverage/lcov.info
 echo "===== ANDROID INTEGRATION: ${tests[*]} ====="
 adb -s "$emulator_serial" logcat -c
+# Stream device logs while the emulator is alive; post-failure adb calls cannot
+# recover logcat after an emulator process crash.
+adb -s "$emulator_serial" logcat -v threadtime > diagnostics/android-logcat-live.log 2>&1 &
+logcat_pid=$!
+(
+  while sleep 30; do
+    {
+      echo "===== $(date -u +%FT%TZ) runner snapshot ====="
+      free -h
+      ps -eo pid,ppid,rss,comm --sort=-rss | head -n 15
+      adb devices -l
+    } >> diagnostics/runner-resource-watch.log 2>&1
+  done
+) &
+watchdog_pid=$!
 set +e
-timeout --signal=TERM --kill-after=30s 50m flutter test \
-  --coverage --branch-coverage \
+timeout --foreground --signal=TERM --kill-after=30s 20m flutter test \
+  --fail-fast --timeout 4m --coverage --branch-coverage \
   "${tests[@]}" -d "$emulator_serial" --reporter expanded \
   2>&1 | tee diagnostics/android-integration.log
 test_exit=${PIPESTATUS[0]}
 set -e
 
+kill "$logcat_pid" "$watchdog_pid" 2>/dev/null || true
+wait "$logcat_pid" 2>/dev/null || true
+wait "$watchdog_pid" 2>/dev/null || true
+logcat_pid=""
+watchdog_pid=""
 adb -s "$emulator_serial" logcat -d -t 5000 > diagnostics/android-logcat-after-integration.log 2>&1 || true
 adb -s "$emulator_serial" shell dumpsys activity activities > diagnostics/android-activities-after-integration.txt 2>&1 || true
 adb devices -l > diagnostics/adb-devices-after-integration.txt 2>&1 || true
