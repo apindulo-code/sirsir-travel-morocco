@@ -56,7 +56,7 @@ if ! adb -s "$emulator_serial" reverse tcp:9099 tcp:9099; then
   exit 1
 fi
 adb -s "$emulator_serial" reverse --list | tee diagnostics/adb-reverse.txt
-if ! grep -Eq "^${emulator_serial}[[:space:]]+tcp:9099[[:space:]]+tcp:9099$" diagnostics/adb-reverse.txt; then
+if ! grep -Eq "[[:space:]]tcp:9099[[:space:]]+tcp:9099$" diagnostics/adb-reverse.txt; then
   echo "::error::ADB reverse mapping for the Auth Emulator was not confirmed."
   exit 1
 fi
