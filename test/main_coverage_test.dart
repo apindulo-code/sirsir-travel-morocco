@@ -240,4 +240,30 @@ void main() {
     expect(find.text('النقل والوصول'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('home toolbar opens favorites and official bookings destinations', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(
+      home: HomeScreen(useMockData: true, showTravelDashboard: false),
+    ));
+
+    await tester.tap(find.byTooltip('المفضلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد أماكن مفضلة بعد'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('حجوزاتي'));
+    await tester.pumpAndSettle();
+    expect(find.text('ONCF'), findsOneWidget);
+    expect(find.text('CTM'), findsOneWidget);
+    expect(find.text('RAM'), findsOneWidget);
+    expect(find.text('ADM'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
