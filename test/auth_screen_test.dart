@@ -438,6 +438,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('rejects an SMS code shorter than six digits before authentication',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    authService = _CodeSentAuthService(testAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: testAuth);
+
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Phone number'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '+212600000000');
+    await tester.tap(find.text('Send verification code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.enterText(find.byType(TextField).last, '123');
+    await tester.tap(find.text('Verify code'));
+    await tester.pump();
+    expect(find.text('Enter the 6-digit verification code.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('maps an invalid SMS verification code to a safe Firebase message',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    authService = _FailingSmsCodeAuthService(testAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: testAuth);
+
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Phone number'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '+212600000000');
+    await tester.tap(find.text('Send verification code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.enterText(find.byType(TextField).last, '123456');
+    await tester.tap(find.text('Verify code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('The verification code is incorrect or has expired.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 class _FailingAuthService extends AuthService {
@@ -535,5 +580,17 @@ class _CodeSentAuthService extends AuthService {
     int? forceResendingToken,
   }) async {
     onCodeSent('test-verification-id', 7);
+  }
+}
+
+class _FailingSmsCodeAuthService extends _CodeSentAuthService {
+  _FailingSmsCodeAuthService(MockFirebaseAuth auth) : super(auth);
+
+  @override
+  Future<UserCredential> signInWithSmsCode({
+    required String verificationId,
+    required String smsCode,
+  }) async {
+    throw FirebaseAuthException(code: 'invalid-verification-code');
   }
 }
