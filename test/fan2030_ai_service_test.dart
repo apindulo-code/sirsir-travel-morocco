@@ -147,5 +147,118 @@ void main() {
       await expectLater(service.ask(message: 'Hello', language: 'en'), throwsA(isA<Fan2030AiException>()));
       service.dispose();
     });
+
+    test('handles token provider errors and missing or blank tokens without HTTP calls', () async {
+      var requests = 0;
+      final providers = <Future<String?> Function()>[
+        () async => throw StateError('private token error'),
+        () async => null,
+        () async => '',
+        () async => '   ',
+      ];
+      for (final provider in providers) {
+        final service = Fan2030AiService(
+          client: MockClient((_) async { requests++; return http.Response('{}', 200); }),
+          endpoint: 'https://worker.example.test/api/chat',
+          tokenProvider: provider,
+        );
+        await expectLater(
+          service.ask(message: 'Hello', language: 'en'),
+          throwsA(isA<Fan2030AiException>()),
+        );
+        service.dispose();
+      }
+      expect(requests, 0);
+    });
+
+    test('rejects endpoints containing embedded credentials before token retrieval', () async {
+      var tokenCalls = 0;
+      final service = Fan2030AiService(
+        client: MockClient((_) async => http.Response('{}', 200)),
+        endpoint: 'https://user:password@worker.example.test/api/chat',
+        tokenProvider: () async { tokenCalls++; return 'token'; },
+      );
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>()),
+      );
+      expect(tokenCalls, 0);
+      service.dispose();
+    });
+
+    test('maps all allow-listed Worker errors without leaking provider details', () async {
+      const codes = <String>[
+        'assistant_unavailable', 'unauthorized',
+        'authentication_service_unavailable', 'rate_limited',
+        'upstream_timeout', 'provider_quota_exceeded',
+      ];
+      for (final code in codes) {
+        final service = Fan2030AiService(
+          client: MockClient((_) async => http.Response(
+            jsonEncode({'error': code, 'provider_detail': 'must-not-leak'}), 503,
+          )),
+          endpoint: 'https://worker.example.test/api/chat',
+          tokenProvider: () async => 'token',
+        );
+        await expectLater(
+          service.ask(message: 'Hello', language: 'en'),
+          throwsA(isA<Fan2030AiException>().having(
+            (e) => e.message, 'message', isNot(contains('must-not-leak')),
+          )),
+        );
+        service.dispose();
+      }
+    });
+
+    test('uses a safe status fallback for non-JSON upstream errors', () async {
+      final service = Fan2030AiService(
+        client: MockClient((_) async => http.Response('not-json', 502)),
+        endpoint: 'https://worker.example.test/api/chat',
+        tokenProvider: () async => 'token',
+      );
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>().having(
+          (e) => e.message, 'message', contains('An answer is unavailable'),
+        )),
+      );
+      service.dispose();
+    });
+
+    test('rejects malformed JSON, non-object responses and blank replies', () async {
+      for (final response in <http.Response>[
+        http.Response('{invalid', 200),
+        http.Response(jsonEncode(<String>['unexpected']), 200),
+        http.Response(jsonEncode({'reply': '  '}), 200),
+      ]) {
+        final service = Fan2030AiService(
+          client: MockClient((_) async => response),
+          endpoint: 'https://worker.example.test/api/chat',
+          tokenProvider: () async => 'token',
+        );
+        await expectLater(
+          service.ask(message: 'Hello', language: 'en'),
+          throwsA(isA<Fan2030AiException>()),
+        );
+        service.dispose();
+      }
+    });
+
+    test('converts transport failures into safe localized messages', () async {
+      final service = Fan2030AiService(
+        client: MockClient((_) async => throw Exception('private socket details')),
+        endpoint: 'https://worker.example.test/api/chat',
+        tokenProvider: () async => 'token',
+      );
+      await expectLater(
+        service.ask(message: 'Hello', language: 'en'),
+        throwsA(isA<Fan2030AiException>().having(
+          (e) => e.message, 'message',
+          allOf(contains('Could not connect'), isNot(contains('private socket details'))),
+        )),
+      );
+      service.dispose();
+    });
+
   });
 }

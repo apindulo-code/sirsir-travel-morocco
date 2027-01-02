@@ -7,8 +7,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 class RoutePlannerScreen extends StatefulWidget {
   final String language;
+  final Future<http.Response> Function(Uri uri)? routeRequest;
 
-  const RoutePlannerScreen({super.key, this.language = 'ar'});
+  const RoutePlannerScreen({
+    super.key,
+    this.language = 'ar',
+    this.routeRequest,
+  });
 
   @override
   State<RoutePlannerScreen> createState() => _RoutePlannerScreenState();
@@ -104,7 +109,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
         '${start.longitude},${start.latitude};${end.longitude},${end.latitude}'
         '?overview=full&geometries=geojson',
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 25));
+      final response = await (widget.routeRequest ?? http.get)(uri)
+          .timeout(const Duration(seconds: 25));
       if (response.statusCode != 200) throw Exception('route service unavailable');
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
       final routes = payload['routes'] as List?;

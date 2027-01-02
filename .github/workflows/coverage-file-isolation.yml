@@ -7,7 +7,11 @@ on:
       - diagnostic/coverage-isolate-all-test-files
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
+      - '.github/scripts/**'
+      - '.github/workflows/android-fast-smoke.yml'
+      - 'scripts/ci/**'
       - 'test/**'
+      - 'integration_test/**'
       - 'lib/**'
       - 'assets/images/**'
       - 'pubspec.yaml'
@@ -17,7 +21,11 @@ on:
       - main
     paths:
       - '.github/workflows/coverage-file-isolation.yml'
+      - '.github/scripts/**'
+      - '.github/workflows/android-fast-smoke.yml'
+      - 'scripts/ci/**'
       - 'test/**'
+      - 'integration_test/**'
       - 'lib/**'
       - 'assets/images/**'
       - 'pubspec.yaml'
@@ -26,6 +34,11 @@ on:
 
 permissions:
   contents: read
+
+# Avoid duplicate full coverage matrices when the same PR receives rapid CI fixes.
+concurrency:
+  group: coverage-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   isolate:
@@ -86,7 +99,7 @@ jobs:
           - shard: '24'
             files: 'test/widget_data_service_test.dart'
           - shard: '25'
-            files: 'test/widget_test.dart'
+            files: 'test/widget_test.dart test/main_coverage_test.dart'
           - shard: '26'
             files: 'test/legal_document_screen_test.dart'
           - shard: '27'
@@ -111,6 +124,14 @@ jobs:
             files: 'test/background_service_network_test.dart'
           - shard: '37'
             files: 'test/file_storage_service_io_test.dart'
+          - shard: '38'
+            files: 'test/file_storage_service_facade_test.dart'
+          - shard: '39'
+            files: 'test/route_planner_city_mapping_test.dart test/firebase_options_test.dart'
+          - shard: '40'
+            files: 'test/travel_tide_extremes_test.dart'
+          - shard: '41'
+            files: 'test/travel_dashboard_news_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -144,7 +165,7 @@ jobs:
             # Each file starts clean; never attribute a previous file\x27s LCOV to this one.
             rm -f coverage/lcov.info
             set +e
-            timeout --signal=TERM --kill-after=20s 5m flutter test --coverage --concurrency=1 "$test_file" 2>&1 | tee "$log"
+            timeout --signal=TERM --kill-after=20s 5m flutter test --coverage --branch-coverage --concurrency=1 "$test_file" 2>&1 | tee "$log"
             test_exit=${PIPESTATUS[0]}
             set -e
             echo "test_exit=$test_exit" > "diagnostics/${name%.dart}.exit"
@@ -163,7 +184,7 @@ jobs:
               echo "coverage_generated=false" >> "diagnostics/${name%.dart}.exit"
             elif [ -s coverage/lcov.info ]; then
               cp coverage/lcov.info "coverage/isolation/${name%.dart}.lcov"
-              lcov --summary coverage/lcov.info > "diagnostics/${name%.dart}-summary.txt" 2>&1 || true
+              lcov --rc branch_coverage=1 --summary coverage/lcov.info > "diagnostics/${name%.dart}-summary.txt" 2>&1 || true
               echo "coverage_generated=true" >> "diagnostics/${name%.dart}.exit"
             else
               # Pure/asset tests may pass without touching instrumented lib/ sources.
@@ -185,19 +206,150 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  integration-coverage:
+    name: Android integration coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name=sirsir_travel_morocco .
+
+      # The generated Android project is CI-only. Allow local HTTP to the
+      # Firebase Auth Emulator in this disposable test manifest; never alter
+      # the repository's production Android configuration.
+      - name: Allow cleartext only for the CI Auth Emulator
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text(encoding="utf-8")
+          if "android:usesCleartextTraffic=" not in source:
+              updated, count = re.subn(
+                  r"<application\b",
+                  '<application android:usesCleartextTraffic="true"',
+                  source,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit("Could not locate the generated Android application tag")
+              manifest.write_text(updated, encoding="utf-8")
+          print("CI-only Android manifest permits local Auth Emulator HTTP")
+
+          # Keep the disposable CI build within the GitHub-hosted runner memory
+          # budget. Gradle/Kotlin daemons otherwise compete with the emulator.
+          properties = Path("android/gradle.properties")
+          settings = properties.read_text(encoding="utf-8")
+          settings = re.sub(
+              r"(?m)^org\.gradle\.jvmargs=.*$",
+              "org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=2",
+              settings,
+          )
+          if "org.gradle.jvmargs=" not in settings:
+              settings += "\norg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:ActiveProcessorCount=2\n"
+          if "org.gradle.workers.max=" not in settings:
+              settings += "org.gradle.workers.max=2\n"
+          properties.write_text(settings, encoding="utf-8")
+          PY
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter dependencies and lcov
+        run: |
+          flutter pub get
+          sudo apt-get update
+          sudo apt-get install -y lcov
+
+      - name: Enable KVM access for Android Emulator
+        shell: bash
+        run: |
+          if [[ ! -e /dev/kvm ]]; then
+            echo "::error title=KVM_UNAVAILABLE::This GitHub-hosted runner does not expose /dev/kvm."
+            exit 1
+          fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Run every Android integration test with isolated coverage
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          # Auth integration uses the local Firebase Emulator over ADB reverse;
+          # Google Play services are not required. AOSP avoids background GMS
+          # startup/ANRs and leaves more CPU for Flutter instrumentation.
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: bash .github/scripts/run_android_integration_coverage.sh
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
+
+      - name: Upload integration coverage and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-integration-android
+          path: |
+            diagnostics/
+            coverage/integration/merged-integration.lcov
+          if-no-files-found: warn
+          retention-days: 14
+
   merge-coverage:
     name: Merge isolated LCOV reports
-    needs: isolate
+    needs: [isolate, integration-coverage]
     if: success()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
+      - name: Checkout repository for source-aware coverage analysis
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter SDK for coverage reporting
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
       - name: Download all per-file coverage artifacts
         uses: actions/download-artifact@v7
         with:
           pattern: coverage-file-isolation-shard-*
           path: coverage-artifacts
           merge-multiple: true
+
+      - name: Download Android integration coverage
+        uses: actions/download-artifact@v7
+        with:
+          name: coverage-integration-android
+          path: coverage-artifacts/integration
 
       - name: Install lcov
         run: |
@@ -209,7 +361,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p coverage
-          mapfile -t reports < <(find coverage-artifacts -type f -name '*.lcov' | sort)
+          mapfile -t reports < <(find coverage-artifacts -type f \( -path '*/coverage/isolation/*.lcov' -o -name 'merged-integration.lcov' \) | sort)
           if [ "${#reports[@]}" -eq 0 ]; then
             echo "::error::No per-file LCOV reports were downloaded"
             exit 1
@@ -218,15 +370,37 @@ jobs:
           for report in "${reports[@]}"; do
             args+=(--add-tracefile "$report")
           done
-          lcov "${args[@]}" --output-file coverage/lcov.info
+          lcov --rc branch_coverage=1 "${args[@]}" --output-file coverage/lcov.info
           echo "Merged LCOV inputs: ${#reports[@]}"
-          lcov --summary coverage/lcov.info
+          # Normalize absolute runner paths to repository-relative paths.
+          # Coverde resolves SF records against the checked-out workspace.
+          sed -i "s#^SF:${GITHUB_WORKSPACE}/#SF:#" coverage/lcov.info
+          lcov --rc branch_coverage=1 --summary coverage/lcov.info
           echo "Pure/asset tests with no instrumented lib source are intentionally represented by passing test logs, not empty LCOV files."
 
-      - name: Upload merged project coverage
+      - name: Install Coverde coverage analyzer
+        run: flutter pub global activate coverde
+
+      - name: Generate uncovered-line and HTML coverage reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.pub-cache/bin:$PATH"
+          coverde report console \
+            --input coverage/lcov.info \
+            --file-coverage-log-level line-content \
+            | tee coverage/uncovered-lines.txt
+          coverde report lcov-html \
+            --input coverage/lcov.info \
+            --output coverage/html/
+
+      - name: Upload merged project coverage and analysis reports
         uses: actions/upload-artifact@v7
         with:
           name: sirsir-merged-isolated-coverage
-          path: coverage/lcov.info
+          path: |
+            coverage/lcov.info
+            coverage/uncovered-lines.txt
+            coverage/html/
           if-no-files-found: error
           retention-days: 14

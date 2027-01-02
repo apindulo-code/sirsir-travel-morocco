@@ -24,7 +24,7 @@ jobs:
   android-smoke:
     name: Short Android guest-home smoke test
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -64,20 +64,26 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Run one short Android launch smoke test
+      # Build the lightweight guest smoke entrypoint before emulator startup.
+      # The smoke runner then installs and launches the APK with adb directly,
+      # avoiding Flutter's instrumentation/Gradle runner inside the emulator session.
+      - name: Prebuild lightweight Android guest smoke APK
+        run: flutter build apk --debug --target tool/android_smoke/main.dart
+
+      - name: Install and launch Android guest smoke APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          cores: 2
+          cores: 4
           ram-size: 4096M
           heap-size: 512M
           disable-linux-hw-accel: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           script: bash scripts/ci/android_fast_smoke.sh
 
       - name: Capture Android diagnostics after failure
@@ -85,9 +91,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p build/android-smoke-diagnostics
-          timeout 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
-          timeout 25s adb -s emulator-5554 logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
-          timeout 15s adb -s emulator-5554 shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
+          timeout --foreground 15s adb devices -l > build/android-smoke-diagnostics/adb-devices-after-failure.txt 2>&1 || true
+          serial="$(adb devices | awk 'NR > 1 && $2 == "device" && $1 ~ /^emulator-/ { print $1; exit }')"
+          if [[ -n "$serial" ]]; then
+            timeout --foreground 25s adb -s "$serial" logcat -d -t 2000 > build/android-smoke-diagnostics/logcat-after-failure.txt 2>&1 || true
+            timeout --foreground 15s adb -s "$serial" shell getprop > build/android-smoke-diagnostics/getprop-after-failure.txt 2>&1 || true
+          fi
 
       - name: Upload Android smoke diagnostics
         if: always()

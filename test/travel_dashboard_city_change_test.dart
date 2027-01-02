@@ -142,4 +142,37 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'shows the safe error state when the injected travel payload is incomplete',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TickerMode(
+              enabled: false,
+              child: TravelDashboard(
+                language: 'ar',
+                useMockData: false,
+                dataLoader: ({
+                  required double latitude,
+                  required double longitude,
+                  required String city,
+                }) async => <String, dynamic>{},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      for (var attempt = 0; attempt < 10; attempt++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(find.textContaining('تعذر جلب البيانات'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
 }

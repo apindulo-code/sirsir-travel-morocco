@@ -148,4 +148,52 @@ void main() {
 
     expect(await BackgroundService.refreshWeather(client: client), isFalse);
   });
+
+  test('accepts the non-networking iOS initialization guard', () async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+
+    await expectLater(BackgroundService.initialize(), completes);
+  });
+
+  test('rejects non-numeric weather fields and invalid response shapes', () async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+
+    final responses = <http.Response>[
+      http.Response(jsonEncode({'current': 'not-an-object'}), 200),
+      http.Response(jsonEncode({'current': {'temperature_2m': 'warm', 'wind_speed_10m': 4}}), 200),
+      http.Response(jsonEncode({'current': {'temperature_2m': 20, 'wind_speed_10m': 4, 'weather_code': 'clear'}}), 200),
+    ];
+    for (final response in responses) {
+      final client = MockClient((_) async => response);
+      addTearDown(client.close);
+      expect(await BackgroundService.refreshWeather(client: client), isFalse);
+    }
+  });
+
+  test('uses the localized city path for French and Spanish refreshes', () async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+
+    for (final language in ['fr', 'es', 'de']) {
+      SharedPreferences.setMockInitialValues({
+        'travel_city': 'طنجة',
+        'app_language': language,
+      });
+      final client = MockClient((_) async => http.Response(
+        jsonEncode({'current': {
+          'temperature_2m': 21,
+          'wind_speed_10m': 8,
+          'weather_code': 1,
+        }}),
+        200,
+      ));
+      addTearDown(client.close);
+      expect(await BackgroundService.refreshWeather(client: client), isTrue);
+    }
+  });
 }

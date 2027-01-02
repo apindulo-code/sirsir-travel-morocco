@@ -22,6 +22,18 @@ void main() {
     expect(await FavoritesService.isFavorite('طنجة'), isFalse);
   });
 
+
+  test('reloadFavorites refreshes and returns persisted place names', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'favorite_places': <String>['طنجة', 'شفشاون'],
+    });
+
+    expect(
+      await FavoritesService.reloadFavorites(),
+      <String>['طنجة', 'شفشاون'],
+    );
+  });
+
   test('does not store blank place names', () async {
     expect(await FavoritesService.toggleFavorite('  '), isFalse);
     expect(await FavoritesService.getFavorites(), isEmpty);

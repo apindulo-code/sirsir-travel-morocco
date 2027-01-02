@@ -15,6 +15,7 @@ void main() {
     expect(app.tr('سير سير للسياحة في المغرب'), 'SirSir Viajes Marruecos');
     app.appLanguage.value = 'ar';
   });
+
   test('news ticker uses a readable 50-second cycle', () {
     expect(travelNewsTickerDuration, const Duration(seconds: 50));
   });
@@ -54,29 +55,28 @@ void main() {
     expect(find.text('أعلى مستوى متوقع'), findsOneWidget);
     expect(find.text('أدنى مستوى متوقع'), findsOneWidget);
     expect(find.textContaining('مؤشر تقديري'), findsOneWidget);
-    expect(
-      find.textContaining('المؤشر مبني على مستوى البحر المتوقع فقط'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('المؤشر مبني على مستوى البحر المتوقع فقط'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
   test('news ticker travels in the requested direction for each locale', () {
-    expect(
-      travelNewsTickerHorizontalOffset(isArabic: true, progress: 0, textWidth: 120, screenWidth: 360),
-      -120,
-    );
-    expect(
-      travelNewsTickerHorizontalOffset(isArabic: true, progress: 1, textWidth: 120, screenWidth: 360),
-      360,
-    );
-    expect(
-      travelNewsTickerHorizontalOffset(isArabic: false, progress: 0, textWidth: 120, screenWidth: 360),
-      360,
-    );
-    expect(
-      travelNewsTickerHorizontalOffset(isArabic: false, progress: 1, textWidth: 120, screenWidth: 360),
-      -120,
-    );
+    expect(travelNewsTickerHorizontalOffset(isArabic: true, progress: 0, textWidth: 120, screenWidth: 360), -120);
+    expect(travelNewsTickerHorizontalOffset(isArabic: true, progress: 1, textWidth: 120, screenWidth: 360), 360);
+    expect(travelNewsTickerHorizontalOffset(isArabic: false, progress: 0, textWidth: 120, screenWidth: 360), 360);
+    expect(travelNewsTickerHorizontalOffset(isArabic: false, progress: 1, textWidth: 120, screenWidth: 360), -120);
   });
 
+  test('prayer cache rejects previous-day and future timestamps and expires at six hours', () {
+    final now = DateTime(2026, 12, 29, 17);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 12), now), isTrue);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 11), now), isFalse);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 29, 17, 1), now), isFalse);
+    expect(isTravelPrayerTimesCacheFresh(DateTime(2026, 12, 28, 23, 59), now), isFalse);
+  });
+
+  test('sea gauge repaints only when its progress changes', () {
+    const original = SeaStateGaugePainter(progress: 0.25);
+    expect(original.shouldRepaint(const SeaStateGaugePainter(progress: 0.25)), isFalse);
+    expect(original.shouldRepaint(const SeaStateGaugePainter(progress: 0.75)), isTrue);
+  });
 }

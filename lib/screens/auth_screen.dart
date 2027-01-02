@@ -54,6 +54,7 @@ class _AuthScreenState extends State<AuthScreen> {
       "رمز التحقق غير صحيح أو انتهت صلاحيته.": ["The verification code is incorrect or has expired.", "Le code de vérification est incorrect ou a expiré.", "El código de verificación no es válido o ha caducado."],
       "أدخل بريدك الإلكتروني أولاً.": ["Enter your email address first.", "Saisissez d’abord votre adresse e-mail.", "Introduce primero tu correo electrónico."],
       "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": ["A password-reset link has been sent to your email.", "Un lien de réinitialisation du mot de passe a été envoyé à votre adresse e-mail.", "Hemos enviado un enlace para restablecer la contraseña a tu correo."],
+      "تعذر إرسال رابط إعادة تعيين كلمة المرور. حاول مرة أخرى.": ["Could not send the password-reset link. Please try again.", "Impossible d’envoyer le lien de réinitialisation du mot de passe. Réessayez.", "No se pudo enviar el enlace para restablecer la contraseña. Inténtalo de nuevo."],
       "حسابي": ["My account", "Mon compte", "Mi cuenta"],
       "مستخدم SirSir": ["SirSir user", "Utilisateur SirSir", "Usuario de SirSir"],
       "معلومات التطبيق": ["App information", "Informations sur l’application", "Información de la aplicación"],
@@ -262,6 +263,8 @@ class _AuthScreenState extends State<AuthScreen> {
       _message(_tr('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.'));
     } on FirebaseAuthException catch (e) {
       _message(_friendlyError(e));
+    } catch (_) {
+      _message(_tr('تعذر إرسال رابط إعادة تعيين كلمة المرور. حاول مرة أخرى.'));
     }
   }
 

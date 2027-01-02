@@ -46,7 +46,13 @@ class WidgetDataService {
     } catch (error, stackTrace) {
       // Widget failures must never interrupt the main weather dashboard.
       debugPrint('SirSir widget update failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
+      // A platform channel may return a VM-specific stack trace that Flutter's
+      // formatter cannot parse. Diagnostics must never escape this recovery path.
+      try {
+        debugPrintStack(stackTrace: stackTrace);
+      } catch (_) {
+        debugPrint('SirSir widget update stack unavailable');
+      }
     }
   }
 }
