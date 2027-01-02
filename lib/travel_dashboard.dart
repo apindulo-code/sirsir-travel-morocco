@@ -139,6 +139,10 @@ typedef TravelDashboardDataLoader = Future<Map<String, dynamic>> Function({
   required String city,
 });
 
+typedef TravelDashboardNewsLoader = Future<List<TravelNewsItem>> Function({
+  required String language,
+});
+
 class TravelDashboard extends StatefulWidget {
   const TravelDashboard({
     super.key,
@@ -148,6 +152,7 @@ class TravelDashboard extends StatefulWidget {
     this.initialCity,
     this.initialHourIndex,
     this.dataLoader,
+    this.newsLoader,
   });
 
   final String language;
@@ -162,6 +167,10 @@ class TravelDashboard extends StatefulWidget {
   /// Optional data source seam for deterministic city-refresh widget tests.
   /// Production continues to use the live weather, prayer and marine endpoints.
   final TravelDashboardDataLoader? dataLoader;
+
+  /// Optional news source seam for deterministic loading and error-state tests.
+  /// Production continues to use the live TravelNewsService by default.
+  final TravelDashboardNewsLoader? newsLoader;
 
   @override
   State<TravelDashboard> createState() => _TravelDashboardState();
@@ -418,7 +427,7 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
     // Restore the last selected city. The user can still request GPS manually.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _restoreCity();
-      if (widget.dataLoader == null) _loadNews();
+      if (widget.newsLoader != null || widget.dataLoader == null) _loadNews();
     });
   }
   @override
@@ -518,7 +527,10 @@ class _TravelDashboardState extends State<TravelDashboard> with SingleTickerProv
       });
     }
     try {
-      final items = await TravelNewsService().fetchLatest(language: widget.language);
+      final loader = widget.newsLoader;
+      final items = loader == null
+          ? await TravelNewsService().fetchLatest(language: widget.language)
+          : await loader(language: widget.language);
       if (!mounted || requestGeneration != _newsRequestGeneration) return;
       setState(() {
         headlines = items;
