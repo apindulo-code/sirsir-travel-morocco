@@ -286,6 +286,28 @@ void main() {
   });
 
 
+  testWidgets('shows a safe message when password reset fails unexpectedly',
+      (tester) async {
+    final failingAuth = MockFirebaseAuth();
+    authService = _UnexpectedPasswordResetAuthService(failingAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: failingAuth);
+
+    await tester.pumpWidget(app());
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'traveller@example.com',
+    );
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text('Could not send the password-reset link. Please try again.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows a safe message when password reset is rejected by Firebase',
       (tester) async {
     final failingAuth = MockFirebaseAuth();
@@ -355,6 +377,15 @@ class _FailingPasswordResetAuthService extends AuthService {
   @override
   Future<void> sendPasswordReset(String email) async {
     throw failure;
+  }
+}
+
+class _UnexpectedPasswordResetAuthService extends AuthService {
+  _UnexpectedPasswordResetAuthService(MockFirebaseAuth auth) : super(auth: auth);
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    throw StateError('simulated storage/network failure');
   }
 }
 
