@@ -262,6 +262,8 @@ class _AuthScreenState extends State<AuthScreen> {
       _message(_tr('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.'));
     } on FirebaseAuthException catch (e) {
       _message(_friendlyError(e));
+    } catch (_) {
+      _message(_tr('تعذر إرسال رابط إعادة تعيين كلمة المرور. حاول مرة أخرى.'));
     }
   }
 
