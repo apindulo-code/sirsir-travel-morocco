@@ -259,10 +259,10 @@ void main() {
     Future<void> tapAndReturn(Finder target) async {
       final pushesBeforeTap = observer.pushCount;
       await tester.tap(target);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(observer.pushCount, pushesBeforeTap + 1);
       navigatorKey.currentState!.pop();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
     }
 
     await tapAndReturn(find.byTooltip('المفضلة'));
