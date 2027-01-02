@@ -29,9 +29,16 @@ final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
 bool firebaseReady = false;
 
 Future<void> changeAppLanguage(String language) async {
+  // Apply the selection immediately; persistence is best-effort so a storage
+  // failure cannot surface as an unhandled async error from the menu callback.
   appLanguage.value = language;
-  final preferences = await SharedPreferences.getInstance();
-  await preferences.setString('app_language', language);
+  try {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('app_language', language);
+  } catch (error, stack) {
+    debugPrint('SirSir could not persist the selected language: $error');
+    debugPrintStack(stackTrace: stack);
+  }
 }
 const Map<String, List<String>> appTranslations = {
   'سير سير 🇲🇦': ['SirSir 🇲🇦', 'SirSir 🇲🇦', 'SirSir 🇲🇦'],
