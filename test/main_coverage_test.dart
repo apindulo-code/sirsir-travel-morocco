@@ -241,6 +241,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('home toolbar routes favorites, bookings and guest account actions', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    firebaseReady = false;
+    final observer = _CountingNavigatorObserver();
+
+    await tester.pumpWidget(MaterialApp(
+      navigatorObservers: [observer],
+      home: const HomeScreen(useMockData: true, showTravelDashboard: false),
+    ));
+
+    Future<void> tapAndReturn(Finder target) async {
+      await tester.tap(target);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(observer.pushCount, greaterThan(0));
+      await tester.pageBack();
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+
+    await tapAndReturn(find.byTooltip('المفضلة'));
+    await tapAndReturn(find.byTooltip('حجوزاتي'));
+    await tapAndReturn(find.byTooltip('حساب SirSir'));
+    expect(observer.pushCount, 3);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home toolbar exposes favorites and official bookings shortcuts', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
