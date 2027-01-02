@@ -43,6 +43,14 @@ void main() {
     expect(preferences.getString('app_language'), 'en');
   });
 
+  test('language selection remains active when preference storage fails', () async {
+    await changeAppLanguage(
+      'fr',
+      preferencesLoader: () async => throw StateError('simulated storage failure'),
+    );
+    expect(appLanguage.value, 'fr');
+  });
+
   testWidgets('Firebase unavailable screen explains guest access', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: FirebaseUnavailableScreen()));
     expect(find.textContaining('خدمة الحسابات غير متاحة حالياً'), findsOneWidget);
