@@ -28,12 +28,16 @@ import 'widgets/v2_home_sections.dart';
 final ValueNotifier<String> appLanguage = ValueNotifier<String>('ar');
 bool firebaseReady = false;
 
-Future<void> changeAppLanguage(String language) async {
+Future<void> changeAppLanguage(
+  String language, {
+  @visibleForTesting Future<SharedPreferences> Function()? preferencesLoader,
+}) async {
   // Apply the selection immediately; persistence is best-effort so a storage
   // failure cannot surface as an unhandled async error from the menu callback.
   appLanguage.value = language;
   try {
-    final preferences = await SharedPreferences.getInstance();
+    final loadPreferences = preferencesLoader ?? SharedPreferences.getInstance;
+    final preferences = await loadPreferences();
     await preferences.setString('app_language', language);
   } catch (error, stack) {
     debugPrint('SirSir could not persist the selected language: $error');
