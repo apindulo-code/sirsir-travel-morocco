@@ -351,6 +351,93 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('shows a recoverable message when registration profile persistence fails',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    authService = AuthService(auth: testAuth);
+    firestoreService = _FailingProfileFirestoreService(firestore, testAuth);
+
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Create account').first);
+    await tester.pump();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Amina');
+    await tester.enterText(fields.at(1), 'amina@example.com');
+    await tester.enterText(fields.at(2), 'secure-pass-123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('account was created, but your profile could not be saved'),
+        findsOneWidget);
+    expect(testAuth.currentUser?.email, 'amina@example.com');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('allows sign-in to continue when profile refresh fails',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    await testAuth.createUserWithEmailAndPassword(
+      email: 'traveller@example.com',
+      password: 'secure-pass-123',
+    );
+    await testAuth.signOut();
+    authService = AuthService(auth: testAuth);
+    firestoreService = _FailingProfileFirestoreService(firestore, testAuth);
+
+    await tester.pumpWidget(app());
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'traveller@example.com');
+    await tester.enterText(fields.at(1), 'secure-pass-123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('signed in, but your profile could not be updated'),
+        findsOneWidget);
+    expect(testAuth.currentUser?.email, 'traveller@example.com');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows a safe message for an unexpected email sign-in failure',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    authService = _UnexpectedSignInAuthService(testAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: testAuth);
+
+    await tester.pumpWidget(app());
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'traveller@example.com');
+    await tester.enterText(fields.at(1), 'secure-pass-123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('An unexpected error occurred. Please try again.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('switches to SMS code entry after the verification callback',
+      (tester) async {
+    final testAuth = MockFirebaseAuth();
+    authService = _CodeSentAuthService(testAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: testAuth);
+
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Phone number'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '+212600000000');
+    await tester.tap(find.text('Send verification code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('SMS code'), findsOneWidget);
+    expect(find.text('Verify code'), findsOneWidget);
+    expect(find.text('A verification code was sent by SMS.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 class _FailingAuthService extends AuthService {
@@ -405,5 +492,48 @@ class _PhoneVerificationFailingAuthService extends AuthService {
     onVerificationFailed(
       FirebaseAuthException(code: 'quota-exceeded'),
     );
+  }
+}
+
+class _FailingProfileFirestoreService extends FirestoreService {
+  _FailingProfileFirestoreService(
+    FakeFirebaseFirestore firestore,
+    MockFirebaseAuth auth,
+  ) : super(firestore: firestore, auth: auth);
+
+  @override
+  Future<void> saveCurrentUserProfile({
+    String? displayName,
+    String? preferredLanguage,
+  }) async {
+    throw StateError('simulated profile write failure');
+  }
+}
+
+class _UnexpectedSignInAuthService extends AuthService {
+  _UnexpectedSignInAuthService(MockFirebaseAuth auth) : super(auth: auth);
+
+  @override
+  Future<UserCredential> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    throw StateError('simulated unexpected authentication failure');
+  }
+}
+
+class _CodeSentAuthService extends AuthService {
+  _CodeSentAuthService(MockFirebaseAuth auth) : super(auth: auth);
+
+  @override
+  Future<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required void Function(PhoneAuthCredential credential) onVerificationCompleted,
+    required void Function(FirebaseAuthException error) onVerificationFailed,
+    required void Function(String verificationId, int? resendToken) onCodeSent,
+    void Function(String verificationId)? onCodeAutoRetrievalTimeout,
+    int? forceResendingToken,
+  }) async {
+    onCodeSent('test-verification-id', 7);
   }
 }
