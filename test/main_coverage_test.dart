@@ -285,3 +285,13 @@ void main() {
     expect(find.byTooltip('حجوزاتي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });}
+
+class _CountingNavigatorObserver extends NavigatorObserver {
+  int pushCount = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushCount++;
+    super.didPush(route, previousRoute);
+  }
+}
