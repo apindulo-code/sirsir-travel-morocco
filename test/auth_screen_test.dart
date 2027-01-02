@@ -455,7 +455,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField).last, '123');
     await tester.tap(find.text('Verify code'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Enter the 6-digit verification code.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -476,7 +476,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField).last, '123456');
     await tester.tap(find.text('Verify code'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('The verification code is incorrect or has expired.'), findsOneWidget);
