@@ -130,6 +130,8 @@ jobs:
             files: 'test/route_planner_city_mapping_test.dart test/firebase_options_test.dart'
           - shard: '40'
             files: 'test/travel_tide_extremes_test.dart'
+          - shard: '41'
+            files: 'test/travel_dashboard_news_test.dart'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
