@@ -248,24 +248,27 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     firebaseReady = false;
     final observer = _CountingNavigatorObserver();
+    final navigatorKey = GlobalKey<NavigatorState>();
 
     await tester.pumpWidget(MaterialApp(
+      navigatorKey: navigatorKey,
       navigatorObservers: [observer],
       home: const HomeScreen(useMockData: true, showTravelDashboard: false),
     ));
 
     Future<void> tapAndReturn(Finder target) async {
+      final pushesBeforeTap = observer.pushCount;
       await tester.tap(target);
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(observer.pushCount, greaterThan(0));
-      await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+      expect(observer.pushCount, pushesBeforeTap + 1);
+      navigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
     }
 
     await tapAndReturn(find.byTooltip('المفضلة'));
     await tapAndReturn(find.byTooltip('حجوزاتي'));
     await tapAndReturn(find.byTooltip('حساب SirSir'));
-    expect(observer.pushCount, 3);
+    expect(observer.pushCount, 4); // Initial Home route plus three shortcut routes.
     expect(tester.takeException(), isNull);
   });
 
