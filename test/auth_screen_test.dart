@@ -285,6 +285,50 @@ void main() {
     }
   });
 
+
+  testWidgets('shows a safe message when password reset is rejected by Firebase',
+      (tester) async {
+    final failingAuth = MockFirebaseAuth();
+    authService = _FailingPasswordResetAuthService(
+      FirebaseAuthException(code: 'user-not-found'),
+      failingAuth,
+    );
+    firestoreService = FirestoreService(firestore: firestore, auth: failingAuth);
+
+    await tester.pumpWidget(app());
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'missing@example.com',
+    );
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('The sign-in details are incorrect.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the Firebase quota message when phone verification fails',
+      (tester) async {
+    final failingAuth = MockFirebaseAuth();
+    authService = _PhoneVerificationFailingAuthService(failingAuth);
+    firestoreService = FirestoreService(firestore: firestore, auth: failingAuth);
+
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Phone number'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '+212600000000');
+    await tester.tap(find.text('Send verification code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text('The verification message limit has been reached. Try again later.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 class _FailingAuthService extends AuthService {
@@ -298,5 +342,37 @@ class _FailingAuthService extends AuthService {
     required String password,
   }) async {
     throw failure;
+  }
+}
+
+ 
+class _FailingPasswordResetAuthService extends AuthService {
+  _FailingPasswordResetAuthService(this.failure, MockFirebaseAuth auth)
+      : super(auth: auth);
+
+  final FirebaseAuthException failure;
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    throw failure;
+  }
+}
+
+class _PhoneVerificationFailingAuthService extends AuthService {
+  _PhoneVerificationFailingAuthService(MockFirebaseAuth auth) : super(auth: auth);
+
+  @override
+  Future<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required void Function(PhoneAuthCredential credential)
+        onVerificationCompleted,
+    required void Function(FirebaseAuthException error) onVerificationFailed,
+    required void Function(String verificationId, int? resendToken) onCodeSent,
+    void Function(String verificationId)? onCodeAutoRetrievalTimeout,
+    int? forceResendingToken,
+  }) async {
+    onVerificationFailed(
+      FirebaseAuthException(code: 'quota-exceeded'),
+    );
   }
 }
